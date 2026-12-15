@@ -26,6 +26,7 @@ import { VENUES } from './game/venues';
 import { guessRegion } from './net/catalog';
 import { parseCpus, rulesToRoom, type CpuSeat } from './net/matchSetup';
 import { toggleRoomPanel } from './net/roomPanel';
+import { atPatch, inMatch, rosterPatch } from './net/roster';
 import { MAX_SEATS, encodeSeats, mySeats, roomSeats } from './net/seats';
 import { connect, DEFAULT_SERVER, netSource } from './net/transport';
 import type { MemberRow, NetSource, RoomRow } from './net/viewModel';
@@ -154,7 +155,8 @@ function autoTick(): void {
 	if (phase === 'charselect') return autoCharSelect(src, room.room, room.members, me);
 	if (phase === 'stageselect') {
 		// Any venue will do — this shortcut exists to skip the choosing, not to make one.
-		if (me.isHost) write(src.setRoomData({ fieldColor: VENUES[0]!.color, phase: 'starting' }));
+		if (me.isHost)
+			write(src.setRoomData({ fieldColor: VENUES[0]!.color, phase: 'starting', ...rosterPatch(room.members) }));
 		return;
 	}
 	if (phase === 'starting') stopAuto();
@@ -169,9 +171,6 @@ function autoWaitingRoom(src: NetSource, members: MemberRow[], me: MemberRow): v
 		src
 			.setRoomData({ ...rulesToRoom(settings.get().lastRules), phase: 'charselect' })
 			.then(() => src.begin())
-			// The host navigates itself, as the waiting room does; every guest reacts to the
-			// room turning `playing` in `WaitingRoomScreen`.
-			.then(() => nav.toOnlineCharSelect())
 	);
 }
 
@@ -184,13 +183,22 @@ function autoWaitingRoom(src: NetSource, members: MemberRow[], me: MemberRow): v
  * would make, so every peer follows in exactly the way it always does.
  */
 function autoCharSelect(src: NetSource, room: RoomRow, members: MemberRow[], me: MemberRow): void {
-	const mine = mySeats.get();
-	if (mine.length === 0) return; // the screen seats this machine on mount; wait one tick for it
-	const seats = roomSeats(members, (m) => (m.isSelf ? mySeats.peek() : undefined));
+	const seats = roomSeats(inMatch(members), (m) => (m.isSelf ? mySeats.peek() : undefined));
 	const cpus = parseCpus(room);
 	const taken = new Set<number>();
 	for (const s of seats) if (s.memberId !== me.id && s.color !== undefined) taken.add(s.color);
 	for (const c of cpus) taken.add(c.colorIdx);
+	const left = seats.filter((s) => s.team === 'left').length;
+	const mine = mySeats.get().length
+		? mySeats.get()
+		: [
+				{
+					pad: nav.localControllerIndex(),
+					team: (left * 2 <= seats.length ? 'left' : 'right') as Team,
+					len: 2,
+					ready: false,
+				},
+			];
 
 	let changed = false;
 	const next = mine.map((s) => {
@@ -211,7 +219,7 @@ function autoCharSelect(src: NetSource, room: RoomRow, members: MemberRow[], me:
 		// Through `mySeats` and `setSelfData`, which is the only way this machine's seats may be
 		// written at all — see `net/seats.ts`. The screen renders from the same local copy.
 		mySeats.set(next);
-		return write(src.setSelfData({ seats: encodeSeats(next) }));
+		return write(src.setSelfData({ ...atPatch('match'), seats: encodeSeats(next) }));
 	}
 	if (!me.isHost) return;
 

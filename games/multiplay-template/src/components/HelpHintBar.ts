@@ -18,7 +18,7 @@ export class HelpHintBar extends DguHelpHintBar {
 	static readonly tag = 'app-helphints';
 
 	render() {
-		return html`<div class="pointer-events-none absolute inset-x-0 bottom-14 flex justify-center">
+		return html`<div class="pointer-events-none absolute inset-x-0 bottom-16 flex justify-center">
 			<p class="max-w-[46rem] px-6 text-center text-[0.95rem] leading-snug text-white/55">
 				${renderKeyText(this.text, this.glyphCtx())}
 			</p>

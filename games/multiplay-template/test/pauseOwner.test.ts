@@ -6,6 +6,7 @@
 // channel now, and the seat that pressed is remembered, because the pause menu's Controls
 // entry opens that device's own mapping.
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { UIMaster } from 'domgameui';
 import { ControlWrap, ControllerId, InputSource, type Input, type InputGroup } from 'controlwrap';
 import { initGameI18n } from '../src/i18n';
 import { initInput } from '../src/input';
@@ -78,6 +79,8 @@ describe('who can pause', () => {
 		localStorage.clear();
 		initGameI18n();
 		initInput();
+		UIMaster._resetForTest();
+		UIMaster.create(document.body.appendChild(document.createElement('div')));
 	});
 
 	beforeEach(() => {

@@ -1,7 +1,7 @@
 // What "dev mode" is, and the two pieces of state the dev surfaces share.
 //
 // Everything gated on {@link isDevMode} is developer tooling: the F1–F11 shortcuts (see
-// `devFlow.ts`, `GameScreen` and `roomOverlay.ts`), the netplay readout in the F9 panel, the
+// `devFlow.ts`, `GameScreen` and `net/roomPanel.ts`), the netplay readout in the F9 panel, the
 // editable state box and local frame-history playback.
 // None of it may exist for a player, and none of it may be reachable by one — a packaged build
 // answers `false` here and every caller is a no-op.

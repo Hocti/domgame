@@ -21,7 +21,7 @@ packaged, it skips the Connect panel altogether (`skipsTransportPanel` in `src/a
 its own version. Bump `version` with every deploy; a fork must change `DIRECTORY_GAME_ID`.
 
 The signalling server (`libs/netkit/netsignal`) carries no game traffic and holds no connection. A room
-that is full or in a match costs it one request every 30 s.
+that is full costs it one request every 30 s.
 
 ## Where it is set
 
@@ -40,14 +40,32 @@ select and the match read a `NetSource`, as they do for every other row.
 
 ## What differs from a relay server
 
-- **The host is the room.** When the host leaves or closes the tab, the room ends for everyone
-  (`caps.hostAutoMigrate` and `caps.transferHost` are false, so the room panel offers no
-  hand-over and a mid-match host loss ends the match).
+- **The host is the room.** A host that leaves between matches chooses who runs it from here, or
+  closes it: the next host's page connects to everyone, then the room moves there. A host that
+  closes the tab or loses its connection takes the room and the match with it
+  (`caps.hostAutoMigrate` is false).
 - **TURN is the player's own.** A player who cannot reach the host directly — a symmetric NAT,
   some mobile and office networks — is told a TURN server is needed (`peer_unreachable`) and
   offered the place to enter one. One of the two having it is enough. Two guests who cannot
   reach each other still play without: the host relays between them.
 - **A vanished host stays listed for up to 90 s.** Joining that row fails when the offer times out.
+
+## A room outlives its matches
+
+The same on every online transport, Steam and self-hosted included:
+
+| Rule | Where |
+| --- | --- |
+| A room can be joined at any time; whoever comes during a match waits in the waiting room for the next | `LobbySource.begin` / `reopen` |
+| Each machine says where it is (`at`: `room` or `match`); the host freezes who is in the match when it starts (`machines`) | `src/net/roster.ts` |
+| Nobody is seated by itself online. A machine where nobody joins watches | `OnlineCharSelectScreen` `arrive`, `openSlotColumn` |
+| The host starts by hand, once at least one player has joined and all who joined are ready. Alone, a CPU takes the other side | `startProblem`, `start` |
+| Pause › Back to the waiting room: a guest goes alone, the host ends the match for everyone; the room stays | `GameScreen.leaveOnline` |
+| Who is here, ping, kick, delay and rollback, voice, leaving, "joined / left" notes | `libs/domgameui-kit/roompanel`, fed by `src/net/roomPanel.ts` |
+| The host's delay and rollback are room data; absent means automatic | `src/net/roomTuning.ts` |
+
+The panel opens with CapsLock or a pad's Select everywhere, and with Tab where Tab is not already
+moving between seats or tabs.
 
 ## Manual connection: no signalling server
 
@@ -85,6 +103,6 @@ pnpm --filter shell-web dev
 ```
 
 Two browser windows → Online → Online rooms → Connection details → Server `http://localhost:9100` → one creates a room,
-the other connects and is walked into it. The automated cover is
+the other connects and joins it from the list. The automated cover is
 `libs/netkit/netlobby/test/p2p.test.ts` (the lobby, with fake peer connections) and
 `libs/netkit/netlobby/test/p2pSignal.test.ts` (the same lobby over a real `@domgame-netkit/netsignal` server).

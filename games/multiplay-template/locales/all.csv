@@ -6,14 +6,20 @@ key,en,tc
 (empty),(empty),（空位）
 (no profile),(no profile),(沒有設定檔)
 (no ready needed),(no ready needed),
-{{n}} other players are still in this room.,{{n}} other players are still in this room.,
 "{{name}} — drag to move, pinch to resize ({{pct}}%).","{{name}} — drag to move, pinch to resize ({{pct}}%).",{{name}} — 拖曳移動，雙指縮放大小 ({{pct}}%)。
 {{name}}’s room,{{name}}’s room,
+"{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.","{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.",{{who}} 無法連接 {{other}}。請選擇其他人，或關閉房間。
+"{{who}} could not take over the room. Choose somebody else, or close the room.","{{who}} could not take over the room. Choose somebody else, or close the room.",{{who}} 無法接手房間。請選擇其他人，或關閉房間。
+{{who}} could not take over the room. You are still the host.,{{who}} could not take over the room. You are still the host.,{{who}} 無法接手房間，你仍然是房主。
 {{who}} has joined.,{{who}} has joined.,{{who}} 已加入。
+{{who}} is the host now,{{who}} is the host now,{{who}} 成為房主
+{{who}} joined the room,{{who}} joined the room,{{who}} 加入了房間
 {{who}} left the match.,{{who}} left the match.,{{who}} 已離開比賽。
+{{who}} left the room,{{who}} left the room,{{who}} 離開了房間
 {{who}} lost connection.,{{who}} lost connection.,
-+ Add CPU,+ Add CPU,
-✓ Ready,✓ Ready,
++ Add CPU,+ Add CPU,+ 加入電腦
+▶ Start,▶ Start,▶ 開始
+✓ Ready,✓ Ready,✓ 已準備
 "A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.","A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.",
 A default profile cannot be deleted.,A default profile cannot be deleted.,
 A directory lists rooms other players are hosting. Joining one connects you straight to that host.,A directory lists rooms other players are hosting. Joining one connects you straight to that host.,
@@ -26,13 +32,12 @@ Abyss,Abyss,
 Address,Address,地址
 "Address of the dev server, e.g. ws://localhost:8787.","Address of the dev server, e.g. ws://localhost:8787.",
 "Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.","Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.",
-Allow joining between games,Allow joining between games,
-Allow voice chat in this room,Allow voice chat in this room,
+Allow voice chat in this room,Allow voice chat in this room,允許此房間使用語音通話
 Already connecting.,Already connecting.,正在連線。
 Already opening.,Already opening.,
 Americas,Americas,
 Amethyst,Amethyst,
-Another controller on this machine: press confirm on it to join the match.,Another controller on this machine: press confirm on it to join the match.,
+Another controller on this machine: press confirm on it to join the match.,Another controller on this machine: press confirm on it to join the match.,此裝置上的其他控制器：按確認鍵即可加入。
 Another player,Another player,其他玩家
 Any mode,Any mode,
 Any region,Any region,
@@ -43,41 +48,44 @@ Arrange the on-screen buttons where your thumbs reach.,Arrange the on-screen but
 Ask for a password before letting anyone in.,Ask for a password before letting anyone in.,
 Ask for a password before letting anyone into your room.,Ask for a password before letting anyone into your room.,
 Aspect ratio,Aspect ratio,畫面比例
-At least two players are needed.,At least two players are needed.,至少需要兩名玩家。
 Audio,Audio,音訊
+Auto,Auto,自動
 Back,Back,返回
 Back to character select,Back to character select,返回選角畫面
 Back to the connection methods.,Back to the connection methods.,返回連線方式。
 Back to the main menu.,Back to the main menu.,返回主選單。
 Back to the room,Back to the room,返回房間
 Back to the room list.,Back to the room list.,
+Back to the waiting room,Back to the waiting room,返回等候室
 Background colour of the playfield.,Background colour of the playfield.,球場的背景顏色。
 Ball acceleration,Ball acceleration,球的加速度
 Ball speed,Ball speed,球速
 Blitz,Blitz,
 Blue,Blue,
 Both sides need a player or a CPU before the last seat can be ready.,Both sides need a player or a CPU before the last seat can be ready.,
+Both sides need a player or a CPU.,Both sides need a player or a CPU.,雙方都需要玩家或電腦。
 Browse,Browse,
 "Browse rooms other players have listed on a directory, and join one straight from the list.","Browse rooms other players have listed on a directory, and join one straight from the list.",
 Bruiser,Bruiser,
 Cancel,Cancel,取消
 Cancel removes this CPU,Cancel removes this CPU,
-Cancel to change anything,Cancel to change anything,
-Cancel to change anything.,Cancel to change anything.,
+Cancel to change anything,Cancel to change anything,按取消可更改
+Cancel to change anything.,Cancel to change anything.,按取消可更改。
 Cancel to stop,Cancel to stop,按取消可中止
 Cancelled.,Cancelled.,
 Centre strip bias,Centre strip bias,
-Character — everyone picks here,Character — everyone picks here,
-Character Select,Character Select,
+Character — everyone picks here,Character — everyone picks here,角色：所有人在此選擇
+Character Select,Character Select,選擇角色
 Choose a profile to load first.,Choose a profile to load first.,
 Choose a saved profile to delete first.,Choose a saved profile to delete first.,
-Choose a venue,Choose a venue,
+Choose a venue,Choose a venue,選擇場地
 Choose how to reach other players.,Choose how to reach other players.,
 Cinematic opening,Cinematic opening,電影式開場
 Classic,Classic,
 Close,Close,關閉
 Close the game.,Close the game.,結束遊戲。
-Close the room for everyone,Close the room for everyone,
+Close the room,Close the room,關閉房間
+Close the room for everyone,Close the room for everyone,關閉房間，所有人離開
 Close this panel and change nothing.,Close this panel and change nothing.,
 "Close, changing nothing.","Close, changing nothing.",
 Confirm,Confirm,確認
@@ -107,7 +115,7 @@ Could not start a server on this machine.,Could not start a server on this machi
 CPU,CPU,
 CPU difficulty,CPU difficulty,電腦難度
 Create,Create,
-Create room,Create room,
+Create room,Create room,建立房間
 Creating the room…,Creating the room…,
 Creating…,Creating…,
 Cyan,Cyan,
@@ -120,7 +128,7 @@ Delete the chosen profile.,Delete the chosen profile.,刪除所選的設定檔�
 "Dev only: pretend the list is empty, has one room, or failed.","Dev only: pretend the list is empty, has one room, or failed.",
 "Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.","Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.",
 Difficulty,Difficulty,
-Direct,Direct,
+Direct,Direct,直接連線
 Directory,Directory,
 Discard this room and go back?,Discard this room and go back?,
 Disconnect and return to the main menu?,Disconnect and return to the main menu?,
@@ -133,20 +141,19 @@ Done,Done,完成
 Down,Down,下
 Draw the on-screen pad during play on a touch device.,Draw the on-screen pad during play on a touch device.,在觸控裝置遊玩時顯示螢幕手掣。
 Draw!,Draw!,平手！
-Edge,Edge,
+Edge,Edge,邊緣
 Edit pad layout,Edit pad layout,編輯虛擬手把配置
 Ember,Ember,
 Enabled,Enabled,已啟用
-End game,End game,結束對戰
+End the match for everyone? You all go back to the room.,End the match for everyone? You all go back to the room.,為所有人結束對戰？大家會一起返回等候室。
 End the match when the clock runs out — the team ahead wins.,End the match when the clock runs out — the team ahead wins.,時間用完即結束，領先的一隊獲勝。
-End the match?,End the match?,結束這場對戰？
 Enter a name to play under.,Enter a name to play under.,請輸入名稱。
 "Enter a password, or turn the lock off.","Enter a password, or turn the lock off.",
 "Enter the directory’s address, or turn listing off.","Enter the directory’s address, or turn listing off.",
 Enter the directory’s address.,Enter the directory’s address.,
 Enter this room and wait for the host to start.,Enter this room and wait for the host to start.,
 Europe,Europe,
-Everyone is returned to the room list.,Everyone is returned to the room list.,
+Everyone is ready: start whenever you like.,Everyone is ready: start whenever you like.,所有人已準備好，可以隨時開始。
 Exit,Exit,退出
 Exit the game?,Exit the game?,退出遊戲？
 Field colour,Field colour,場地顏色
@@ -162,16 +169,17 @@ Gamepad,Gamepad,手掣
 Gamepad {{n}},Gamepad {{n}},手掣 {{n}}
 General,General,一般
 Give the room a name.,Give the room a name.,
-Give the room to {{who}} and leave,Give the room to {{who}} and leave,
 Give the server a name.,Give the server a name.,
 Go on,Go on,繼續
 Green,Green,
 Grid,Grid,
 Guard,Guard,
+Hand the room to somebody and leave:,Hand the room to somebody and leave:,把房間交給其他人，然後離開：
+Handing the room to {{who}}…,Handing the room to {{who}}…,正在把房間交給 {{who}}…
 Has room,Has room,
 Hide rooms that are full or already playing.,Hide rooms that are full or already playing.,
 Hide rooms that need a password or a friend.,Hide rooms that need a password or a friend.,
-Hold {{key}} to turn your microphone on and off.,Hold {{key}} to turn your microphone on and off.,
+Hold %info% to turn your microphone on and off.,Hold %info% to turn your microphone on and off.,按住 %info% 可開關麥克風。
 Hold to go back,Hold to go back,按住返回上頁
 Hold to leave the editor.,Hold to leave the editor.,按住不放才會離開編輯器。
 Hold to put every button back where it started.,Hold to put every button back where it started.,按住不放才會把所有按鈕還原到預設位置。
@@ -195,15 +203,14 @@ In match,In match,
 In this room,In this room,
 Invite a friend,Invite a friend,邀請朋友
 Invite another friend,Invite another friend,邀請另一位朋友
-Invite friends,Invite friends,
+Invite friends,Invite friends,邀請朋友
 Invite link or code,Invite link or code,邀請連結或代碼
 "It keeps running until you choose Stop server under Online, or quit the game.","It keeps running until you choose Stop server under Online, or quit the game.",
 Japan,Japan,
-Join,Join,
+Join,Join,加入
 Join / Pick / Ready / Add CPU,Join / Pick / Ready / Add CPU,
 Join a game,Join a game,
 Join by invite,Join by invite,以邀請加入
-Joining between games is enabled.,Joining between games is enabled.,已允許在兩場對戰之間加入。
 Keep these rules and go to character select.,Keep these rules and go to character select.,
 "Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.","Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.",請保持此頁開啟。對方貼上 30 秒後仍未進入，代表網路阻擋直接連線：請到「詳細設定」設定 TURN 伺服器，再索取新的邀請。
 Keyboard,Keyboard,鍵盤
@@ -214,11 +221,13 @@ Language of every text in the game. Applies immediately.,Language of every text 
 "Language, video, audio and controller mapping.","Language, video, audio and controller mapping.",語言、畫面、音訊與控制器設定。
 Leave,Leave,離開
 Leave the room,Leave the room,離開房間
+Leave the room?,Leave the room?,離開房間？
+Leave this match? You stay in the room and play in the next one.,Leave this match? You stay in the room and play in the next one.,離開這場對戰？你會留在房間，並可參加下一場。
 Leave this room.,Leave this room.,離開此房間。
 Left,Left,左
 LEFT,LEFT,左
 Left team wins!,Left team wins!,左隊獲勝！
-Length,Length,
+Length,Length,長度
 Let other machines connect,Let other machines connect,
 Level,Level,
 List on a room directory,List on a room directory,
@@ -234,8 +243,8 @@ Lock,Lock,
 Locked,Locked,
 Logged in as {{name}},Logged in as {{name}},登入為 {{name}}
 Lost connection to the server.,Lost connection to the server.,
-Make {{who}} the host? You will not be able to take it back.,Make {{who}} the host? You will not be able to take it back.,
-Make host,Make host,
+Make {{who}} the host?,Make {{who}} the host?,讓 {{who}} 成為房主？
+Make host,Make host,設為房主
 Manual connection,Manual connection,手動連線
 Manual connection works without it.,Manual connection works without it.,「手動連線」不需要此服務。
 Match in progress — you will join at character select.,Match in progress — you will join at character select.,對戰進行中，你會在選擇角色時加入。
@@ -245,13 +254,16 @@ Match rules · hold to leave,Match rules · hold to leave,對戰規則 · 按住
 Match the screen refresh rate to avoid tearing. Applies after a restart.,Match the screen refresh rate to avoid tearing. Applies after a restart.,配合螢幕刷新率，避免畫面撕裂。重新啟動後生效。
 Max players,Max players,
 Max refresh,Max refresh,最高刷新率
-Microphone permission was refused. Allow it in your browser settings to talk.,Microphone permission was refused. Allow it in your browser settings to talk.,
+Microphone permission was refused. Allow it in your browser settings to talk.,Microphone permission was refused. Allow it in your browser settings to talk.,麥克風權限被拒。請在瀏覽器設定中允許，才可說話。
 Midnight,Midnight,
 Mode,Mode,模式
-Move between seats,Move between seats,
-Move the cursor over a colour to see how that character plays.,Move the cursor over a colour to see how that character plays.,
+Move between seats,Move between seats,切換座位
+Move the cursor over a colour to see how that character plays.,Move the cursor over a colour to see how that character plays.,移到顏色上，可查看該角色的特點。
 Music,Music,音樂
-Muted for you only,Muted for you only,
+Mute for everyone,Mute for everyone,對所有人靜音
+Mute for you only,Mute for you only,只對你靜音
+Muted for everyone,Muted for everyone,已對所有人靜音
+Muted for you only,Muted for you only,已只對你靜音
 My layout,My layout,我的設定
 Name,Name,名稱
 Name for this profile,Name for this profile,這個設定檔的名稱
@@ -262,23 +274,24 @@ No,No,否
 No gamepad is connected.,No gamepad is connected.,未連接任何手掣。
 No keyboard is connected.,No keyboard is connected.,未連接任何鍵盤。
 No lock,No lock,
-No microphone was found.,No microphone was found.,
+No microphone was found.,No microphone was found.,找不到麥克風。
 No rooms match these filters.,No rooms match these filters.,
 No rooms yet — create one.,No rooms yet — create one.,
+Nobody has joined yet.,Nobody has joined yet.,尚未有人加入。
 Nobody is told about this room. Send your address to the players you want.,Nobody is told about this room. Send your address to the players you want.,
-None,None,
+None,None,無
 Not available here.,Not available here.,
 Not in a room.,Not in a room.,不在房間內。
 Not installed.,Not installed.,未安裝。
 Not listed anywhere — send this address to the players you want.,Not listed anywhere — send this address to the players you want.,沒有公開登記。請把此地址傳給想邀請的玩家。
-Not ready,Not ready,
+Not ready,Not ready,未準備
 off,off,關閉
 Off keeps the room on this machine only — useful for testing two windows side by side.,Off keeps the room on this machine only — useful for testing two windows side by side.,
 OK,OK,確定
 Olive,Olive,
+On the way,On the way,正在前來
 On-screen pad,On-screen pad,虛擬遊戲手把
 One invite is for one friend. Keep the game open until they are in.,One invite is for one friend. Keep the game open until they are in.,一個邀請只供一位朋友使用。對方進入之前，請保持遊戲開啟。
-One other player is still in this room.,One other player is still in this room.,
 Online,Online,線上對戰
 Online (relay only),Online (relay only),
 Online rooms,Online rooms,
@@ -310,7 +323,7 @@ Paste the invite link or code,Paste the invite link or code,貼上邀請連結�
 Paste the reply code they send back,Paste the reply code they send back,貼上對方傳回的回覆碼
 Paused,Paused,已暫停
 Paused by {{who}},Paused by {{who}},由 {{who}} 暫停
-Pick a character,Pick a character,
+Pick a character,Pick a character,選擇角色
 Pick a character first.,Pick a character first.,
 Pick colour,Pick colour,
 Pine,Pine,
@@ -321,9 +334,9 @@ Play with others over the network.,Play with others over the network.,
 Play without the room list server: send a friend a link or a code yourself.,Play without the room list server: send a friend a link or a code yourself.,不經房間列表伺服器，自行把連結或代碼傳給朋友。
 Player,Player,玩家
 Player 1,Player 1,
-Players,Players,
+Players,Players,玩家
+Players in the room,Players in the room,房間內的玩家
 Players on one keyboard,Players on one keyboard,共用鍵盤的玩家人數
-Players who join during a match wait until character select. This also lets you start alone.,Players who join during a match wait until character select. This also lets you start alone.,
 Predict frame,Predict frame,預測幀數
 Preparing an invite…,Preparing an invite…,正在準備邀請…
 Preparing your reply…,Preparing your reply…,正在準備回覆碼…
@@ -345,17 +358,17 @@ Put this room on a directory so anyone using it can find and join you.,Put this 
 Quit to menu,Quit to menu,返回主選單
 Quit to menu?,Quit to menu?,返回主選單？
 Random,Random,
-Ready,Ready,
+Ready,Ready,準備好
 Recovery,Recovery,
 Red,Red,
 Region,Region,
-Relayed,Relayed,
+Relayed,Relayed,經中繼
 Remap the buttons of a connected controller.,Remap the buttons of a connected controller.,重新設定已連接手掣的按鈕。
 Remap the controller you paused with.,Remap the controller you paused with.,重新設定你用來暫停的控制器。
 "Remap the keys, and set how many players share the keyboard.","Remap the keys, and set how many players share the keyboard.",重新設定按鍵，並設定共用鍵盤的玩家人數。
 Rematch,Rematch,重新比賽
-Remove {{who}} from the room? They cannot rejoin while it is open.,Remove {{who}} from the room? They cannot rejoin while it is open.,
-Remove from the room,Remove from the room,
+Remove {{who}} from the room? They cannot rejoin while it is open.,Remove {{who}} from the room? They cannot rejoin while it is open.,把 {{who}} 移出房間？房間開放期間對方無法再加入。
+Remove from the room,Remove from the room,移出房間
 Renders at {{w}}×{{h}},Renders at {{w}}×{{h}},繪製尺寸 {{w}}×{{h}}
 Reply code,Reply code,回覆碼
 Required while the room is listed on a directory.,Required while the room is listed on a directory.,
@@ -379,10 +392,11 @@ rooms.example.com:9000,rooms.example.com:9000,
 Runner,Runner,
 Save,Save,儲存
 Saving…,Saving…,
-Say you are set. Cancel takes it back.,Say you are set. Cancel takes it back.,
+Say you are set. Cancel takes it back.,Say you are set. Cancel takes it back.,表示已準備好，按取消可收回。
 Scale,Scale,縮放
 Scan to join,Scan to join,掃描即可加入
 Screen,Screen,螢幕
+See the match rules. The host sets them.,See the match rules. The host sets them.,查看對戰規則，由房主設定。
 See what rooms are listed here.,See what rooms are listed here.,
 Select a room first.,Select a room first.,
 Select a room.,Select a room.,
@@ -391,8 +405,8 @@ Send this to one friend,Send this to one friend,傳給一位朋友
 Server,Server,伺服器
 Server name,Server name,
 Server only,Server only,
-Set the delay automatically,Set the delay automatically,
-Set the prediction automatically,Set the prediction automatically,
+Set the delay automatically,Set the delay automatically,自動設定延遲
+Set the prediction automatically,Set the prediction automatically,自動設定預測
 Set up a gamepad,Set up a gamepad,設定手把
 Settings,Settings,設定
 Share,Share,分享
@@ -418,13 +432,16 @@ Start a match.,Start a match.,開始比賽。
 Start game,Start game,開始遊戲
 Start hosting,Start hosting,
 Start server,Start server,
+Start the match and watch it from here.,Start the match and watch it from here.,開始對戰，並在此觀戰。
+Start the match. Cancel takes your Ready back.,Start the match. Cancel takes your Ready back.,開始對戰。按取消可收回「準備」。
 Start the server and leave it running for other players.,Start the server and leave it running for other players.,
 "Start the server, open the room, and wait for players.","Start the server, open the room, and wait for players.",
 Start this build through a signed-in Steam client to use Steam lobbies.,Start this build through a signed-in Steam client to use Steam lobbies.,
 Starting the server…,Starting the server…,
 Starting…,Starting…,正在開始…
 Status,Status,
-Stay here. Nothing changes.,Stay here. Nothing changes.,
+Stay,Stay,留下
+"Stay out, and you watch the match.","Stay out, and you watch the match.",不加入便會觀戰。
 Steam,Steam,
 Steam is not answering — {{why}},Steam is not answering — {{why}},
 Stop server,Stop server,
@@ -435,7 +452,7 @@ Striker,Striker,
 Survival,Survival,
 Synchronising players…,Synchronising players…,正在同步各玩家…
 Take everyone to character select. No one needs to be ready. Rules can be changed there.,Take everyone to character select. No one needs to be ready. Rules can be changed there.,帶領所有人進入選擇角色畫面，不必等待準備。規則可在該畫面更改。
-Take this seat and pick a character.,Take this seat and pick a character.,
+Take this seat and pick a character.,Take this seat and pick a character.,坐下並選擇角色。
 taken,taken,已使用
 Tap a button to pick it up.,Tap a button to pick it up.,點一下任何按鈕來選取它。
 Target score,Target score,目標分數
@@ -445,7 +462,6 @@ Testing the TURN server…,Testing the TURN server…,正在測試 TURN 伺服�
 That does not look like a server address.,That does not look like a server address.,這不像伺服器地址。
 That invite is from another version of the game. Both of you need the same version: reload the page.,That invite is from another version of the game. Both of you need the same version: reload the page.,邀請來自另一個遊戲版本。雙方必須使用相同版本，請重新載入頁面。
 That is not a complete code. Copy the whole of it and try again.,That is not a complete code. Copy the whole of it and try again.,代碼不完整。請複製全部內容再試。
-That match has already started.,That match has already started.,
 That password was not accepted.,That password was not accepted.,
 That password was not accepted. Try again:,That password was not accepted. Try again:,
 That reply does not match any open invite. Send a new invite and use the reply to that one.,That reply does not match any open invite. Send a new invite and use the reply to that one.,回覆碼與現有邀請不符。請傳送新的邀請，再使用該邀請的回覆碼。
@@ -457,24 +473,25 @@ That room’s host did not answer. They may have just left.,That room’s host d
 That room’s host is not answering — it may have closed.,That room’s host is not answering — it may have closed.,
 That server is not set up to list rooms.,That server is not set up to list rooms.,
 The directory’s address. It only holds your room’s address — no game traffic goes through it.,The directory’s address. It only holds your room’s address — no game traffic goes through it.,
+The host closed the room.,The host closed the room.,房主已關閉房間。
 The host decides what happens next.,The host decides what happens next.,由房主決定接下來要做什麼。
-The host has turned voice chat off for this room.,The host has turned voice chat off for this room.,
+The host ended the match.,The host ended the match.,房主結束了對戰。
+The host has muted you.,The host has muted you.,房主已把你靜音。
+The host has turned voice chat off for this room.,The host has turned voice chat off for this room.,房主已關閉此房間的語音通話。
 The host left — back to the waiting room.,The host left — back to the waiting room.,
 The host lost connection — the match has ended.,The host lost connection — the match has ended.,
-the info key,the info key,
 The last player to get ready takes the empty side.,The last player to get ready takes the empty side.,
-The microphone could not be opened.,The microphone could not be opened.,
+The match goes on behind this menu.,The match goes on behind this menu.,選單開啟期間，對戰仍會繼續。
+The microphone could not be opened.,The microphone could not be opened.,無法開啟麥克風。
 The name other players see. Press %confirm% to type.,The name other players see. Press %confirm% to type.,其他玩家看到的名稱。按 %confirm% 輸入。
 The pad is live. Turn this off to keep editing.,The pad is live. Turn this off to keep editing.,手把現在是真的可按。關掉試用模式便可繼續編輯。
-The room carries on without you.,The room carries on without you.,
-"The room is full, or in a match.","The room is full, or in a match.",房間已滿，或正在對戰。
-The room was closed.,The room was closed.,
+The room is full.,The room is full.,房間已滿。
 The server address must start with ws:// or wss://.,The server address must start with ws:// or wss://.,
 "The server runs on this machine, so the room ends when you leave.","The server runs on this machine, so the room ends when you leave.",
 "The server that lists rooms, and a TURN server for networks that block direct connections.","The server that lists rooms, and a TURN server for networks that block direct connections.",設定房間列表伺服器，以及供受阻網路使用的 TURN 伺服器。
 The server that lists rooms. Leave it as it is unless someone gave you another.,The server that lists rooms. Leave it as it is unless someone gave you another.,
 The shape of the game window. Drag the window itself and it snaps to the nearest of these.,The shape of the game window. Drag the window itself and it snaps to the nearest of these.,遊戲視窗的形狀。直接拖拉視窗，也會自動貼到最接近的一個。
-The tuner is setting this — turn Auto off to choose it yourself,The tuner is setting this — turn Auto off to choose it yourself,
+The tuner is setting this — turn Auto off to choose it yourself,The tuner is setting this — turn Auto off to choose it yourself,目前自動調整，關閉「自動」便可自行選擇
 "The TURN server did not answer, or refused this username and password.","The TURN server did not answer, or refused this username and password.",TURN 伺服器沒有回應，或不接受此使用者名稱和密碼。
 The TURN server works.,The TURN server works.,TURN 伺服器運作正常。
 There is no one else to hand the room to.,There is no one else to hand the room to.,
@@ -486,19 +503,19 @@ This connection cannot run a match.,This connection cannot run a match.,
 This copy of the game is not on your Steam account. Please buy it on Steam to play.,This copy of the game is not on your Steam account. Please buy it on Steam to play.,這份遊戲不在你的 Steam 帳戶內，請先在 Steam 購買才可以遊玩。
 This is a directory of rooms hosted elsewhere — use Host a game to open one.,This is a directory of rooms hosted elsewhere — use Host a game to open one.,
 This machine runs the server and the room. Others connect to your address.,This machine runs the server and the room. Others connect to your address.,
-This match has already started.,This match has already started.,
-This room is full.,This room is full.,
+This room is full.,This room is full.,房間已滿。
 This room is no longer listed.,This room is no longer listed.,
 This room needs a password.,This room needs a password.,
 This room no longer exists.,This room no longer exists.,
 Time limit,Time limit,時間限制
 To Character Select,To Character Select,
+"To hand the room to somebody, end the match first.","To hand the room to somebody, end the match first.",如要把房間交給其他人，請先結束對戰。
 Trickster,Trickster,
 Try it,Try it,試用模式
 TURN server,TURN server,TURN 伺服器
 "Typed once, never saved. It keeps strangers out; it is not security.","Typed once, never saved. It keeps strangers out; it is not security.",
 typing,typing,
-Undo / Leave seat / Remove CPU,Undo / Leave seat / Remove CPU,
+Undo / Leave seat / Remove CPU,Undo / Leave seat / Remove CPU,復原 / 離座 / 移除電腦
 Up,Up,上
 Up/down speed,Up/down speed,
 used twice,used twice,重複使用
@@ -507,17 +524,20 @@ V-Sync,V-Sync,垂直同步
 Video,Video,畫面
 Virtual gamepad,Virtual gamepad,虛擬遊戲手把
 Visibility,Visibility,
-Voice chat is not available in this build.,Voice chat is not available in this build.,
+Voice chat is not available in this build.,Voice chat is not available in this build.,此版本不支援語音通話。
 Void,Void,
 "Volume of menu clicks, hits and scores.","Volume of menu clicks, hits and scores.",選單、擊球與得分等音效的音量。
 Volume of the background music.,Volume of the background music.,背景音樂的音量。
 Wait here. You go in as soon as they paste it.,Wait here. You go in as soon as they paste it.,在此等候。對方貼上後，你會自動進入房間。
 Waiting,Waiting,
+Waiting for {{who}}…,Waiting for {{who}}…,正在等待 {{who}}…
 Waiting for players…,Waiting for players…,
 Waiting for the current match to end…,Waiting for the current match to end…,正在等待目前的對戰結束…
 Waiting for the host to start…,Waiting for the host to start…,正在等待房主開始…
 Waiting for the host…,Waiting for the host…,
-Watch the CPUs play it out.,Watch the CPUs play it out.,
+Waiting for the next match,Waiting for the next match,等候下一場
+Watching,Watching,觀戰中
+Watching: {{who}},Watching: {{who}},觀戰：{{who}}
 What other players see in the room list. Press %confirm% to type.,What other players see in the room list. Press %confirm% to type.,
 What other players see. Press %confirm% to type.,What other players see. Press %confirm% to type.,
 What this template is.,What this template is.,介紹這個範本。
@@ -527,22 +547,24 @@ Which ruleset the match runs.,Which ruleset the match runs.,
 Which table the match is played on.,Which table the match is played on.,
 White,White,
 Who can find this room in the list.,Who can find this room in the list.,
+"Who is here and how far away, voice chat, and leaving the room.","Who is here and how far away, voice chat, and leaving the room.",查看房間內的人、連線延遲及語音通話，或離開房間。
 Window {{w}}×{{h}},Window {{w}}×{{h}},視窗 {{w}}×{{h}}
 Wine,Wine,葡萄酒紅
 "Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.","Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.",不需要房間列表伺服器。雙方以 WhatsApp 等通訊軟體互傳代碼即可連線。
 Wrong password.,Wrong password.,
 Yellow,Yellow,
 Yes,Yes,是
-you,you,
-You are the host,You are the host,
-You can hear them,You can hear them,
+you,you,你
+You,You,你
+You are the host now,You are the host now,你現在是房主
+You can hear them,You can hear them,你聽得到對方
 You can join this room.,You can join this room.,
 You were removed from that room.,You were removed from that room.,你已被移出該房間。
+You were removed from the room.,You were removed from the room.,你已被移出房間。
 You were removed from this room and cannot rejoin it.,You were removed from this room and cannot rejoin it.,
 You will,You will,
-Your microphone is off,Your microphone is off,
-Your microphone is on,Your microphone is on,
+Your microphone is off,Your microphone is off,你的麥克風已關閉
+Your microphone is on,Your microphone is on,你的麥克風已開啟
 Your server is running for other players. Stop it — everyone on it is disconnected.,Your server is running for other players. Stop it — everyone on it is disconnected.,
 Your server is running.,Your server is running.,
-Your server stops and everyone is disconnected.,Your server stops and everyone is disconnected.,
-Your slot,Your slot,
+Your slot,Your slot,你的位置

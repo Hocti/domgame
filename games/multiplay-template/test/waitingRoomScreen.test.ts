@@ -65,32 +65,30 @@ afterEach(async () => {
 });
 
 describe('WaitingRoomScreen: a joiner disconnecting', () => {
-	it('drops out of the roster and the blocker text comes back, with no alert', async () => {
+	it('drops out of the roster, with no alert, and the host can still start', async () => {
 		src.currentRoom()!.members.push(guest());
 		const screen = document.createElement('app-waitingroom');
 		await UIMaster.instance.showMain(screen as never);
 		await settle();
 		expect(screen.textContent).toContain('Guest');
-		expect(screen.textContent).not.toContain('At least two players');
 
 		src.currentRoom()!.members = src.currentRoom()!.members.filter((m) => m.id !== 'g1');
 		(src as unknown as { emit(e: string): void }).emit('members');
 		await settle();
 
 		expect(screen.textContent).not.toContain('Guest');
-		expect(screen.textContent).toContain('At least two players are needed.');
+		expect((screen.querySelector('app-btn[name=start]') as unknown as { lock: boolean }).lock).toBe(false);
 		expect(document.querySelector('app-alert')).toBeNull();
 	});
 });
 
-describe('WaitingRoomScreen: joining between games', () => {
-	it('allows a host to start alone when enabled, then admits waiting members at character select', async () => {
+describe('WaitingRoomScreen: joining while a match runs', () => {
+	it('waits here, says where it is, and goes to character select with everybody', async () => {
 		const room = src.currentRoom()!;
-		room.room.data = { allowMidgameJoin: 'true' };
 		const screen = document.createElement('app-waitingroom');
 		await UIMaster.instance.showMain(screen as never);
 		await settle();
-		expect(screen.querySelector('app-btn[name=start]')?.getAttribute('lock')).toBeNull();
+		expect(room.members[0]!.data.at).toBe('room');
 
 		room.room.state = 'playing';
 		room.room.data = { ...room.room.data, phase: 'starting' };

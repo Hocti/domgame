@@ -163,9 +163,9 @@ describe('the online lobby flow', () => {
 		const screen = await mount('app-waitingroom');
 
 		const startBtn = () => screen.querySelector('app-btn[name=start]');
-		// Host-only, and locked while alone: "at least two players" is a reason, not a mystery.
+		// Alone is enough: CPUs can fill the field, and a friend can join while it runs.
 		expect(startBtn()).not.toBeNull();
-		expect(startBtn()!.getAttribute('lock')).not.toBeNull();
+		expect(startBtn()!.getAttribute('lock')).toBeNull();
 		expect(screen.textContent).toContain('Test room');
 
 		// Fill the room out by hand — the fake source's own churn is on a timer we do not want

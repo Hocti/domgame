@@ -19,6 +19,8 @@ import { randomSeed } from 'utils/rng';
 import { t } from '../i18n';
 import { nav } from '../app';
 import { disconnect, isLocalSource, netSource } from '../net/transport';
+import { matchMembers } from '../net/roster';
+import { roomTuning } from '../net/roomTuning';
 import { matchConfigFrom, parseCpus } from '../net/matchSetup';
 import { MatchSession, seatOwners } from '@domgame-netkit/netplay';
 import { matchObserver } from '../net/matchObserver';
@@ -27,15 +29,21 @@ import { roomSeats } from '../net/seats';
 import type { MemberRow, RoomRow } from '../net/viewModel';
 
 export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberRow[] }): void {
-	const config = matchConfigFrom(r.room, r.members, nav.localControllerIndex());
 	if (isLocalSource()) {
+		const config = matchConfigFrom(r.room, r.members, nav.localControllerIndex());
 		disconnect();
 		nav.toGame(config);
 		return;
 	}
+	const members = matchMembers(r);
+	if (!members.some((m) => m.isSelf)) {
+		nav.toWaitingRoom(); // it arrived as the match was starting, and is in the next one
+		return;
+	}
+	const config = matchConfigFrom(r.room, members, nav.localControllerIndex());
 	const src = netSource();
 	const link = src?.link();
-	const host = r.members.find((m) => m.isHost);
+	const host = members.find((m) => m.isHost);
 	if (!link || !host) {
 		// A transport with no wire cannot run an online match, and pretending otherwise would be N
 		// unsynchronised simulations. Nothing reaches here in a real build; a fixture source does.
@@ -44,17 +52,20 @@ export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberR
 	}
 	const isHost = host.isSelf;
 	if (isHost) config.seed = randomSeed();
+	const tuning = roomTuning(r.room);
 	const session = new MatchSession({
 		game: pongMatchGame,
 		link,
 		isHost,
 		hostId: host.id,
-		peerIds: r.members.map((m) => m.id),
+		peerIds: members.map((m) => m.id),
 		owners: seatOwners(
-			roomSeats(r.members).map((s) => s.memberId),
+			roomSeats(members).map((s) => s.memberId),
 			parseCpus(r.room).length
 		),
 		config,
+		initialTuning: tuning,
+		autoTuning: { delay: tuning.autoDelay, rollback: tuning.autoRollback },
 		observer: matchObserver,
 	});
 	nav.toGame(config, session);

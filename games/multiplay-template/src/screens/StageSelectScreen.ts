@@ -30,7 +30,9 @@ import { VENUES } from '../game/venues';
 import { t, t2 } from '../i18n';
 import { nav, routeRoomPhase } from '../app';
 import { disconnect, isLocalSource, netSource } from '../net/transport';
-import { wireNetLifecycle, wireHostHandover, safeLeaveRoom } from './netLifecycle';
+import { rosterPatch } from '../net/roster';
+import { askToLeaveRoom } from '../net/roomPanel';
+import { wireNetLifecycle, wireHostHandover } from './netLifecycle';
 import { startMatchFromRoom } from './startMatch';
 import { StartHold } from './startHold';
 import { AnimScreen } from './transitions';
@@ -147,7 +149,7 @@ export class StageSelectScreen extends AnimScreen {
 		this.confirming = true;
 		this.requestUpdate();
 		try {
-			await src.setRoomData({ fieldColor, phase: 'starting' });
+			await src.setRoomData({ fieldColor, phase: 'starting', ...rosterPatch(this.room?.members ?? []) });
 		} finally {
 			this.confirming = false;
 			this.requestUpdate();
@@ -179,7 +181,7 @@ export class StageSelectScreen extends AnimScreen {
 			nav.toMenu();
 			return;
 		}
-		safeLeaveRoom(() => nav.toRoomList());
+		askToLeaveRoom();
 	}
 
 	/**

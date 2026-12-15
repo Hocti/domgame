@@ -1,33 +1,24 @@
-// The waiting room: who is here, are they ready, and (host only) start.
+// The waiting room: who is here, and (host only) start. It is where a room begins, where everybody
+// comes back to when the host ends a match, and where whoever arrives during one waits for the next.
 //
-// Two things here are not cosmetic:
-//
-//  * **Only the host sees [Start]**, and it is *locked with a reason* rather than hidden when
-//    the room is not ready — "waiting for Bob" is an answer; a button that is simply absent is
-//    a bug report. Everyone else sees a line saying they are waiting on the host.
-//  * **[Start] opens `RulesModal`, host-only** — it does not itself lock the room. Confirming *that* panel is
-//    what writes the rules and calls `begin()` (locks the roster, marks the room `playing`).
-//    Every client — including the host, but *not* by calling `nav` twice — reacts to `state`
-//    turning `playing` the same way: this screen's own `checkAutoStart` below, driven off the
-//    same `room` event that already re-renders it. That symmetry (nobody is special-cased to
-//    "already know" the match started) is what makes it correct for N peers, not just two.
-//
-// This screen *is* a future multi-cursor screen (§16.2): everyone in it is looking at one
-// shared roster, unlike the room list. It stays single-cursor for M0, but nothing here is
-// rendered from a locally-sorted list, which is the property that makes M4 possible later.
+// [Start game] needs nobody to be ready and no company: who plays is settled in character select,
+// where a machine that nobody joins from watches. Every client — the host included — goes there by
+// reacting to the same `phase` write (`checkPhase`).
 import { register, html, AlertPanel } from 'domgameui';
 import { NO, type Input } from 'controlwrap';
 import { t, t2 } from '../i18n';
 import { nav, routeRoomPhase } from '../app';
-import { settings } from '../store/settings';
 import { netSource, p2pLobby, shareableServerUrl } from '../net/transport';
 import { listedRoom, listingError } from '../net/roomDirectory';
-import { rulesToRoom } from '../net/matchSetup';
+import { rulesFromRoom, rulesToRoom } from '../net/matchSetup';
+import { atPatch } from '../net/roster';
+import { askToLeaveRoom, openRoomPanel } from '../net/roomPanel';
 import { modeLabel, levelLabel, regionLabel } from '../net/catalog';
 import type { MemberRow } from '../net/viewModel';
 import { inviteFriend } from './manualConnect';
 import { AnimScreen } from './transitions';
-import { wireNetLifecycle, safeLeaveRoom } from './netLifecycle';
+import { wireNetLifecycle } from './netLifecycle';
+import { roomPanelLabel } from './roomPanelLabel';
 import '../components';
 
 /** The colour a member's row takes from their link quality. Green is silent (= no colour). */
@@ -47,6 +38,7 @@ export class WaitingRoomScreen extends AnimScreen {
 	private handedOff = false;
 	/** [Start game] is two round trips; it locks while they are in flight. */
 	private starting = false;
+	private pingTimer: ReturnType<typeof setInterval> | undefined;
 
 	connectedCallback(): void {
 		super.connectedCallback();
@@ -62,6 +54,12 @@ export class WaitingRoomScreen extends AnimScreen {
 			})
 		);
 		this.off.push(...wireNetLifecycle(src));
+		this.pingTimer = setInterval(() => this.requestUpdate(), 1000);
+		void src.setSelfData(atPatch('room')).catch(() => {});
+		// A new room plays by the host's last rules; from here on they are the room's own.
+		const room = this.room?.room;
+		if (this.isHost && room && room.data.targetScore === undefined)
+			void src.setRoomData(rulesToRoom(rulesFromRoom(room))).catch(() => {});
 		this.checkPhase();
 	}
 
@@ -73,10 +71,9 @@ export class WaitingRoomScreen extends AnimScreen {
 	}
 
 	/**
-	 * `playing` says a match may be running, but only `phase: 'charselect'` is the explicit
-	 * admission point for newcomers. This deliberately fires for the host and existing members as
-	 * well as people who joined during the preceding match; one room event routes every client to
-	 * the shared selection UI, and the one-shot guard ignores later room-data writes.
+	 * `playing` says a match may be running, but only `phase: 'charselect'` is the admission point.
+	 * It fires for the host, the existing members and whoever came during the preceding match: one
+	 * room event routes every client to the shared selection UI.
 	 */
 	private checkPhase(): void {
 		if (this.handedOff) return;
@@ -86,6 +83,7 @@ export class WaitingRoomScreen extends AnimScreen {
 	}
 
 	disconnectedCallback(): void {
+		clearInterval(this.pingTimer);
 		for (const f of this.off) f();
 		this.off = [];
 		super.disconnectedCallback();
@@ -105,24 +103,15 @@ export class WaitingRoomScreen extends AnimScreen {
 		return this.me?.isHost === true;
 	}
 
-	private get allowsMidgameJoin(): boolean {
-		return this.room?.room.data.allowMidgameJoin === 'true';
-	}
-
 	/** What is missing before the match can start, or '' when nothing is. */
 	private get blocker(): string {
 		const r = this.room;
 		if (!r) return t2('Not in a room.');
-		if (r.members.length < 2 && !this.allowsMidgameJoin) return t2('At least two players are needed.');
 		if (r.members.some((m) => m.link === 'lost')) return t2('Someone has lost their connection.');
 		return '';
 	}
 
 	//actions==================================================================
-
-	private leave = (): void => {
-		safeLeaveRoom(() => nav.toRoomList());
-	};
 
 	/**
 	 * [Start game] — straight into character select. **No rules form on the way.**
@@ -131,8 +120,7 @@ export class WaitingRoomScreen extends AnimScreen {
 	 * out of ten, and asking about them before anybody has even picked a character puts the least
 	 * interesting decision first. They are still fully editable — start/escape opens the same panel
 	 * from character *and* venue select (`screens/startHold.ts`), where you can see the roster you
-	 * are setting them for. What goes out here is the last rules used, which is what the panel would
-	 * have opened on anyway.
+	 * are setting them for, and from [Match rules] here.
 	 */
 	private start = async (): Promise<void> => {
 		if (this.blocker || this.starting) return;
@@ -143,8 +131,7 @@ export class WaitingRoomScreen extends AnimScreen {
 		try {
 			// `phase` is not `RoomRow.state`: `state` answers "can I still join", `phase` answers
 			// "which of the post-join screens is this room on right now".
-			await src.setRoomData({ ...rulesToRoom(settings.get().lastRules), phase: 'charselect' });
-			// Locks the roster (`joinable = false`) and marks the room `playing`.
+			await src.setRoomData({ phase: 'charselect' });
 			await src.begin();
 		} catch (err) {
 			this.starting = false;
@@ -158,7 +145,7 @@ export class WaitingRoomScreen extends AnimScreen {
 
 	captureInput(ip: Input): boolean {
 		if (NO(ip)) {
-			this.leave();
+			askToLeaveRoom();
 			return true;
 		}
 		return false;
@@ -170,7 +157,6 @@ export class WaitingRoomScreen extends AnimScreen {
 		const r = this.room;
 		if (!r) return html`<div class="grid h-full place-items-center text-white/50">${t('Not in a room.')}</div>`;
 
-		const relay = netSource()?.caps().topology === 'relay';
 		const blocker = this.blocker;
 		const blockerText = blocker ? t(blocker) : '';
 		const empties = Math.max(0, r.room.maxMembers - r.members.length);
@@ -191,7 +177,7 @@ export class WaitingRoomScreen extends AnimScreen {
 				${this.renderHostAddress()}
 
 				<div class="min-h-0 flex-1 overflow-y-auto rounded-xl border border-white/10 bg-black/25 p-3">
-					${r.members.map((m) => this.renderMember(m, relay))}
+					${r.members.map((m) => this.renderMember(m))}
 					${Array.from(
 						{ length: empties },
 						() =>
@@ -209,11 +195,7 @@ export class WaitingRoomScreen extends AnimScreen {
 							? html`<div class="mt-3 shrink-0 text-[0.95rem] text-white/60">
 									${t('Match in progress — you will join at character select.')}
 								</div>`
-							: this.allowsMidgameJoin
-								? html`<div class="mt-3 shrink-0 text-[0.95rem] text-white/60">
-										${t('Joining between games is enabled.')}
-									</div>`
-								: ''
+							: ''
 				}
 
 				<app-hori name="actions" .loopCursor=${false} class="mt-5 block shrink-0">
@@ -235,15 +217,27 @@ export class WaitingRoomScreen extends AnimScreen {
 						this.isHost && p2pLobby()
 							? html`<app-btn
 									name="invite"
-									?lock=${empties === 0 || !r.room.joinable}
-									lockhelp=${t2('The room is full, or in a match.')}
+									?lock=${empties === 0}
+									lockhelp=${t2('The room is full.')}
 									help=${t2('A link, QR code or text to send to a friend. It works even when the room list server is down.')}
 									@callback=${inviteFriend}
 									>${t('Invite a friend')}</app-btn
 								>`
 							: ''
 					}
-					<app-btn name="leave" help=${t2('Leave this room.')} @callback=${this.leave}>${t('Leave')}</app-btn>
+					<app-btn
+						name="rules"
+						help=${t2('See the match rules. The host sets them.')}
+						@callback=${() => nav.toRulesModal()}
+						>${t('Match rules')}</app-btn
+					>
+					<app-btn
+						name="players"
+						help=${t2('Who is here and how far away, voice chat, and leaving the room.')}
+						@callback=${openRoomPanel}
+						>${roomPanelLabel()}</app-btn
+					>
+					<app-btn name="leave" help=${t2('Leave this room.')} @callback=${askToLeaveRoom}>${t('Leave')}</app-btn>
 				</app-hori>
 			</div>
 		</div>`;
@@ -281,7 +275,14 @@ export class WaitingRoomScreen extends AnimScreen {
 		</div>`;
 	}
 
-	private renderMember(m: MemberRow, relay: boolean) {
+	/** Whether what `m` and this machine say to each other goes through the server. */
+	private relayed(m: MemberRow): boolean {
+		const src = netSource();
+		const link = src?.peerLink?.(m.id) ?? 'unknown';
+		return link === 'unknown' ? src?.caps().topology === 'relay' : link === 'relay';
+	}
+
+	private renderMember(m: MemberRow) {
 		// No avatar service behind the fake source, so a colour block keyed off the name — which
 		// is also what a real member without a Steam avatar falls back to.
 		const hue = [...m.name].reduce((a, c) => (a + c.charCodeAt(0)) % 360, 0);
@@ -297,7 +298,7 @@ export class WaitingRoomScreen extends AnimScreen {
 			${m.isHost ? html`<span title=${t('Host')}>👑</span>` : ''}
 			<span class="w-20 shrink-0 text-right tabular-nums text-white/60">
 				${/* Your own row has no round trip to show — you are not a hop away from yourself. */ ''}
-				${m.isSelf ? '—' : m.pingMs === undefined ? '…' : `${m.pingMs}${relay ? '⟲' : ''} ms`}
+				${m.isSelf ? '—' : m.pingMs === undefined ? '…' : `${m.pingMs}${this.relayed(m) ? '⟲' : ''} ms`}
 			</span>
 			<span class="w-28 shrink-0 text-right text-[0.9rem]">
 				${m.link === 'connecting' ? t('connecting…') : m.link === 'lost' ? t('disconnected') : ''}

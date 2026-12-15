@@ -36,7 +36,6 @@ const room = {
 	mode: 'classic',
 	level: 'default',
 	region: 'eu',
-	allowMidgameJoin: false,
 };
 
 afterEach(async () => {

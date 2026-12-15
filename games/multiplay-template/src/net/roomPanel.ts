@@ -1,143 +1,190 @@
-// This game's wiring for `libs/domgameui-kit/roompanel` — and the whole of it.
+// The room panel (`libs/domgameui-kit/roompanel`) over this game's room: who is here and how far
+// away, the host's controls, voice, leaving.
 //
-// It replaces `net/roomOverlay.ts`, the F8 dev overlay: raw DOM, mouse-only, and honest about
-// being a debug surface. What the player gets instead is a real panel every input device can
-// drive, opened with `info` (Back on a pad, CapsLock or `` ` `` on a keyboard) from anywhere
-// inside a room, with voice chat on it.
-//
-// Everything below is adaptation and nothing is policy. `roompanel` knows what a room *is*
-// (`RoomPort`) and what a datagram *is* (`VoiceTransport`); this file answers those two
-// questions in terms of `NetSource` and `MatchSession`, which the library must never learn about.
-//
-// **The two objects handed to the library are permanent, the connection underneath is not.** A
-// player disconnects, picks another transport and connects again several times a session, and
-// `netSource()` is a different object each time — so both façades read it at call time, and
-// `roomPanelFrame` re-binds the subscriptions when it changes. Handing the library a source
-// directly would give it a panel that goes quiet after the first reconnect.
-
+// The two objects handed to the library are permanent and the connection underneath is not: a
+// player disconnects, picks another transport and connects again several times a session. So both
+// read `netSource()` at call time, and `roomPanelFrame` re-binds the subscriptions when it changes.
 import {
 	initRoomPanel,
+	type FrameInputs,
 	type RoomMember,
-	type RoomPort,
 	type RoomPanelController,
+	type RoomPort,
 	type VoiceTransport,
 } from 'roompanel';
 import { Ch } from '@domgame-netkit/netlobby';
-import { AlertPanel, html } from 'domgameui';
-import { t } from '../i18n';
-import { canHandOverHost, netSource } from './transport';
 import { UI_MAX_TUNING_FRAMES } from '@domgame-netkit/netplay';
+import { AlertPanel, UIMaster, html } from 'domgameui';
+import { audio } from '../audio/AudioBus';
+import { PALETTE } from '../game/palette';
+import { t } from '../i18n';
+import { nav } from '../app';
 import { activeMatchSession } from './matchObserver';
-import type { NetSource } from './viewModel';
+import { isInMatch, matchMembers } from './roster';
+import { roomTuning, tuningPatch } from './roomTuning';
+import { mySeats, roomSeats } from './seats';
+import { canHandOverHost, currentHostingMode, disconnect, netSource } from './transport';
+import type { MemberRow, NetSource, RoomRow } from './viewModel';
 
-/**
- * Room-data key for the host's global voice switch — one key, host-authoritative, replicated to
- * everyone, exactly like the match rules (`net/matchSetup.ts`).
- *
- * Absent means **on**. A room created before this feature existed, or by a build without it, is a
- * room where people can talk; making silence the default would have quietly muted every existing
- * room the first time someone updated.
- */
-const VOICE_KEY = 'voice';
+/** Room data: 'off' while the host keeps the room silent. */
+const VOICE = 'voice';
+/** Room data: a JSON list of the members the host has muted for everyone. */
+const MUTED = 'muted';
 
 let controller: RoomPanelController | undefined;
-/** The source the subscriptions below are currently attached to. */
+/** The source the subscriptions below are attached to. */
 let bound: NetSource | null = null;
 let offs: (() => void)[] = [];
+let onVoice: ((from: string, data: Uint8Array) => void) | undefined;
 const listeners = new Set<() => void>();
 
-function fire(): void {
+function changed(): void {
 	for (const cb of listeners) cb();
 }
 
-/** Report a rejected host action where the player asked for it, rather than only to the console. */
 function failed(err: unknown): void {
 	void AlertPanel.alert(html`${t(err instanceof Error ? err.message : String(err))}`);
 }
 
-const port: RoomPort = {
-	inRoom: () => !!netSource()?.currentRoom(),
+/** The room, unless it is the one on this machine that single player and the couch run in. */
+function online(): { src: NetSource; room: RoomRow; members: MemberRow[] } | null {
+	const src = netSource();
+	const here = src?.caps().topology === 'local' ? null : src?.currentRoom();
+	return src && here ? { src, ...here } : null;
+}
 
-	selfId: () => netSource()?.self()?.id ?? null,
+const isHost = (): boolean => online()?.members.some((m) => m.isSelf && m.isHost) === true;
+const isPlaying = (): boolean => online()?.room.data.phase === 'starting';
 
-	isHost: () =>
-		!!netSource()
-			?.currentRoom()
-			?.members.find((m) => m.isSelf)?.isHost,
+function muted(): string[] {
+	try {
+		const v = JSON.parse(online()?.room.data[MUTED] ?? '[]') as unknown;
+		return Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : [];
+	} catch {
+		return [];
+	}
+}
 
-	members(): RoomMember[] {
-		const src = netSource();
-		const room = src?.currentRoom();
-		if (!src || !room) return [];
-		// Two sources for one row, and they are live at different times: the lobby knows the
-		// roster from the moment you join, the match session knows the ping only once a match is
-		// running. Neither is a fallback for the other, so the row simply shows what exists.
-		const pings = activeMatchSession()?.pings() ?? {};
-		return room.members.map((m) => ({
+function members(): RoomMember[] {
+	const here = online();
+	if (!here) return [];
+	const { phase } = here.room.data;
+	const measured = activeMatchSession()?.pings() ?? {};
+	const playing = isPlaying() ? new Set(matchMembers(here).map((m) => m.id)) : null;
+	const seats = roomSeats(here.members, (m) => (m.isSelf ? mySeats.peek() : undefined));
+	return here.members.map((m) => {
+		const ping = measured[m.id] ?? m.pingMs;
+		const row: RoomMember = {
 			id: m.id,
 			name: m.name,
 			isSelf: m.isSelf,
 			isHost: m.isHost,
-			pingMs: m.isSelf ? undefined : (pings[m.id] ?? m.pingMs),
-			route: m.isSelf ? undefined : src.peerLink?.(m.id),
-		}));
-	},
+			pingMs: m.isSelf || ping === undefined ? undefined : Math.round(ping),
+			route: m.isSelf ? undefined : here.src.peerLink?.(m.id),
+		};
+		if (phase === undefined) return row;
+		if (isInMatch(m) && (!playing || playing.has(m.id)))
+			row.players = seats
+				.filter((s) => s.memberId === m.id)
+				.map((s) => ({
+					name: s.name,
+					color: s.color === undefined ? undefined : PALETTE[s.color],
+					ready: phase === 'charselect' ? s.ready : undefined,
+				}));
+		else row.status = phase === 'charselect' ? t('On the way') : t('Waiting for the next match');
+		return row;
+	});
+}
+
+function transferHostNote(src: NetSource | undefined): string | undefined {
+	if (isPlaying()) return t('To hand the room to somebody, end the match first.');
+	if (currentHostingMode() === 'play') return t('The server runs on this machine, so the room ends when you leave.');
+	return src?.caps().transferHost ? undefined : t('This connection cannot hand a room over.');
+}
+
+const port: RoomPort = {
+	inRoom: () => !!online(),
+	selfId: () => online()?.src.self()?.id ?? null,
+	isHost,
+	members,
 
 	powers() {
-		const src = netSource();
+		const src = online()?.src;
 		const caps = src?.caps();
-		const local = caps?.topology === 'local';
 		return {
 			kick: !!caps?.kick,
-			transferHost: !!src && canHandOverHost(src),
-			// The relay's `invite()` returns a room code rather than opening anything, so only
-			// offer the button where it really is a friend picker — Steam, today.
+			transferHost: !!src && canHandOverHost(src) && !isPlaying(),
+			transferHostNote: transferHostNote(src),
+			// A relay's `invite()` returns a room code and opens nothing; only Steam has a friend picker.
 			invite: !!caps?.invite && caps.topology === 'mesh',
-			tuning: !!activeMatchSession(),
-			// Nobody to talk to in single player, and no link to carry it.
-			voice: !local && !!caps,
+			tuning: !!src,
+			voice: !!src,
 		};
 	},
 
 	kick(id) {
-		void netSource()?.kick(id).catch(failed);
+		void online()?.src.kick(id).catch(failed);
 	},
 
-	transferHost(id) {
-		void netSource()?.transferHost(id).catch(failed);
+	async transferHost(id) {
+		await online()?.src.transferHost(id);
+	},
+
+	leave() {
+		const src = online()?.src;
+		if (!src) return;
+		audio.se('back');
+		// Hosting to play: the server exists for this room, and the room list is its own.
+		const stopServer = currentHostingMode() === 'play';
+		void (isHost() ? src.closeRoom() : src.leaveRoom())
+			.catch(() => {})
+			.then(() => {
+				if (!stopServer) {
+					nav.toRoomList();
+					return;
+				}
+				disconnect();
+				nav.toMenu();
+			});
 	},
 
 	invite() {
-		void netSource()?.invite().catch(failed);
+		void online()?.src.invite().catch(failed);
 	},
 
 	tuning() {
-		const s = activeMatchSession();
-		if (!s) return null;
-		return {
-			inputDelay: s.inputDelay,
-			rollbackFrames: s.rollbackFrames,
-			autoDelay: s.autoDelay,
-			autoRollback: s.autoRollback,
-			max: UI_MAX_TUNING_FRAMES,
-		};
+		const here = online();
+		return here && { ...roomTuning(here.room, activeMatchSession()), max: UI_MAX_TUNING_FRAMES };
 	},
 
 	setTuning(patch) {
-		const s = activeMatchSession();
-		if (!s) return;
-		if (patch.inputDelay !== undefined) s.setTuning({ inputDelay: patch.inputDelay });
-		if (patch.rollbackFrames !== undefined) s.setTuning({ rollbackFrames: patch.rollbackFrames });
-		if (patch.autoDelay !== undefined) s.setAutoTuning({ delay: patch.autoDelay });
-		if (patch.autoRollback !== undefined) s.setAutoTuning({ rollback: patch.autoRollback });
+		const here = online();
+		if (!here || !isHost()) return;
+		const session = activeMatchSession();
+		void here.src.setRoomData(tuningPatch(roomTuning(here.room, session), patch)).catch(failed);
+		if (!session) return;
+		const { inputDelay, rollbackFrames, autoDelay: delay, autoRollback: rollback } = patch;
+		if (inputDelay !== undefined || rollbackFrames !== undefined) session.setTuning({ inputDelay, rollbackFrames });
+		if (delay !== undefined || rollback !== undefined) session.setAutoTuning({ delay, rollback });
 	},
 
-	voiceAllowed: () => netSource()?.currentRoom()?.room.data[VOICE_KEY] !== 'off',
+	voiceAllowed: () => online()?.room.data[VOICE] !== 'off',
 
 	setVoiceAllowed(on) {
-		void netSource()
-			?.setRoomData({ [VOICE_KEY]: on ? 'on' : 'off' })
+		void online()
+			?.src.setRoomData({ [VOICE]: on ? null : 'off' })
 			.catch(failed);
+	},
+
+	hostMuted: (id) => muted().includes(id),
+
+	setHostMuted(id, on) {
+		const here = online();
+		if (!here) return;
+		const present = new Set(here.members.map((m) => m.id));
+		const next = muted().filter((other) => other !== id && present.has(other));
+		if (on) next.push(id);
+		void here.src.setRoomData({ [MUTED]: next.length ? JSON.stringify(next) : null }).catch(failed);
 	},
 
 	onChange(cb) {
@@ -146,82 +193,72 @@ const port: RoomPort = {
 	},
 };
 
-/**
- * Voice over the match link's unreliable lane, on its own channel.
- *
- * `link()` is null outside a room and *different* after every reconnect, so it is fetched per
- * call rather than captured. A `send` with no link is dropped silently, which is the correct
- * handling of speech nobody can receive.
- */
-let onVoicePacket: ((from: string, data: Uint8Array) => void) | undefined;
-
 const voice: VoiceTransport = {
 	get selfId() {
 		return netSource()?.self()?.id ?? '';
 	},
 	get maxBytes() {
-		return netSource()?.link()?.maxUnreliableBytes ?? 1200;
+		return netSource()?.link()?.maxUnreliableBytes || 1200;
 	},
 	send(to, data) {
-		netSource()?.link()?.send(to, Ch.voice, data, false);
+		online()?.src.link()?.send(to, Ch.voice, data, false);
 	},
 	onPacket(cb) {
-		onVoicePacket = cb;
-		return () => {
-			onVoicePacket = undefined;
-		};
+		onVoice = cb;
+		return () => (onVoice = undefined);
 	},
 };
 
-/**
- * Attach to whatever source is live now. Called whenever `netSource()` changes identity — a
- * reconnect, a transport switch, or a disconnect (`src` null), which unsubscribes and leaves the
- * panel reading an empty room.
- */
 function bind(src: NetSource | null): void {
-	for (const off of offs) off();
-	offs = [];
+	for (const off of offs.splice(0)) off();
 	bound = src;
-	if (!src) {
-		fire();
-		return;
+	if (src) {
+		offs = [src.on('members', changed), src.on('room', changed), src.on('closed', changed)];
+		const off = src.link()?.onMessage((from, ch, data) => {
+			if (ch === Ch.voice) onVoice?.(from, data);
+		});
+		if (off) offs.push(off);
 	}
-	// `room` matters as much as `members` here: the host's voice switch lives in room data, and a
-	// joiner learns it was turned off through exactly that event and no other.
-	offs.push(src.on('members', fire), src.on('room', fire));
-	const link = src.link();
-	if (link) {
-		offs.push(
-			link.onMessage((from, ch, data) => {
-				if (ch === Ch.voice) onVoicePacket?.(from, data);
-			})
-		);
-	}
-	fire();
+	changed();
+}
+
+/**
+ * Tab walks the seat columns in character select and the tabs of a panel, so it opens the room
+ * panel only where it has no other job. The `info` key opens it everywhere.
+ */
+function tabOpensPanel(): boolean {
+	if (controller?.isOpen) return true;
+	return !UIMaster.instance.hasPanel && !document.querySelector('app-online-charselect');
 }
 
 /** Call once from `mountGame`, after `UIMaster.create`. */
 export function initGameRoomPanel(): void {
-	if (controller) return;
-	controller = initRoomPanel({ room: port, voice, t });
+	controller ??= initRoomPanel({ room: port, voice, t, tabKey: tabOpensPanel });
 }
 
-/**
- * Call once per rendered frame with controlwrap's system channel.
- *
- * The re-bind check is here rather than on a transport event because `transport.ts` has no
- * "source changed" event to subscribe to, and inventing one so that this file could hear it would
- * put a hook in the connection layer for the benefit of a panel. An identity comparison once a
- * frame costs nothing and cannot be forgotten at a new call site.
- */
-export function roomPanelFrame(system: { ui_pressing: readonly string[] } | undefined): void {
+/** Once per rendered frame, with what controlwrap read. */
+export function roomPanelFrame(inputs: FrameInputs): void {
 	if (!controller) return;
 	const src = netSource();
 	if (src !== bound) bind(src);
-	controller.frame(system);
+	controller.frame(inputs);
 }
 
-/** Dev shortcut (F8) and anything else that wants to open it without the `info` key. */
+export function openRoomPanel(): void {
+	controller?.open();
+}
+
+/** Dev shortcut (F8). */
 export function toggleRoomPanel(): void {
 	controller?.toggle();
+}
+
+/** Ask the player whether to leave the room, and take them out of it if they say so. */
+export function askToLeaveRoom(): void {
+	controller?.leave();
+}
+
+/** Tell this player something about the room, in passing. Translated. */
+export function roomNotice(text: string): void {
+	controller?.say(text);
 }

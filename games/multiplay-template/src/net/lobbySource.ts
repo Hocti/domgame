@@ -20,14 +20,12 @@
 //    joining client before `joinRoom()`, which is what a real Steam game does too. That keeps
 //    honest strangers out and nothing else, the line `CreateRoomPanel` shows the player.
 //
-// Ping and fine-grained link state (`unstable`/`lost`) are intentionally not implemented here:
-// they need a live P2P/message channel to measure, which does not exist until a match actually
-// starts (§12.5 of the plan — the real `PingProbe` is separate work). A WS lobby's membership is
-// binary — present in `room.members` or gone via `memberLeave` — so every present member maps to
-// `'connected'`; there is no lingering "connecting but not yet in the room" state to show.
-import type { INetLobby, MemberInfo, Off, RoomBrief, RoomDetail } from '@domgame-netkit/netlobby';
+// Membership is binary — present in `room.members` or gone via `memberLeave` — so every present
+// member maps to `'connected'`; there is no "connecting but not yet in the room" state to show.
+import { PingMeter, type INetLobby, type MemberInfo, type Off, type RoomBrief, type RoomDetail } from '@domgame-netkit/netlobby';
 import { t2 } from '../i18n';
 import { logLabel } from '../identity';
+import { atPatch } from './roster';
 import {
 	NetError,
 	type CreateOpts,
@@ -35,6 +33,7 @@ import {
 	type MatchLink,
 	type MemberRow,
 	type NetEvent,
+	type NetListener,
 	type NetSource,
 	type RoomLock,
 	type RoomRow,
@@ -80,14 +79,14 @@ function toRowFromDetail(detail: RoomDetail): RoomRow {
 	};
 }
 
-function toMember(m: MemberInfo, selfId: string): MemberRow {
+function toMember(m: MemberInfo, selfId: string, pingMs?: number): MemberRow {
 	return {
 		id: m.id,
 		name: m.name,
 		avatarUrl: m.avatarUrl,
 		isHost: m.isHost,
 		ready: m.data.ready === 'true',
-		pingMs: undefined,
+		pingMs,
 		link: 'connected',
 		isSelf: m.id === selfId,
 		data: m.data,
@@ -110,12 +109,14 @@ function asNetError(err: unknown): NetError {
 export class LobbySource implements NetSource {
 	private readonly lobby: INetLobby;
 	private offs: Off[] = [];
-	private readonly listeners = new Map<NetEvent, Set<() => void>>();
+	private readonly pings: PingMeter;
+	private readonly listeners = new Map<NetEvent, Set<NetListener>>();
 	/** When this client last sent anything — see the `'error'` wiring below for what it diagnoses. */
 	private lastSentAt = Date.now();
 
 	constructor(lobby: INetLobby) {
 		this.lobby = lobby;
+		this.pings = new PingMeter(lobby);
 		this.offs.push(lobby.on('roomDataChanged', () => this.emit('room')));
 		this.offs.push(
 			lobby.on('memberJoin', () => {
@@ -125,7 +126,7 @@ export class LobbySource implements NetSource {
 		);
 		this.offs.push(lobby.on('memberLeave', () => this.emit('members')));
 		this.offs.push(lobby.on('memberDataChanged', () => this.emit('members')));
-		this.offs.push(lobby.on('roomClosed', () => this.emit('closed')));
+		this.offs.push(lobby.on('roomClosed', ({ reason }) => this.emit('closed', reason === 'kicked' ? reason : undefined)));
 		this.offs.push(
 			lobby.on('hostChanged', ({ id }) => {
 				// Only the new host may write room data — and only the new host's own machine knows
@@ -199,7 +200,6 @@ export class LobbySource implements NetSource {
 	}
 
 	canJoin(room: RoomRow): JoinCheck {
-		if (room.state === 'playing' && room.data.allowMidgameJoin !== 'true') return { ok: false, reason: 'playing' };
 		if (room.members >= room.maxMembers) return { ok: false, reason: 'full' };
 		if (room.lock === 'friend' || room.lock === 'pw+friend') return { ok: false, reason: 'needFriend' };
 		if (room.lock === 'pw') return { ok: false, reason: 'needPassword' };
@@ -217,7 +217,6 @@ export class LobbySource implements NetSource {
 			level: opts.level,
 			region: opts.region,
 			state: 'lobby',
-			allowMidgameJoin: opts.allowMidgameJoin ? 'true' : 'false',
 			createdAt: String(Date.now()),
 		};
 		// Where the transport holds the password, room data carries neither it nor a `lock` key
@@ -261,7 +260,7 @@ export class LobbySource implements NetSource {
 		} catch (err) {
 			throw asNetError(err);
 		}
-		await this.lobby.setSelfData({ ready: 'false' });
+		await this.lobby.setSelfData({ ready: 'false', ...atPatch('room') });
 	}
 
 	async leaveRoom(): Promise<void> {
@@ -378,7 +377,7 @@ export class LobbySource implements NetSource {
 		const r = this.lobby.room;
 		if (!r) return null;
 		const selfId = this.lobby.self?.id ?? '';
-		return { room: toRowFromDetail(r), members: r.members.map((m) => toMember(m, selfId)) };
+		return { room: toRowFromDetail(r), members: r.members.map((m) => toMember(m, selfId, this.pings.of(m.id))) };
 	}
 
 	async setReady(v: boolean): Promise<void> {
@@ -405,18 +404,12 @@ export class LobbySource implements NetSource {
 	}
 
 	/**
-	 * Host only. Unlike the fake source's `wait(600)` stand-in, this really does lock the room:
-	 * stop new joins and mark the room `playing`. The match's own start barrier is
-	 * `MatchSession`'s, not this.
+	 * Host only: mark the room `playing`. It stays joinable — whoever comes now waits for the next
+	 * match (`net/roster.ts`). The match's own start barrier is `MatchSession`'s, not this.
 	 */
 	async begin(): Promise<void> {
 		this.sent();
 		try {
-			const allowMidgameJoin = this.lobby.room?.data.allowMidgameJoin === 'true';
-			// A late joiner becomes a room member but has no seats, so it cannot enter the
-			// already-created MatchSession. WaitingRoomScreen only admits it to the shared
-			// selection UI once the host publishes phase: 'charselect'.
-			await this.lobby.setJoinable(allowMidgameJoin);
 			await this.lobby.setRoomData({ state: 'playing' });
 		} catch (err) {
 			throw asNetError(err);
@@ -434,8 +427,8 @@ export class LobbySource implements NetSource {
 				countdownStart: null,
 				hoverIdx: null,
 				cpus: null,
+				machines: null,
 			});
-			await this.lobby.setJoinable(true);
 		} catch (err) {
 			throw asNetError(err);
 		}
@@ -463,27 +456,23 @@ export class LobbySource implements NetSource {
 	}
 
 	/**
-	 * Feature-detected rather than typed on `INetLobby`: reporting a physical route is something
-	 * the hybrid WebSocket+WebRTC adapter happens to be able to do, and Steam genuinely cannot.
-	 * Adding it to the shared interface would oblige every adapter to invent an answer, so it stays
-	 * a duck-typed extra and everyone else says `'unknown'`.
+	 * Feature-detected rather than typed on `INetLobby`: the adapters whose traffic goes straight
+	 * between players can say how it arrives, and Steam genuinely cannot. `'none'` where a fast lane
+	 * exists means that it was tried and is not there — the traffic is relayed.
 	 */
 	peerLink(id: string): 'direct' | 'relay' | 'connecting' | 'unknown' {
-		const probe = (this.lobby as { linkOf?: (id: string) => string }).linkOf;
-		if (typeof probe !== 'function') return 'unknown';
-		switch (probe.call(this.lobby, id)) {
+		const lobby = this.lobby as { links?: () => { id: string; link: string }[]; rtcEnabled?: boolean };
+		switch (lobby.links?.().find((l) => l.id === id)?.link) {
 			case 'rtc':
 				return 'direct';
 			case 'connecting':
 				return 'connecting';
-			// 'none' means the direct path was tried and is not there — which is the *relay*, not an
-			// absence. On an adapter with no fast lane at all this method is not here to be called.
 			default:
-				return (this.lobby as { rtcEnabled?: boolean }).rtcEnabled ? 'relay' : 'unknown';
+				return lobby.rtcEnabled ? 'relay' : 'unknown';
 		}
 	}
 
-	on(ev: NetEvent, cb: () => void): () => void {
+	on(ev: NetEvent, cb: NetListener): () => void {
 		let set = this.listeners.get(ev);
 		if (!set) {
 			set = new Set();
@@ -497,13 +486,14 @@ export class LobbySource implements NetSource {
 		this.lastSentAt = Date.now();
 	}
 
-	private emit(ev: NetEvent): void {
-		for (const cb of this.listeners.get(ev) ?? []) cb();
+	private emit(ev: NetEvent, why?: 'kicked'): void {
+		for (const cb of this.listeners.get(ev) ?? []) cb(why);
 	}
 
 	dispose(): void {
 		for (const off of this.offs) off();
 		this.offs = [];
+		this.pings.dispose();
 		this.listeners.clear();
 		this.lobby.dispose();
 	}

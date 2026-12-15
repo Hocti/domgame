@@ -7,7 +7,10 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { UIMaster } from 'domgameui';
 import { joinRoom, onlyRoom } from '../src/screens/joinRoom';
 import { NetError, type JoinCheck, type NetSource, type RoomRow } from '../src/net/viewModel';
+import { setNetSourceForTest } from '../src/net/transport';
+import { nav } from '../src/app';
 import '../src/components';
+import '../src/screens/ConnectPanel';
 
 const settle = () => new Promise((r) => setTimeout(r, 300));
 
@@ -155,5 +158,28 @@ describe('onlyRoom', () => {
 		expect(onlyRoom([room()])?.id).toBe('r1');
 		expect(onlyRoom([])).toBeNull();
 		expect(onlyRoom([room({ id: 'a' }), room({ id: 'b' })])).toBeNull();
+	});
+});
+
+describe('where connecting lands', () => {
+	const enter = async (transport: string): Promise<string[]> => {
+		const went: string[] = [];
+		vi.spyOn(nav, 'toRoomList').mockImplementation(() => void went.push('list'));
+		vi.spyOn(nav, 'toWaitingRoom').mockImplementation(() => void went.push('room'));
+		setNetSourceForTest({
+			listRooms: async () => [room()],
+			canJoin: () => ({ ok: true }),
+			joinRoom: async () => {},
+			disconnect: () => {},
+		} as unknown as NetSource);
+		const panel = Object.assign(document.createElement('app-connect-panel'), { transport });
+		await (panel as unknown as { enter(): Promise<void> }).enter();
+		setNetSourceForTest(null as unknown as NetSource);
+		return went;
+	};
+
+	it('walks into the one room of a host’s own address, never into the only stranger online', async () => {
+		expect(await enter('join')).toEqual(['room']);
+		expect(await enter('online')).toEqual(['list']);
 	});
 });

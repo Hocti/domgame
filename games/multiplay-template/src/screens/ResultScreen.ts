@@ -19,14 +19,14 @@
 // There is deliberately no way *out of the room* from here. A match ending is not a reason to
 // disband the room, and a [Back to menu] sitting under the cursor of four players made leaving the
 // easiest thing on the screen — one stray confirm and the room is gone for everyone. Leaving is
-// still one screen away: character select is where a player takes or drops a seat, and where its
-// hold-to-leave lives.
+// still one screen away — character select's hold-to-leave — or in the room panel.
 import { register, html } from 'domgameui';
 import type { MatchResult } from '../game/types';
 import { audio } from '../audio/AudioBus';
 import { t } from '../i18n';
 import { nav, routeRoomPhase } from '../app';
 import { netSource } from '../net/transport';
+import { rosterPatch } from '../net/roster';
 import { wireNetLifecycle, wireHostHandover } from './netLifecycle';
 import { startMatchFromRoom } from './startMatch';
 import { AnimScreen } from './transitions';
@@ -135,7 +135,7 @@ export class ResultScreen extends AnimScreen {
 			return;
 		}
 		if (!this.isHost || this.confirming) return;
-		void this.commit({ phase: 'starting' });
+		void this.commit({ phase: 'starting', ...rosterPatch(this.room.members) });
 	}
 
 	/**

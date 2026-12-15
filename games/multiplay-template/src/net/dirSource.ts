@@ -24,6 +24,7 @@ import {
 	type MatchLink,
 	type MemberRow,
 	type NetEvent,
+	type NetListener,
 	type NetSource,
 	type RoomLock,
 	type RoomRow,
@@ -66,7 +67,7 @@ export class DirSource implements NetSource {
 
 	private readonly userName: string;
 	private readonly handoff: (hostUrl: string, password: string | undefined, browse: boolean) => Promise<void>;
-	private readonly listeners = new Map<NetEvent, Set<() => void>>();
+	private readonly listeners = new Map<NetEvent, Set<NetListener>>();
 	/** The last listing, by id — `joinRoom` needs the address, and the screen only gives it an id. */
 	private rooms = new Map<string, DirRoom>();
 	private abort: AbortController | null = null;
@@ -136,7 +137,6 @@ export class DirSource implements NetSource {
 	}
 
 	canJoin(room: RoomRow): JoinCheck {
-		if (room.state === 'playing' && room.data.allowMidgameJoin !== 'true') return { ok: false, reason: 'playing' };
 		if (room.members >= room.maxMembers) return { ok: false, reason: 'full' };
 		if (room.lock === 'pw') return { ok: false, reason: 'needPassword' };
 		return { ok: true };
@@ -189,7 +189,7 @@ export class DirSource implements NetSource {
 		return null;
 	}
 
-	on(ev: NetEvent, cb: () => void): () => void {
+	on(ev: NetEvent, cb: NetListener): () => void {
 		let set = this.listeners.get(ev);
 		if (!set) this.listeners.set(ev, (set = new Set()));
 		set.add(cb);

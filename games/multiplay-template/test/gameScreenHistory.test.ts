@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FrameHistory } from '@domgame-netkit/modelstategame';
+import { UIMaster } from 'domgameui';
 import { InputSource, type InputGroup } from 'controlwrap';
 import { GameScreen } from '../src/screens/GameScreen';
 import { PongGame } from '../src/game/PongGame';
@@ -35,6 +36,8 @@ const idleIps: InputGroup = {
 
 describe('GameScreen local dev history', () => {
 	it('F10/F11 playback freezes the loop and F2 truncates the future before normal play resumes', () => {
+		UIMaster._resetForTest();
+		UIMaster.create(document.body.appendChild(document.createElement('div')));
 		vi.spyOn(audio, 'se').mockImplementation(() => undefined);
 		const screen = document.createElement(GameScreen.tag) as GameScreen;
 		screen.config = config;

@@ -144,7 +144,8 @@ export class ConnectPanel extends AnimPanel {
 	 * a room list would be a screen with a single row and a [Join] button on it — every player
 	 * who was handed an address would press the same two things in the same order. Walk in
 	 * instead. Anything else (a relay, the dev server, a host between rooms) has a list worth
-	 * showing, and gets one.
+	 * showing, and gets one. So does the shared list of online rooms, however few are on it: the one
+	 * room there is a stranger's.
 	 *
 	 * This is also the only place a password can be asked for on the address path: there is no row
 	 * to press, so without it a locked single-room server could not be entered at all. The prompt,
@@ -153,6 +154,10 @@ export class ConnectPanel extends AnimPanel {
 	private enter = async (): Promise<void> => {
 		const src = netSource();
 		if (!src) return;
+		if (this.transport === 'online') {
+			nav.toRoomList();
+			return;
+		}
 		let rooms;
 		try {
 			rooms = await src.listRooms();

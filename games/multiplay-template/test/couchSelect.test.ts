@@ -416,7 +416,7 @@ describe('a roster of nothing but CPUs', () => {
 
 	it('starts on [Start] — the Ready nobody is there to press', async () => {
 		const { nav } = await import('../src/app');
-		const start = slotBtn('startcpu');
+		const start = slotBtn('start');
 		expect(start).not.toBeNull();
 		withParticipant(PRIMARY, () => start!.doPress());
 		await ticks();
@@ -428,7 +428,7 @@ describe('a roster of nothing but CPUs', () => {
 			cpus: JSON.stringify([{ id: 1, team: 'left', colorIdx: 0, cpuLevel: 3 }]), // one side only
 		});
 		await settle();
-		expect(slotBtn('startcpu')).toBeNull();
+		expect(slotBtn('start')).toBeNull();
 		expect(slotBtn('join')).not.toBeNull(); // …but the way back in never goes away
 	});
 });

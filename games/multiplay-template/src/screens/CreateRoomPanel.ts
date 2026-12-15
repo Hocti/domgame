@@ -69,10 +69,6 @@ export class CreateRoomPanel extends AnimPanel {
 		return (this.querySelector('app-check[name=usePw]') as Check | null)?.value === true;
 	}
 
-	private get allowMidgameJoin(): boolean {
-		return (this.querySelector('app-check[name=allowMidgameJoin]') as Check | null)?.value === true;
-	}
-
 	private create = async (): Promise<void> => {
 		const src = netSource();
 		if (!src || this.busy) return;
@@ -108,7 +104,6 @@ export class CreateRoomPanel extends AnimPanel {
 				mode,
 				level,
 				region: guessRegion(),
-				allowMidgameJoin: this.allowMidgameJoin,
 			});
 		} catch (err) {
 			this.busy = false;
@@ -159,11 +154,6 @@ export class CreateRoomPanel extends AnimPanel {
 					options=${[t('Public'), t('Friends'), t('Private')].join(',')}
 					value=${t('Public')}
 				></app-radio>
-				<app-check
-					name="allowMidgameJoin"
-					label=${t('Allow joining between games')}
-					help=${t2('Players who join during a match wait until character select. This also lets you start alone.')}
-				></app-check>
 				${
 					/* Checkbox and field share one row: ticking it is what makes the field appear,
 					  right beside the tick rather than as a separate row below it. Left/right

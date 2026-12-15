@@ -4,7 +4,7 @@
 // which hints a screen wants, which it deliberately hides, and which appear only when the thing
 // they describe is actually available. Every one of these was previously either impossible to
 // express (the legend was one global list) or written out as prose inside a render.
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { UIMaster } from 'domgameui';
 import { ControlWrap, ControllerId } from 'controlwrap';
 import { setHintsSuppressed } from 'domgameui';
@@ -14,6 +14,7 @@ import { createHud } from '../src/components/Hud';
 import { SettingsPanel } from '../src/screens/SettingsPanel';
 import { MainMenu } from '../src/screens/MainMenu';
 import { TitleScreen } from '../src/screens/TitleScreen';
+import { boot, nav } from '../src/app';
 import '../src/components';
 
 const settle = () => new Promise((r) => setTimeout(r, 600));
@@ -111,5 +112,21 @@ describe('what each screen puts in the legend', () => {
 		(control as HTMLElement & { refresh(): void }).refresh();
 		await tick();
 		expect(legend()).toBe('');
+	});
+
+	it('is off the field during a match, and back on whatever screen comes after it', async () => {
+		boot(UIMaster.instance); // with a HUD of its own
+		await settle();
+		const hidden = () =>
+			[...document.querySelectorAll<HTMLElement>('app-controlhints')].some((e) => e.style.display === 'none');
+		const shown = vi.spyOn(UIMaster.instance, 'showMain').mockResolvedValue(undefined as never);
+		try {
+			nav.toGame({} as never);
+			await vi.waitFor(() => expect(hidden()).toBe(true));
+			nav.toWaitingRoom();
+			await vi.waitFor(() => expect(hidden()).toBe(false));
+		} finally {
+			shown.mockRestore();
+		}
 	});
 });

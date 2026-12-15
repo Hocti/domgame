@@ -67,7 +67,7 @@ export const ONLINE_ROOM_GAME = `${DIRECTORY_GAME_ID}@${GAME_VERSION}`;
  * of one — sharing an appid never see each other. **Bump the version whenever the match's wire
  * format changes.**
  */
-export const STEAM_LOBBY_PROTOCOL = `${GAME_ID}-v1`;
+export const STEAM_LOBBY_PROTOCOL = `${GAME_ID}-v2`;
 
 /** The Steam remote-storage file read at startup (`steam.ts` `STEAM_MANIFEST.cloudSaveFile`). */
 export const STEAM_CLOUD_SAVE_FILE = `${GAME_ID}-save.json`;

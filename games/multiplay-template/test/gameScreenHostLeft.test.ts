@@ -110,9 +110,6 @@ describe('GameScreen: the host vanishing mid-match ends the match', () => {
 		await settle();
 		expect(migrateHost).toHaveBeenCalledWith(room.members[0]!.id);
 		expect(document.querySelector('app-alert')).toBeNull();
-		// No alert, but not silence either: the old host's paddle has just stopped, and the players
-		// still in the match are told why — the same banner any other departure gets.
-		expect((game as unknown as { lostNote: string }).lostNote).toContain('left the match');
 	});
 
 	it('a guest watching the host leave the room gets one alert and is sent to the waiting room', async () => {
@@ -144,7 +141,7 @@ describe('GameScreen: the host vanishing mid-match ends the match', () => {
 		expect(reopen).toHaveBeenCalledOnce();
 	});
 
-	it('an ordinary peer leaving still gets the plain "left the match" banner, not the host treatment', async () => {
+	it('an ordinary peer leaving the room is dropped from the match, and nothing else happens', async () => {
 		const room = src.currentRoom()!;
 		room.members.push({
 			id: 'g2',
@@ -156,13 +153,15 @@ describe('GameScreen: the host vanishing mid-match ends the match', () => {
 			data: {},
 		});
 		const game = makeScreen();
+		const dropPeer = vi.fn();
+		(game as unknown as { session: PongMatchSession }).session = { dropPeer } as unknown as PongMatchSession;
 		(game as unknown as { watchPeers(): void }).watchPeers();
 
 		room.members = room.members.filter((m) => m.id !== 'g2');
 		(src as unknown as { emit(e: string): void }).emit('members');
 		await settle();
 
-		expect((game as unknown as { lostNote: string }).lostNote).toContain('Bystander');
+		expect(dropPeer).toHaveBeenCalledWith('g2');
 		expect(document.querySelector('app-alert')).toBeNull(); // no match-ending alert for this one
 	});
 

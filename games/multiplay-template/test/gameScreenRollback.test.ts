@@ -9,6 +9,7 @@
 // simulated frame is forced by backdating `lastTime` rather than waiting on real wall-clock time,
 // since `captureAllInput`'s fixed-timestep accumulator is otherwise driven by `performance.now()`.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { UIMaster } from 'domgameui';
 import { InputSource, type InputGroup } from 'controlwrap';
 import { initGameI18n } from '../src/i18n';
 import { initInput } from '../src/input';
@@ -96,6 +97,8 @@ describe('rollback, wired live through two real GameScreens', () => {
 	beforeAll(() => {
 		initGameI18n();
 		initInput();
+		UIMaster._resetForTest();
+		UIMaster.create(document.body.appendChild(document.createElement('div')));
 	});
 
 	it('activates the driver and keeps two real GameScreen loops in sync once rollback is armed, under a staggered tick pattern', () => {

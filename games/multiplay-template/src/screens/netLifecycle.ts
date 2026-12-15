@@ -3,17 +3,23 @@
 // viewModel.ts for why they are different severities and land on different screens. Both show an
 // alert first: a session that silently drops back to a menu with no explanation looks like the
 // game glitched, not like the network did.
-import { html, AlertPanel, UIMaster } from 'domgameui';
+import { html, AlertPanel } from 'domgameui';
 import { t } from '../i18n';
 import { nav } from '../app';
-import { canHandOverHost, currentHostingMode, disconnect, netSource } from '../net/transport';
+import { disconnect } from '../net/transport';
 import type { NetSource } from '../net/viewModel';
 
 /** Wire both into `src`, returning the `Off` handles to push onto the screen's own cleanup list
  *  (`disconnectedCallback`) alongside its `'members'`/`'room'` listeners. */
 export function wireNetLifecycle(src: NetSource): (() => void)[] {
 	return [
-		src.on('closed', () => alertOnce(t('The room was closed.'), () => nav.toRoomList(), AlertRank.room)),
+		src.on('closed', (why) =>
+			alertOnce(
+				why === 'kicked' ? t('You were removed from the room.') : t('The host closed the room.'),
+				() => nav.toRoomList(),
+				AlertRank.room
+			)
+		),
 		src.on('disconnected', () =>
 			alertOnce(
 				t('Lost connection to the server.'),
@@ -39,14 +45,15 @@ export function wireNetLifecycle(src: NetSource): (() => void)[] {
  * not close — which is exactly why it went unnoticed. But every decision from the waiting room
  * onwards is the *host's*: the phase, the countdown, the CPU roster, the venue. The player who
  * inherits the room inherits a half-made match whose owner is gone, and everyone else sits on a
- * screen that will never advance. Worse, from outside the room is still `state: 'playing'` and
- * unjoinable — a started match nobody can enter and nobody is playing. That is the "殭屍房" the
- * server's reaper cannot help with: the connections are all alive.
+ * screen that will never advance.
  *
  * So the selection flow is unwound: the new host rolls the room back to the waiting room and
  * reopens it, and every client — the new host included — reacts to the phase clearing exactly as
  * it reacts to every other phase change (see `OnlineCharSelectScreen.checkPhase`). One reactive
  * path, no host special case.
+ *
+ * A host that *handed the room over* is still here when the change arrives, and its successor was
+ * asked for by name: the selection simply goes on under the new one.
  *
  * Returns the `Off` handles, like {@link wireNetLifecycle}.
  */
@@ -58,7 +65,7 @@ export function wireHostHandover(src: NetSource): (() => void)[] {
 			const room = src.currentRoom();
 			if (!room || done) return;
 			const host = room.members.find((m) => m.isHost);
-			const lost = hostId !== undefined && host?.id !== hostId;
+			const lost = hostId !== undefined && !room.members.some((m) => m.id === hostId);
 			hostId = host?.id;
 			// Once: `'members'` fires again for every later ready flag and seat edit, and each
 			// repeat reports the same new host as the change that actually happened.
@@ -117,72 +124,4 @@ export function alertOnce(message: string, then: () => void, rank: AlertRank = A
 		queued = null;
 		if (next) alertOnce(next.message, next.then, next.rank);
 	});
-}
-
-/**
- * `leaveRoom()`, without the unhandled-rejection trap every "press Leave/Back/Cancel" handler in
- * this file's callers used to have: a connection that is already dead (the exact case
- * `wireNetLifecycle`'s `'disconnected'` above exists for) rejects `leaveRoom()` too, and by the
- * time that happens the reactive listener has already alerted and navigated — so a failure here
- * has nothing useful left to add and is swallowed on purpose, not left to surface as a console
- * error with no visible effect for the player.
- */
-export function safeLeaveRoom(onLeft: () => void): void {
-	const src = netSource();
-	if (!src) return;
-	// Hosting to play: this room is the whole reason the server exists, so leaving it ends both.
-	// `disconnect` stops the server; the room list the caller would show is this machine's own,
-	// now gone, so the player goes back to the menu instead.
-	if (currentHostingMode() === 'play') {
-		onLeft = () => {
-			disconnect();
-			nav.toMenu();
-		};
-	}
-	// The host is asked what should happen to the room; everybody else just goes. See
-	// `screens/LeaveRoomPanel.ts` for why automatic migration is a *disconnect* rule and not the
-	// answer to somebody deciding to leave.
-	const room = src.currentRoom();
-	const others = room ? room.members.filter((m) => !m.isSelf) : [];
-	if (!room?.members.find((m) => m.isSelf)?.isHost || others.length === 0) {
-		leaveNow(src, onLeft);
-		return;
-	}
-	// The member the transport would have migrated to anyway: the longest-standing one, which is
-	// what `RoomDirectory.leave` picks and what a Steam lobby does.
-	const successor = others[0]!;
-	void import('./LeaveRoomPanel').then(({ LeaveRoomPanel }) => {
-		const panel = document.createElement(LeaveRoomPanel.tag) as InstanceType<typeof LeaveRoomPanel>;
-		panel.successorName = successor.name;
-		panel.others = others.length;
-		panel.canTransfer = canHandOverHost(src);
-		panel.selfHosted = currentHostingMode() === 'play';
-		panel.onChoice = (choice) => {
-			if (choice === 'cancel') return;
-			if (choice === 'close') {
-				void src
-					.closeRoom()
-					.then(onLeft)
-					.catch(() => onLeft());
-				return;
-			}
-			// Hand over *first*, then go: leaving first would let the transport's own migration pick
-			// the successor a beat before this one is asked for, and `transferHost` from a machine
-			// that is no longer in the room is refused.
-			void src
-				.transferHost(successor.id)
-				.catch(() => {})
-				.then(() => leaveNow(src, onLeft));
-		};
-		UIMaster.instance.showPanel(panel as never);
-	});
-}
-
-function leaveNow(src: NetSource, onLeft: () => void): void {
-	void src
-		.leaveRoom()
-		.then(onLeft)
-		// A leave that failed (a request timeout on a dying connection) still has to leave: the
-		// player asked to go, and a Leave button that does nothing is the worse outcome.
-		.catch(() => onLeft());
 }

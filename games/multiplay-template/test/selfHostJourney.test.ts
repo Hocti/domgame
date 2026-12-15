@@ -92,7 +92,6 @@ describe('hosting your own game', () => {
 				mode: 'classic',
 				level: 'neon',
 				region: 'hk',
-				allowMidgameJoin: false,
 			} as never,
 			lan: false,
 			directory: directory.httpUrl,

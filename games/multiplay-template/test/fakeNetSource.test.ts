@@ -78,7 +78,7 @@ describe('FakeNetSource', () => {
 		await expect(s.joinRoom(full.id)).rejects.toThrow();
 
 		const playing = rooms.find((r) => r.state === 'playing')!;
-		expect(s.canJoin(playing)).toEqual({ ok: false, reason: 'playing' });
+		expect(s.canJoin({ ...playing, lock: 'none' })).toEqual({ ok: true });
 
 		const locked = rooms.find((r) => r.lock === 'pw')!;
 		expect(s.canJoin(locked)).toEqual({ ok: false, reason: 'needPassword' });

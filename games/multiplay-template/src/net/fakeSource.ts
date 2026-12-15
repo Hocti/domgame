@@ -26,6 +26,7 @@ import {
 	type JoinCheck,
 	type MemberRow,
 	type NetEvent,
+	type NetListener,
 	type NetSource,
 	type RoomRow,
 	type SelfInfo,
@@ -78,7 +79,7 @@ export class FakeNetSource implements NetSource {
 	private _rooms: RoomRow[];
 	private _scenario: Scenario = 'normal';
 	private _current: { room: RoomRow; members: MemberRow[] } | null = null;
-	private _listeners = new Map<NetEvent, Set<() => void>>();
+	private _listeners = new Map<NetEvent, Set<NetListener>>();
 	private _timers: ReturnType<typeof setInterval>[] = [];
 	private _nextGuest = 0;
 
@@ -127,7 +128,7 @@ export class FakeNetSource implements NetSource {
 				region: pick(REGIONS),
 				lock,
 				state: playing ? 'playing' : 'lobby',
-				joinable: !full && !playing,
+				joinable: !full,
 				createdAt: now - Math.floor(r() * 45 * 60_000),
 				data: {},
 			});
@@ -231,7 +232,6 @@ export class FakeNetSource implements NetSource {
 	 * check that runs on the joiner's own machine is a courtesy, not a gate.
 	 */
 	canJoin(room: RoomRow): JoinCheck {
-		if (room.state === 'playing' && room.data.allowMidgameJoin !== 'true') return { ok: false, reason: 'playing' };
 		if (room.members >= room.maxMembers) return { ok: false, reason: 'full' };
 		if (room.lock === 'friend' || room.lock === 'pw+friend') return { ok: false, reason: 'needFriend' };
 		if (room.lock === 'pw') return { ok: false, reason: 'needPassword' };
@@ -254,7 +254,7 @@ export class FakeNetSource implements NetSource {
 			state: 'lobby',
 			joinable: true,
 			createdAt: Date.now(),
-			data: { allowMidgameJoin: opts.allowMidgameJoin ? 'true' : 'false' },
+			data: {},
 		};
 		this._rooms.unshift(room);
 		this._current = { room, members: [self(this._self, true)] };
@@ -268,8 +268,6 @@ export class FakeNetSource implements NetSource {
 		const room = this._rooms.find((r) => r.id === id);
 		if (!room) throw new NetError(t2('That room is gone.'), 'gone');
 		if (room.members >= room.maxMembers) throw new NetError(t2('That room is full.'), 'full');
-		if (room.state === 'playing' && room.data.allowMidgameJoin !== 'true')
-			throw new NetError(t2('That match has already started.'), 'playing');
 		// 'hunter2' is the fake password for every locked room; the create panel writes a real
 		// one but the fake source has nowhere to keep it, and M3 replaces this whole branch.
 		if ((room.lock === 'pw' || room.lock === 'pw+friend') && password !== 'hunter2') {
@@ -361,10 +359,9 @@ export class FakeNetSource implements NetSource {
 		// and the waiting room has to have somewhere to say so.
 		await wait(600);
 		// Matches LobbySource.begin()'s real, observable effect (see its own comment for what
-		// this is *not*): the room locks and shows as `playing` to anyone still browsing the list.
+		// this is *not*): the room shows as `playing` to anyone still browsing the list.
 		if (this._current) {
 			this._current.room.state = 'playing';
-			this._current.room.joinable = this._current.room.data.allowMidgameJoin === 'true';
 			this.emit('room');
 			this.emit('rooms');
 		}
@@ -374,8 +371,7 @@ export class FakeNetSource implements NetSource {
 	async reopen(): Promise<void> {
 		if (!this._current) return;
 		this._current.room.state = 'lobby';
-		this._current.room.joinable = true;
-		for (const k of ['phase', 'countdownStart', 'hoverIdx', 'cpus'])
+		for (const k of ['phase', 'countdownStart', 'hoverIdx', 'cpus', 'machines'])
 			delete (this._current.room.data as Record<string, string>)[k];
 		this.emit('room');
 		this.emit('rooms');
@@ -388,7 +384,7 @@ export class FakeNetSource implements NetSource {
 
 	//events===================================================================
 
-	on(ev: NetEvent, cb: () => void): () => void {
+	on(ev: NetEvent, cb: NetListener): () => void {
 		let set = this._listeners.get(ev);
 		if (!set) {
 			set = new Set();
@@ -398,8 +394,8 @@ export class FakeNetSource implements NetSource {
 		return () => set!.delete(cb);
 	}
 
-	private emit(ev: NetEvent): void {
-		for (const cb of this._listeners.get(ev) ?? []) cb();
+	private emit(ev: NetEvent, why?: 'kicked'): void {
+		for (const cb of this._listeners.get(ev) ?? []) cb(why);
 	}
 
 	dispose(): void {

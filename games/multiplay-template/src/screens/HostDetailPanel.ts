@@ -200,7 +200,6 @@ export class HostDetailPanel extends AnimPanel {
 					mode,
 					level,
 					region: guessRegion(),
-					allowMidgameJoin: this.checked('allowMidgameJoin'),
 				},
 			});
 		} catch (err) {
@@ -282,13 +281,7 @@ export class HostDetailPanel extends AnimPanel {
 				${
 					serverOnly
 						? ''
-						: html`<app-check
-									name="allowMidgameJoin"
-									label=${t('Allow joining between games')}
-									help=${t2('Players who join during a match wait until character select. This also lets you start alone.')}
-								></app-check>
-
-								${
+						: html`${
 					/* Checkbox and field share one row: ticking it is what makes the field appear,
 					  right beside the tick rather than as a separate row below it. Left/right
 					  crosses between the two while the row holds the cursor; up/down leaves the

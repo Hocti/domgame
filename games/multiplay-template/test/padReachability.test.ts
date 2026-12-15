@@ -30,6 +30,7 @@ import { encodeSeats } from '../src/net/seats';
 import type { MemberRow } from '../src/net/viewModel';
 import { initGameI18n, changeLanguage } from '../src/i18n';
 import { initInput } from '../src/input';
+import { askToLeaveRoom, initGameRoomPanel, openRoomPanel, roomPanelFrame } from '../src/net/roomPanel';
 import { settings } from '../src/store/settings';
 import { KeyboardPanel } from '../src/screens/KeyboardPanel';
 import '../src/components';
@@ -116,7 +117,7 @@ const guest = (): MemberRow => ({
 	ready: false,
 	link: 'connected',
 	isSelf: false,
-	data: { seats: encodeSeats([{ pad: 0, team: 'left', len: 2, ready: false, color: 4 }]) },
+	data: { at: 'match', seats: encodeSeats([{ pad: 0, team: 'left', len: 2, ready: false, color: 4 }]) },
 });
 
 const idle = (): Input => ({ ui_tap: [], ui_pressing: [], ui_repeat: [] });
@@ -142,6 +143,7 @@ beforeAll(() => {
 	const div = document.createElement('div');
 	document.body.appendChild(div);
 	UIMaster.create(div as HTMLDivElement);
+	initGameRoomPanel();
 });
 
 beforeEach(() => {
@@ -275,6 +277,64 @@ describe('every control is reachable on a pad', () => {
 		const src = await onlineRoom();
 		src.currentRoom()!.members.push(guest());
 		await expectNoIslands(await showMain('app-waitingroom'));
+	});
+
+	it('online: waiting room, player panel and leaving, for a guest and for the host', async () => {
+		const src = await onlineRoom();
+		const room = src.currentRoom()!;
+		const opened = async (open: () => void, tag: string): Promise<HTMLElement> => {
+			await UIMaster.instance.closeAllPanel();
+			roomPanelFrame({});
+			open();
+			await settle();
+			return document.querySelector<HTMLElement>(tag)!;
+		};
+		const count = (r: ReachabilityReport) => r.reachable.length;
+
+		room.members.push(guest(), { ...guest(), id: 'g2', name: 'Second' });
+		await expectNoIslands(await showMain('app-waitingroom'));
+		const asHost = count(await expectNoIslands(await opened(openRoomPanel, 'rp-panel')));
+		// Two successors, close, stay.
+		expect(count(await expectNoIslands(await opened(askToLeaveRoom, 'rp-leave')))).toBe(4);
+
+		await UIMaster.instance.closeAllPanel();
+		room.members[0]!.isHost = false;
+		room.members[1]!.isHost = true;
+		await expectNoIslands(await showMain('app-waitingroom'));
+		const asGuest = count(await expectNoIslands(await opened(openRoomPanel, 'rp-panel')));
+		expect(count(await expectNoIslands(await opened(askToLeaveRoom, 'rp-leave')))).toBe(2);
+		expect(asHost).toBeGreaterThan(asGuest);
+	});
+
+	it('online: character select with nobody seated here, for a guest and for the host', async () => {
+		const src = await onlineRoom();
+		const room = src.currentRoom()!;
+		room.members.push(guest());
+		// The colours belong to whoever sits down; a watcher has the seats and the room's buttons.
+		const watching = async (): Promise<string[]> => {
+			const r = await auditReachability(await showMain('app-online-charselect'));
+			const missing = r.unreachable.filter((e) => !e.closest('app-grid[name=colours]'));
+			expect(missing.map(describeElement), formatReachability(r)).toEqual([]);
+			return r.reachable.map((e) => e.getAttribute('name') ?? '');
+		};
+		expect(await watching()).toEqual(expect.arrayContaining(['join', 'addcpu', 'start']));
+		room.members[0]!.isHost = false;
+		room.members[1]!.isHost = true;
+		expect(await watching()).toEqual(expect.arrayContaining(['join']));
+	});
+
+	it('online: character select with a seat here, once a character is picked', async () => {
+		const src = await onlineRoom();
+		src.currentRoom()!.members.push(guest());
+		const screen = await showMain('app-online-charselect');
+		press(0, UIButton.confirm); // on [Join]
+		await settle();
+		press(0, UIButton.confirm); // on the first character
+		await settle();
+		const r = await auditReachability(screen);
+		const missing = r.unreachable.filter((e) => !e.closest('app-grid[name=colours]'));
+		expect(missing.map(describeElement), formatReachability(r)).toEqual([]);
+		expect(r.reachable.map((e) => e.getAttribute('name'))).toContain('ready');
 	});
 
 	it('online: transport list, directory, host detail', async () => {

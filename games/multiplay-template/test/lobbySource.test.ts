@@ -182,7 +182,6 @@ describe('LobbySource, over a real dev server', () => {
 				mode: 'classic',
 				level: 'neon',
 				region: 'hk',
-				allowMidgameJoin: true,
 			});
 			await host.setRoomData({ phase: 'starting' });
 			await host.begin();

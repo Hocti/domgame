@@ -61,16 +61,6 @@ describe('CreateRoomPanel', () => {
 		expect(room.region).toBeTruthy(); // guessRegion() always returns one of the known codes
 	});
 
-	it('offers joining between games and stores that choice on the room', async () => {
-		const panel = await openPanel();
-		const opt = panel.querySelector('app-check[name=allowMidgameJoin]') as unknown as { value: boolean };
-		expect(opt).toBeTruthy();
-		opt.value = true;
-		press(panel.querySelector('app-btn[name=create]')!);
-		await settle();
-		expect(netSource()!.currentRoom()!.room.data.allowMidgameJoin).toBe('true');
-	});
-
 	it('puts the password checkbox and its field in the same row', async () => {
 		const panel = await openPanel();
 		const row = panel.querySelector('app-hori[name=pw]')!;

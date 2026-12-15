@@ -59,9 +59,9 @@ export async function mountGame(container: HTMLDivElement): Promise<void> {
 		// the game is not driven. Only the running, unpaused GameScreen asks for full input.
 		const ips = cw.update(!uim.wantGameInput());
 		debugOverlayFrame(ips); // TEMP: reuses this frame's result — update() must run once
-		// Before `frameUpdate`, and reading the raw system channel rather than a cursor: `info`
+		// Before `frameUpdate`, and reading every controller rather than a cursor: `info`
 		// is a tap *or* a hold, and only the raw press stream can tell those apart in time.
-		roomPanelFrame(ips.system);
+		roomPanelFrame(ips);
 		uim.frameUpdate(ips);
 	});
 	boot(uim);

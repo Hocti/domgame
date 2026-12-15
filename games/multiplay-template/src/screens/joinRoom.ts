@@ -22,7 +22,6 @@ import type { JoinBlock, NetSource, RoomRow } from '../net/viewModel';
 /** Why the local pre-check says this room cannot be entered — one line, already an answer. */
 export const BLOCK_TEXT: Record<JoinBlock, string> = {
 	full: t2('This room is full.'),
-	playing: t2('This match has already started.'),
 	needPassword: t2('This room needs a password.'),
 	needFriend: t2('Only the host’s friends can join this room.'),
 	wrongPassword: t2('That password was not accepted.'),

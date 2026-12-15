@@ -1,5 +1,5 @@
 import { DguPanel, UIMaster, AlertPanel, register, html } from 'domgameui';
-import type { Input } from 'controlwrap';
+import type { Input, InputGroup } from 'controlwrap';
 import { ControllerId, NO } from 'controlwrap';
 import { audio } from '../audio/AudioBus';
 import { t, t2 } from '../i18n';
@@ -8,10 +8,17 @@ import { KeyboardPanel } from './KeyboardPanel';
 import { GamepadPanel } from './GamepadPanel';
 import { VirtualPadEditor } from './VirtualPadEditor';
 import { nav } from '../app';
+import { openRoomPanel } from '../net/roomPanel';
+import { netSource } from '../net/transport';
+import { pauseKeyDown } from './pauseKey';
+import { roomPanelLabel } from './roomPanelLabel';
 import '../components';
 
 export class PausePanel extends DguPanel {
 	static readonly tag = 'app-pause';
+	static suspendOnExit = false;
+	/** A match this machine only watches goes on behind its menu. One that is paused does not run. */
+	static readonly overGame = true;
 	game!: GameScreen;
 
 	connectedCallback() {
@@ -77,31 +84,47 @@ export class PausePanel extends DguPanel {
 	};
 
 	/**
-	 * Leaving is always allowed, paused or not, in step or not. A player who wants out of a match
-	 * is not a synchronisation problem — the peers they leave behind stop waiting for their input
-	 * and play on (`MatchSession.dropPeer`), which is exactly what happens when a machine crashes.
+	 * Leaving is always allowed, paused or not, in step or not: the peers left behind stop waiting for
+	 * this machine's input and play on, exactly as when a machine crashes.
 	 *
-	 * **Online there is no menu to quit to.** The room is still there and so is everyone in it, so
-	 * the way out is one step back — End game, to the character select they all came from — and the
-	 * rest of the chain is walked from there (leave the room for the room list, back out of that for
-	 * the main menu). Jumping straight to the main menu would skip past a room this player is still
-	 * a member of. `GameScreen.endMatch` owns what that means for the host and for a guest.
+	 * Online the way out is one step back, to the room everybody is still in — see
+	 * `GameScreen.leaveOnline`.
 	 */
 	private quit = () => {
 		const online = !!this.game.session;
-		AlertPanel.confirm(html`${online ? t('End the match?') : t('Quit to menu?')}`).then(
+		const host = netSource()
+			?.currentRoom()
+			?.members.some((m) => m.isSelf && m.isHost);
+		const ask = !online
+			? t('Quit to menu?')
+			: host
+				? t('End the match for everyone? You all go back to the room.')
+				: t('Leave this match? You stay in the room and play in the next one.');
+		AlertPanel.confirm(html`${ask}`).then(
 			(ok) => {
 				if (!ok) return;
+				if (online) {
+					this.game.leaveOnline();
+					return;
+				}
 				this.game.setPaused(false);
-				this.close().then(() => (online ? this.game.endMatch() : nav.toMenu()));
+				void this.close().then(() => nav.toMenu());
 			},
 			() => {}
 		);
 	};
 
+	/** False until the press that opened this menu has been let go — see `pauseKeyDown`. */
+	private armed = false;
+
+	captureAllInput(ips: InputGroup): boolean {
+		if (!this.armed) this.armed = !pauseKeyDown(ips);
+		return super.captureAllInput(ips);
+	}
+
 	captureInput(ip: Input): boolean {
 		if (NO(ip)) {
-			this.doResume();
+			if (this.armed) this.doResume();
 			return true;
 		}
 		return super.captureInput(ip);
@@ -109,19 +132,32 @@ export class PausePanel extends DguPanel {
 
 	render() {
 		const block = this.resumeBlock();
+		const online = !!this.game.session;
+		const running = this.game.watching && !this.game.pauseInfo;
 		return html`<div class="text-center">
-			<h2 class="text-[2rem] font-black mb-1">${t('Paused')}</h2>
+			<h2 class="text-[2rem] font-black mb-1">${running ? t('Watching') : t('Paused')}</h2>
 			${/* Four people are playing; which of them stopped it is not obvious from the field. */ ''}
-			<p class="mb-5 text-[1rem] opacity-60">${t('Paused by {{who}}', { who: this.game.pauserName() })}</p>
+			<p class="mb-5 text-[1rem] opacity-60">
+				${running ? t('The match goes on behind this menu.') : t('Paused by {{who}}', { who: this.game.pauserName() })}
+			</p>
 			<app-list class="inline-flex flex-col gap-3 text-[1.5rem]">
 				<app-btn ?lock=${!!block} lockhelp=${block} @callback=${this.doResume}>${t('Resume')}</app-btn>
 				<app-btn help=${t2('Remap the controller you paused with.')} @callback=${this.openControls}
 					>${t('Controls')}</app-btn
 				>
 				<app-btn @callback=${this.openSettings}>${t('Settings')}</app-btn>
-				${/* Online this is one step back to character select, not a jump out of the room. */ ''}
-				<app-btn @callback=${this.quit}
-					>${this.game.session ? t('End game') : t('Quit to menu')}</app-btn
+				${
+					online
+						? html`<app-btn
+								name="players"
+								help=${t2('Who is here and how far away, voice chat, and leaving the room.')}
+								@callback=${openRoomPanel}
+								>${roomPanelLabel(false)}</app-btn
+							>`
+						: ''
+				}
+				<app-btn name="quit" @callback=${this.quit}
+					>${online ? t('Back to the waiting room') : t('Quit to menu')}</app-btn
 				>
 			</app-list>
 		</div>`;

@@ -12,6 +12,7 @@ import { FakeNetSource } from '../src/net/fakeSource';
 import { VENUES } from '../src/game/venues';
 import { encodeSeats, mySeats, roomSeats, type SeatData } from '../src/net/seats';
 import type { MemberRow } from '../src/net/viewModel';
+import { initGameRoomPanel, roomPanelFrame } from '../src/net/roomPanel';
 import '../src/components';
 import '../src/screens/RulesModal';
 import '../src/screens/OnlineCharSelectScreen';
@@ -49,7 +50,7 @@ const guest = (over: Partial<MemberRow> = {}, seats: SeatData[] = [seat({ color:
 	ready: false,
 	link: 'connected',
 	isSelf: false,
-	data: { seats: encodeSeats(seats) },
+	data: { at: 'match', seats: encodeSeats(seats) },
 	...over,
 });
 
@@ -59,6 +60,15 @@ let src: FakeNetSource;
 const localSeats = () =>
 	roomSeats(src.currentRoom()!.members, (m) => (m.isSelf ? mySeats.peek() : undefined)).filter((s) => s.isLocal);
 const mySeat = () => localSeats()[0]!;
+
+/** Show the screen with somebody from this machine in it: online that takes a press on [Join]. */
+async function openSeated(screen: Element): Promise<void> {
+	await UIMaster.instance.showMain(screen as never);
+	await settle();
+	if (localSeats().length > 0) return;
+	(screen.querySelector('app-btn[name=join]') as unknown as { doPress(): boolean }).doPress();
+	await settle();
+}
 
 /** Put a cursor on swatch `i` the way a player does — the grid is what reports the hover. */
 const hover = (screen: Element, i: number): void => {
@@ -73,6 +83,7 @@ beforeAll(() => {
 	const div = document.createElement('div');
 	document.body.appendChild(div);
 	UIMaster.create(div as HTMLDivElement);
+	initGameRoomPanel();
 });
 
 beforeEach(async () => {
@@ -88,6 +99,7 @@ beforeEach(async () => {
 		level: 'neon',
 		region: 'hk',
 	});
+	roomPanelFrame({});
 });
 
 afterEach(async () => {
@@ -162,26 +174,30 @@ describe('RulesModal', () => {
 });
 
 describe('OnlineCharSelectScreen', () => {
-	it('seats this machine on mount, with one seat and no colour yet', async () => {
-		const screen = document.createElement('app-online-charselect');
+	it('seats nobody by itself: a machine watches until somebody at it presses confirm', async () => {
+		const screen = document.createElement('app-online-charselect') as unknown as Element & { cursorChild?: Element };
 		await UIMaster.instance.showMain(screen as never);
 		await settle();
-		// One member, one seat — the member is the machine, the seat is the person at it.
-		expect(src.currentRoom()!.members).toHaveLength(1);
+		expect(localSeats()).toHaveLength(0);
+		expect(src.currentRoom()!.members.find((m) => m.isSelf)!.data.at).toBe('match');
+		expect(screen.textContent).toContain('Nobody has joined yet.');
+		// The cursor is on the one thing a machine with no seat can do.
+		expect(screen.cursorChild?.getAttribute('name')).toBe('seats');
+
+		(screen.querySelector('app-btn[name=join]') as unknown as { doPress(): boolean }).doPress();
+		await settle();
 		expect(localSeats()).toHaveLength(1);
 		expect(['left', 'right']).toContain(mySeat().team);
-		expect(mySeat().len).toBe(2);
-		// The colour is the one thing the player must say for themselves — arriving pre-seated on
-		// one would put the screen in its "decided" mode before anyone had decided anything.
+		// The character is the one thing the player must say for themselves, and where they are now.
 		expect(mySeat().color).toBeUndefined();
+		expect(screen.cursorChild?.getAttribute('name')).toBe('colours');
 		// And it really went out on the wire, not only into the local copy.
 		expect(src.currentRoom()!.members.find((m) => m.isSelf)!.data.seats).toBeDefined();
 	});
 
 	it('broadcasts the cursor while choosing, and swaps hover for a commitment on confirm', async () => {
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		const swatches = [...screen.querySelectorAll('app-colorswatch')] as unknown as { doPress(): boolean }[];
 
 		// Merely landing on a swatch is already shared state — that is what lets the others watch
@@ -199,14 +215,14 @@ describe('OnlineCharSelectScreen', () => {
 
 	it('the stat card follows my cursor while choosing, then pins to what I picked', async () => {
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		const card = () => screen.querySelector('app-charstats') as unknown as { charId: number };
 		const swatches = [...screen.querySelectorAll('app-colorswatch')] as unknown as { doPress(): boolean }[];
 
 		// The card is always present, because one that collapsed would shove the grid beside it
 		// sideways every time a cursor moved.
 		expect(card()).not.toBeNull();
+		await tick();
 		expect(card().charId).toBe(0);
 
 		hover(screen, 5);
@@ -225,8 +241,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as {
 			captureInput(ip: Input): boolean;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(
 			(screen as unknown as Element).querySelectorAll('app-colorswatch')[2] as unknown as { doPress(): boolean }
 		).doPress();
@@ -254,8 +269,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as Element & {
 			captureInput(ip: Input): boolean;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		const escape = { ui_tap: ['escape'], ui_pressing: ['escape'], ui_repeat: [] };
 
 		// Not yet committed to a colour: cancel here stands the player up, so escape must not.
@@ -278,8 +292,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as Element & {
 			cursorChild?: Element;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		const idle = (): Input => ({ ui_tap: [], ui_pressing: [], ui_repeat: [] });
 		/** One frame of `key` from this machine's one controller, delivered as a real press is. */
 		const press = (key: string): void =>
@@ -306,8 +319,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as {
 			captureAllInput(ips: unknown): boolean;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		const frame = (pressing: string[]) => ({
 			system: { ui_tap: [], ui_pressing: pressing, ui_repeat: [] },
 			player: {},
@@ -324,15 +336,18 @@ describe('OnlineCharSelectScreen', () => {
 		screen.captureAllInput(frame(['escape']));
 		await settle();
 		vi.restoreAllMocks();
-		expect(nav.toRoomList).toHaveBeenCalledOnce();
+		// Asked first, in the room panel's own words.
+		const ask = document.querySelector('rp-leave');
+		expect(ask).not.toBeNull();
+		(ask!.querySelector('rp-btn') as unknown as { doPress(): boolean }).doPress();
+		await vi.waitFor(() => expect(nav.toRoomList).toHaveBeenCalledOnce());
 	});
 
 	it('the ready button flips this seat’s own ready flag', async () => {
 		// Both sides need somebody, or the last seat may not ready up at all — see the next test.
 		src.currentRoom()!.members.push(guest());
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		expect(mySeat().ready).toBe(false);
 		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
 		await settle();
@@ -359,8 +374,7 @@ describe('OnlineCharSelectScreen', () => {
 	it('refuses Ready until a character is actually picked — the path only a mouse can take', async () => {
 		src.currentRoom()!.members.push(guest());
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 
 		const readyBtn = screen.querySelector('app-btn[name=ready]') as unknown as {
 			doPress(): boolean;
@@ -387,8 +401,7 @@ describe('OnlineCharSelectScreen', () => {
 	it('stops broadcasting a hover once the seat is ready', async () => {
 		src.currentRoom()!.members.push(guest());
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		hover(screen, 2);
 		await tick();
 		expect(mySeat().hover).toBe(2);
@@ -406,20 +419,81 @@ describe('OnlineCharSelectScreen', () => {
 		expect(mySeat().color).toBe(2);
 	});
 
-	it('locks Ready for the last seat while one side of the field is empty', async () => {
-		// Alone in the room: readying up could only arm a countdown for a match with nobody to play
-		// against, so the button says so instead of being pressable and then quietly doing nothing.
+	it('a player alone may be ready, and starting fills the other side with a CPU', async () => {
+		await src.setRoomData({ phase: 'charselect' });
+		const screen = document.createElement('app-online-charselect');
+		await openSeated(screen as unknown as Element);
+		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
+		await settle();
+		const ready = screen.querySelector('app-btn[name=ready]') as unknown as Element & { doPress(): boolean };
+		ready.doPress();
+		await tick();
+		// Nothing starts by itself online; the same button is the host's start now.
+		expect(src.currentRoom()!.room.data.phase).toBe('charselect');
+		expect(ready.textContent).toContain('Start');
+		ready.doPress();
+		await settle();
+		const { cpus, phase, countdownStart } = src.currentRoom()!.room.data;
+		expect(JSON.parse(cpus!)).toMatchObject([{ team: mySeat().team === 'left' ? 'right' : 'left' }]);
+		// No other machine is in the room to count down for.
+		expect(countdownStart).toBeUndefined();
+		expect(phase).toBe('stageselect');
+	});
+
+	it('starts with the machines nobody joined from watching, and not before the joined are ready', async () => {
+		await src.setRoomData({ phase: 'charselect' });
+		const room = src.currentRoom()!;
+		const other = guest({}, [seat({ color: 1, ready: false })]);
+		room.members.push(other, guest({ id: 'w1', name: 'Watcher' }, []));
 		const screen = document.createElement('app-online-charselect');
 		await UIMaster.instance.showMain(screen as never);
 		await settle();
-		const readyBtn = screen.querySelector('app-btn[name=ready]') as unknown as {
-			doPress(): boolean;
-			lock: boolean;
-		};
-		expect(readyBtn.lock).toBe(true);
-		readyBtn.doPress();
+		// The host itself watches: its start is in its own slot.
+		const start = () => screen.querySelector('app-btn[name=start]') as unknown as { lock: boolean; doPress(): boolean };
+		expect(start().lock).toBe(true);
+		expect(screen.textContent).toContain('Waiting for {{who}}');
+		expect(screen.textContent).toContain('Watching: {{who}}');
+
+		(other.data as Record<string, string>).seats = encodeSeats([seat({ color: 1, ready: true })]);
+		(src as unknown as { emit(e: string): void }).emit('members');
 		await settle();
-		expect(mySeat().ready).toBe(false);
+		expect(start().lock).toBe(false);
+		start().doPress();
+		await settle();
+		expect(room.room.data.countdownStart).toBeDefined();
+		expect(JSON.parse(room.room.data.cpus!)).toHaveLength(1);
+
+		// A host without a seat has no Ready to take back, and stops the clock itself.
+		(screen as unknown as { captureInput(ip: Input): boolean }).captureInput({
+			ui_tap: ['cancel'],
+			ui_pressing: [],
+			ui_repeat: [],
+		});
+		await settle();
+		expect(room.room.data.countdownStart).toBeUndefined();
+	});
+
+	it('keeps its [Start] for a host with no seat when the field is full', async () => {
+		await src.setRoomData({ phase: 'charselect' });
+		const four = [0, 1, 2, 3].map((pad) => seat({ pad, color: pad, ready: true, team: pad % 2 ? 'left' : 'right' }));
+		src.currentRoom()!.members.push(guest({}, four));
+		const screen = document.createElement('app-online-charselect');
+		await UIMaster.instance.showMain(screen as never);
+		await settle();
+		expect(screen.querySelector('app-btn[name=join]')).toBeNull();
+		(screen.querySelector('app-btn[name=start]') as unknown as { doPress(): boolean }).doPress();
+		await settle();
+		expect(src.currentRoom()!.room.data.countdownStart).toBeDefined();
+	});
+
+	it('leaves out the seats of a machine that is back in the waiting room', async () => {
+		src.currentRoom()!.members.push(
+			guest({ data: { at: 'room', seats: encodeSeats([seat({ color: 1, ready: true })]) } })
+		);
+		const screen = document.createElement('app-online-charselect');
+		await UIMaster.instance.showMain(screen as never);
+		await settle();
+		expect(screen.textContent).not.toContain('Guest');
 	});
 
 	/**
@@ -438,8 +512,7 @@ describe('OnlineCharSelectScreen', () => {
 		src.currentRoom()!.members.push(guest({}, [seat({ team: 'left', color: 1, ready: true })]));
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		await tick();
 
 		expect(mySeat().team).toBe('right'); // seated 'left', moved off it
@@ -455,6 +528,8 @@ describe('OnlineCharSelectScreen', () => {
 		};
 		expect(readyBtn.lock).toBe(false);
 		readyBtn.doPress();
+		await settle();
+		readyBtn.doPress(); // the host's start
 		await tick();
 		expect(src.currentRoom()!.room.data.countdownStart).toBeDefined();
 	});
@@ -472,8 +547,7 @@ describe('OnlineCharSelectScreen', () => {
 		src.currentRoom()!.members.unshift(other);
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
 		await settle();
 		// Ready is allowed: as far as this machine knows, the other seat is still deciding.
@@ -498,8 +572,7 @@ describe('OnlineCharSelectScreen', () => {
 		src.currentRoom()!.members.push(other);
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
 		await settle();
 		(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
@@ -516,8 +589,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as Element & {
 			captureInput(ip: Input): boolean;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
 		await settle();
 		(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
@@ -545,8 +617,7 @@ describe('OnlineCharSelectScreen', () => {
 		const screen = document.createElement('app-online-charselect') as unknown as Element & {
 			captureInput(ip: Input): boolean;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 
 		(screen.querySelector('app-btn[name=addcpu]') as unknown as { doPress(): boolean }).doPress();
 		await settle();
@@ -564,8 +635,7 @@ describe('OnlineCharSelectScreen', () => {
 			captureInput(ip: Input): boolean;
 			cursorChild?: Element;
 		};
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(screen.querySelectorAll('app-colorswatch')[0] as unknown as { doPress(): boolean }).doPress();
 		await settle();
 		// Committing a colour drops the cursor into my own seat — the first column of the row.
@@ -595,55 +665,26 @@ describe('OnlineCharSelectScreen', () => {
 		await src.setSelfData({ seats: encodeSeats([seat({ team: 'left', color: 2, ready: true })]) });
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 
 		expect(localSeats()).toHaveLength(1); // the seat itself survives; only "ready" goes
 		expect(mySeat().ready).toBe(false);
 		expect(mySeat().color).toBe(2);
 	});
 
-	it('does not arm the countdown until everyone has actually readied up here', async () => {
+	it('does not count down by itself', async () => {
 		await src.setRoomData({ phase: 'charselect' });
 		src.currentRoom()!.members.push(guest({}, [seat({ color: 1, ready: true })]));
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		await new Promise((r) => setTimeout(r, 300)); // several host ticks
 
 		expect(src.currentRoom()!.room.data.countdownStart).toBeUndefined();
 		void screen;
 	});
 
-	/**
-	 * A room with a socket but only one machine in it is, for this purpose, single player: the
-	 * countdown is a moment offered to the *other* peers, and there are none. Skipping it is not
-	 * a shortcut — it is the same rule the couch and single player get (needsCountdown).
-	 */
-	it('skips the countdown in an online room whose only member is this machine', async () => {
-		const { nav } = await import('../src/app');
-		// Alone, plus a CPU on the other side — otherwise there is no playable match to start.
-		await src.setRoomData({
-			phase: 'charselect',
-			cpus: JSON.stringify([{ id: 1, team: 'right', colorIdx: 1, cpuLevel: 3 }]),
-		});
-
-		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
-		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
-		await settle();
-		(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
-		await settle();
-		await new Promise((r) => setTimeout(r, 300)); // one host tick is all it takes
-
-		expect(src.currentRoom()!.room.data.countdownStart).toBeUndefined();
-		expect(src.currentRoom()!.room.data.phase).toBe('stageselect');
-		expect(nav.toStageSelect).toHaveBeenCalledOnce();
-	});
-
-	it('arms the countdown once ready and both teams are filled, then flips phase and navigates once it elapses', async () => {
+	it('the host starts the countdown once everybody is ready, then flips phase and navigates once it elapses', async () => {
 		const { nav } = await import('../src/app');
 		// Real usage never mounts this screen without RulesModal having set this first — and
 		// hostTick() only runs the countdown while it reads exactly this (see hostTick's comment).
@@ -654,8 +695,7 @@ describe('OnlineCharSelectScreen', () => {
 		const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
 		try {
 			const screen = document.createElement('app-online-charselect');
-			await UIMaster.instance.showMain(screen as never);
-			await settle();
+			await openSeated(screen as unknown as Element);
 			// Host seats itself balanced against the guest (who is 'right'), landing on 'left'. A
 			// colour has to be chosen — canStart() requires one from every member — and then Ready
 			// pressed, which is exactly what a player does.
@@ -664,7 +704,7 @@ describe('OnlineCharSelectScreen', () => {
 			(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
 			await settle();
 
-			// Real tick (setInterval, 150ms) sees canStart() true and arms the countdown.
+			(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
 			await new Promise((r) => setTimeout(r, 300));
 			expect(src.currentRoom()!.room.data.countdownStart).toBe('1000000');
 
@@ -689,8 +729,7 @@ describe('OnlineCharSelectScreen', () => {
 		src.currentRoom()!.members.push(guest({}, [seat({ color: 1, ready: true })]));
 
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 		(screen.querySelectorAll('app-colorswatch')[4] as unknown as { doPress(): boolean }).doPress();
 		await settle();
 		(screen.querySelector('app-btn[name=ready]') as unknown as { doPress(): boolean }).doPress();
@@ -724,8 +763,7 @@ describe('OnlineCharSelectScreen', () => {
 	it('hands off to venue select exactly once, however many room writes repeat the phase', async () => {
 		const { nav } = await import('../src/app');
 		const screen = document.createElement('app-online-charselect');
-		await UIMaster.instance.showMain(screen as never);
-		await settle();
+		await openSeated(screen as unknown as Element);
 
 		await src.setRoomData({ phase: 'stageselect' });
 		// Anything at all written afterwards re-delivers `phase: 'stageselect'` to this listener —
@@ -756,6 +794,7 @@ describe('StageSelectScreen', () => {
 
 			expect(src.currentRoom()!.room.data.phase).toBe('starting');
 			expect(src.currentRoom()!.room.data.fieldColor).toBe(VENUES[2]!.color);
+			expect(JSON.parse(src.currentRoom()!.room.data.machines!)).toEqual(['self']);
 			// `phase: 'starting'` is the last thing the lobby says; the match itself is
 			// `MatchSession` (covered in libs/netkit/netplay's matchSession.test.ts, where there is a wire to run
 			// it over). `FakeNetSource` has no `link()`, and the screen says so rather than starting
@@ -933,6 +972,17 @@ describe('connection lifecycle, shared by every in-room screen (see netLifecycle
 		press(dialog!.querySelector('app-btn')!);
 		await settle();
 		expect(nav.toRoomList).toHaveBeenCalledOnce();
+	});
+
+	it('tells a player the host removed that they were removed, not that the room is gone', async () => {
+		await UIMaster.instance.showMain(document.createElement('app-online-charselect') as never);
+		await settle();
+		(src as unknown as { emit(e: string, why?: string): void }).emit('closed', 'kicked');
+		await settle();
+		const dialog = document.querySelector('app-alert')!;
+		expect(dialog.textContent).toContain('You were removed');
+		press(dialog.querySelector('app-btn')!);
+		await settle();
 	});
 
 	it('alerts once however many screens are listening', async () => {

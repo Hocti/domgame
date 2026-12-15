@@ -34,6 +34,7 @@ import {
 	type JoinCheck,
 	type MemberRow,
 	type NetEvent,
+	type NetListener,
 	type NetSource,
 	type RoomRow,
 	type SelfInfo,
@@ -47,7 +48,7 @@ export class LocalSource implements NetSource {
 	private _room: RoomRow | null = null;
 	/** Everyone on this machine. `[0]` is the player who opened the room; the rest joined. */
 	private _members: MemberRow[] = [];
-	private readonly _listeners = new Map<NetEvent, Set<() => void>>();
+	private readonly _listeners = new Map<NetEvent, Set<NetListener>>();
 
 	constructor(userName: string) {
 		this._self = { id: SELF_ID, name: userName || t2('Player 1') };
@@ -78,7 +79,7 @@ export class LocalSource implements NetSource {
 	}
 
 	canJoin(): JoinCheck {
-		return { ok: false, reason: 'playing' };
+		return { ok: false, reason: 'gone' };
 	}
 
 	async joinRoom(): Promise<void> {
@@ -101,7 +102,7 @@ export class LocalSource implements NetSource {
 			state: 'lobby',
 			joinable: false,
 			createdAt: Date.now(),
-			data: { allowMidgameJoin: opts.allowMidgameJoin ? 'true' : 'false' },
+			data: {},
 		};
 		this._members = [
 			{
@@ -197,7 +198,7 @@ export class LocalSource implements NetSource {
 
 	//events===================================================================
 
-	on(ev: NetEvent, cb: () => void): () => void {
+	on(ev: NetEvent, cb: NetListener): () => void {
 		let set = this._listeners.get(ev);
 		if (!set) {
 			set = new Set();

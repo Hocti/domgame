@@ -65,12 +65,10 @@ export type CreateOpts = {
 	mode: string;
 	level: string;
 	region: string;
-	/** Keep accepting members while a match is running. They wait for character select. */
-	allowMidgameJoin?: boolean;
 };
 
 /** Why a join was refused, in a form the UI can both act on and explain. */
-export type JoinBlock = 'full' | 'playing' | 'needPassword' | 'needFriend' | 'wrongPassword' | 'gone';
+export type JoinBlock = 'full' | 'needPassword' | 'needFriend' | 'wrongPassword' | 'gone';
 
 /** The reason a room cannot be entered right now, or null when it can. */
 export type JoinCheck = { ok: true } | { ok: false; reason: JoinBlock };
@@ -135,6 +133,9 @@ export type { MatchLink } from '@domgame-netkit/netplay';
  */
 export type NetEvent = 'rooms' | 'members' | 'room' | 'closed' | 'disconnected';
 
+/** `kicked`, on `'closed'`: the room goes on, and the host removed this machine from it. */
+export type NetListener = (why?: 'kicked') => void;
+
 /**
  * Everything the lobby screens need from the network, and nothing else.
  *
@@ -193,16 +194,13 @@ export interface NetSource {
 	/** The room we are in, or null. Both the room and its members, as the waiting room wants them. */
 	currentRoom(): { room: RoomRow; members: MemberRow[] } | null;
 	setReady(v: boolean): Promise<void>;
-	/** Host only: freeze the roster and start. Resolves once every peer has acknowledged. */
+	/** Host only: mark the room as playing. It stays joinable — see `net/roster.ts`. */
 	begin(): Promise<void>;
 	/**
-	 * Host only: the exact undo of {@link begin} — the room is a lobby again and takes joiners.
+	 * Host only: the exact undo of {@link begin} — everybody is back in the waiting room.
 	 *
-	 * Needed because a match can end before it starts: the host leaves half way through character
-	 * select and the room migrates to someone who never chose to run it (see
-	 * `screens/netLifecycle.ts`). Without this the room stays `playing` and unjoinable for as long
-	 * as anyone remains in it — visible to every other player as a started match nobody is playing
-	 * and nobody can enter.
+	 * The host ended the match from its pause menu; or it vanished half way through character
+	 * select and the room migrated to someone who never chose to run it (`screens/netLifecycle.ts`).
 	 */
 	reopen(): Promise<void>;
 
@@ -230,7 +228,7 @@ export interface NetSource {
 	 */
 	peerLink?(id: string): 'direct' | 'relay' | 'connecting' | 'unknown';
 
-	on(ev: NetEvent, cb: () => void): () => void;
+	on(ev: NetEvent, cb: NetListener): () => void;
 	dispose(): void;
 }
 

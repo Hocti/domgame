@@ -1,10 +1,9 @@
 // Two ways a room could be left with nobody able to get back into step with it.
 //
 // **1. Leaving as host was indistinguishable from crashing as host.** Both produced the transport's
-// automatic migration, so pressing Leave handed the room to whoever happened to be next in line,
-// mid-selection, with no say in it. Automatic migration is the right rule for a *dropped*
-// connection and the wrong one for a decision — so a host that leaves on purpose is asked what they
-// meant (`screens/LeaveRoomPanel.ts`).
+// automatic migration, so pressing Leave handed the room to whoever happened to be next in line.
+// That is the right rule for a *dropped* connection and the wrong one for a decision — so a host
+// with company chooses who runs the room from here, or closes it (`roompanel`'s `LeavePanel`).
 //
 // **2. A screen that never heard the write that created it.** `phase` routing is one-shot and
 // guarded on having seen the phase, so that a room event arriving *before* the write that moved the
@@ -19,7 +18,7 @@ import { UIMaster } from 'domgameui';
 import { initGameI18n } from '../src/i18n';
 import { disconnect, setNetSourceForTest } from '../src/net/transport';
 import { FakeNetSource } from '../src/net/fakeSource';
-import { safeLeaveRoom } from '../src/screens/netLifecycle';
+import { askToLeaveRoom, initGameRoomPanel, roomPanelFrame } from '../src/net/roomPanel';
 import type { MemberRow } from '../src/net/viewModel';
 import '../src/components';
 import '../src/screens/WaitingRoomScreen';
@@ -42,7 +41,7 @@ vi.mock('../src/app', async (importOriginal) => {
 
 /** Waits for a condition, not for a guessed duration: the panel is a dynamic `import()` and its `close()` is animated. */
 const until = (check: () => void) => vi.waitFor(check, { timeout: 5000, interval: 10 });
-const leavePanels = () => document.querySelectorAll('app-leaveroom');
+const leavePanels = () => document.querySelectorAll('rp-leave');
 
 const guest = (over: Partial<MemberRow> = {}): MemberRow => ({
 	id: 'g1',
@@ -64,6 +63,7 @@ beforeAll(() => {
 	const div = document.createElement('div');
 	document.body.appendChild(div);
 	UIMaster.create(div as HTMLDivElement);
+	initGameRoomPanel();
 });
 
 beforeEach(async () => {
@@ -79,6 +79,7 @@ beforeEach(async () => {
 		level: 'neon',
 		region: 'hk',
 	});
+	roomPanelFrame({});
 });
 
 afterEach(async () => {
@@ -86,78 +87,91 @@ afterEach(async () => {
 	disconnect();
 });
 
-/** The leave panel's buttons, in render order: hand over, close, cancel. */
-function leaveButtons(): { doPress(): boolean }[] {
-	const panel = document.querySelector('app-leaveroom');
-	return [...(panel?.querySelectorAll('app-btn') ?? [])] as unknown as { doPress(): boolean }[];
+/** The leave panel's buttons, in render order. */
+const buttons = () =>
+	[...document.querySelectorAll('rp-leave rp-btn')] as unknown as { label: string; doPress(): boolean }[];
+
+async function ask(count: number): Promise<void> {
+	askToLeaveRoom();
+	await until(() => expect(buttons()).toHaveLength(count));
 }
 
-describe('leaving a room as its host', () => {
-	it('goes straight out when nobody else is in the room', async () => {
-		const left = vi.fn();
-		safeLeaveRoom(left);
-		await until(() => expect(left).toHaveBeenCalledOnce());
-		expect(leavePanels()).toHaveLength(0);
-	});
-
-	it('goes straight out for a guest, however many people are in the room', async () => {
+describe('leaving a room', () => {
+	it('is one question for a guest, and takes nobody else along', async () => {
+		const { nav } = await import('../src/app');
 		const room = src.currentRoom()!;
 		room.members[0]!.isHost = false;
 		room.members.push(guest({ id: 'h1', name: 'Someone', isHost: true }));
-		const left = vi.fn();
-		safeLeaveRoom(left);
-		await until(() => expect(left).toHaveBeenCalledOnce());
-		expect(leavePanels()).toHaveLength(0);
+		const close = vi.spyOn(src, 'closeRoom');
+		await ask(2); // leave, stay
+		buttons()[0]!.doPress();
+		await until(() => expect(nav.toRoomList).toHaveBeenCalledOnce());
+		expect(close).not.toHaveBeenCalled();
 	});
 
-	it('asks first when other players are still here, and cancel really does nothing', async () => {
-		src.currentRoom()!.members.push(guest());
-		const left = vi.fn();
-		safeLeaveRoom(left);
-		await until(() => expect(leaveButtons()).toHaveLength(3));
+	it('names everybody a host could hand the room to, and staying changes nothing', async () => {
+		src.currentRoom()!.members.push(guest(), guest({ id: 'g2', name: 'Second' }));
+		await ask(4); // two successors, close, stay
+		expect(buttons()[0]!.label).toContain('Guest');
+		expect(buttons()[1]!.label).toContain('Second');
 
-		const panel = document.querySelector('app-leaveroom');
-		// Named, not anonymous: "hand it to Guest" is a decision a player can make.
-		expect(panel!.textContent).toContain('Guest');
-
-		leaveButtons()[2]!.doPress();
-		// Gone, not merely hidden: a kept instance would answer the *next* Leave with this one's
-		// successor and this one's callback. See the panel's `suspendOnExit`.
+		buttons()[3]!.doPress();
+		// Gone, not merely hidden: a kept instance would answer the next Leave with this one's names.
 		await until(() => expect(leavePanels()).toHaveLength(0));
-		expect(left).not.toHaveBeenCalled();
-		expect(src.currentRoom()).not.toBeNull();
 		expect(src.currentRoom()!.members.find((m) => m.isSelf)!.isHost).toBe(true);
 	});
 
-	it('hands the room over before going, so the successor is the one that was chosen', async () => {
-		src.currentRoom()!.members.push(guest());
+	it('hands the room to the chosen one before going, and does not close it', async () => {
+		const { nav } = await import('../src/app');
+		src.currentRoom()!.members.push(guest(), guest({ id: 'g2', name: 'Second' }));
 		const transfer = vi.spyOn(src, 'transferHost');
 		const leave = vi.spyOn(src, 'leaveRoom');
-		const left = vi.fn();
-		safeLeaveRoom(left);
-		await until(() => expect(leaveButtons()).toHaveLength(3));
-
-		leaveButtons()[0]!.doPress();
-		// The handover is a round trip of its own, before the leave.
-		await until(() => expect(left).toHaveBeenCalledOnce());
-		expect(transfer).toHaveBeenCalledWith('g1');
-		// Order matters: a `transferHost` from a machine that has already left is refused, and the
-		// transport's own migration would have picked the successor a beat earlier.
+		const close = vi.spyOn(src, 'closeRoom');
+		await ask(4);
+		buttons()[1]!.doPress();
+		await until(() => expect(nav.toRoomList).toHaveBeenCalledOnce());
+		expect(transfer).toHaveBeenCalledWith('g2');
+		// A `transferHost` from a machine that has already left is refused.
 		expect(transfer.mock.invocationCallOrder[0]!).toBeLessThan(leave.mock.invocationCallOrder[0]!);
+		expect(close).not.toHaveBeenCalled();
 	});
 
 	it('closes the room for everyone when that is what was asked for', async () => {
+		const { nav } = await import('../src/app');
 		src.currentRoom()!.members.push(guest());
 		const close = vi.spyOn(src, 'closeRoom');
 		const transfer = vi.spyOn(src, 'transferHost');
-		const left = vi.fn();
-		safeLeaveRoom(left);
-		await until(() => expect(leaveButtons()).toHaveLength(3));
-
-		leaveButtons()[1]!.doPress();
-		await until(() => expect(left).toHaveBeenCalledOnce());
+		await ask(3);
+		buttons()[1]!.doPress();
+		await until(() => expect(nav.toRoomList).toHaveBeenCalledOnce());
 		expect(close).toHaveBeenCalledOnce();
 		expect(transfer).not.toHaveBeenCalled();
+	});
+
+	it('offers no hand-over while a match runs, and says what to do first', async () => {
+		src.currentRoom()!.members.push(guest());
+		await src.setRoomData({ phase: 'starting' });
+		await ask(2);
+		expect(document.querySelector('rp-leave')!.textContent).toContain('end the match first');
+	});
+});
+
+describe('a selection screen whose host handed the room over', () => {
+	it('goes on under the new one, for as long as the old host is still there', async () => {
+		const room = src.currentRoom()!;
+		room.room.data = { ...room.room.data, phase: 'charselect' };
+		room.members[0]!.isHost = false;
+		room.members.push(guest({ id: 'h1', name: 'Someone', isHost: true }));
+		const reopen = vi.spyOn(src, 'reopen');
+		await UIMaster.instance.showMain(document.createElement('app-online-charselect') as never);
+
+		room.members[0]!.isHost = true;
+		room.members[1]!.isHost = false;
+		emit('members');
+		room.members = room.members.filter((m) => m.id !== 'h1');
+		emit('members');
+		expect(reopen).not.toHaveBeenCalled();
+		expect(document.querySelector('app-alert')).toBeNull();
 	});
 });
 

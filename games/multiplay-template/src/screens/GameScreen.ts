@@ -23,7 +23,9 @@ import { settings } from '../store/settings';
 import { t } from '../i18n';
 import { nav } from '../app';
 import { netSource } from '../net/transport';
-import { AlertRank, alertOnce } from './netLifecycle';
+import { roomNotice } from '../net/roomPanel';
+import { AlertRank, alertOnce, wireNetLifecycle } from './netLifecycle';
+import { pauseKeyDown } from './pauseKey';
 import { StateVerify } from '../net/stateVerify';
 import { netDiag } from '../net/netDiag';
 import { matchObserver } from '../net/matchObserver';
@@ -85,6 +87,8 @@ export class GameScreen extends AnimScreen {
 	private vpad?: VirtualPad;
 	private vpadDispose?: () => void;
 	private paused = false;
+	/** False while a panel is open, until the pause key is let go — see `pauseKeyDown`. */
+	private pauseArmed = true;
 	/** Who stopped the game — see {@link pauser}. */
 	private pausedBy: number = ControllerId.SYSTEM;
 	/** The open pause menu, so a *remote* resume can take it off the screen. */
@@ -121,6 +125,11 @@ export class GameScreen extends AnimScreen {
 	/** F7's per-frame full-state stream — dev-only, armed manually, see `net/stateVerify.ts`. Only
 	 *  exists online: there is nobody to compare against offline. */
 	private stateVerify?: StateVerify;
+	/** Nobody on this machine plays in this match: it is here to see it. */
+	get watching(): boolean {
+		return !!this.session && !this.config.players.some((p) => !p.cpu && p.controllerIndex >= 0);
+	}
+
 	/** Guard the one navigation triggered by a confirmed end frame. */
 	private finished = false;
 	/** Keeps each paddle-hit explosion's sound in step with its (possibly corrected) slot — see
@@ -145,7 +154,7 @@ export class GameScreen extends AnimScreen {
 			this.runner.start(); // the clock starts at `start`, not at whenever this screen mounted
 			this.requestUpdate();
 		});
-		this.watchEndGame();
+		this.watchRoom();
 		this.wirePause(this.session);
 		this.session.onConfig((cfg) => {
 			this.config = cfg;
@@ -176,80 +185,68 @@ export class GameScreen extends AnimScreen {
 				const hostGone = oldHost !== undefined && !here.has(oldHost);
 				for (const id of this.knownPeers) {
 					if (here.has(id)) continue;
-					this.dropPeer(id);
-					// The host's own departure is announced below, once it is known which it is: a
-					// banner when the match carries on under a new host, `hostLeft` when it cannot.
-					if (id !== oldHost) this.noteGone(id, 'left');
+					this.dropPeer(id); // the room panel has told this player who left the room
 				}
 				this.knownPeers = this.knownPeers.filter((id) => here.has(id));
 				const successor = members.find((m) => m.isHost)?.id;
 				this.hostPeerId = successor;
 				for (const m of members) this.peerNames.set(m.id, m.name);
 				if (!hostGone) return;
-				// Migrated: the match goes on, and a paddle that has just stopped moving is owed the
-				// same explanation any other departure gets.
-				if (successor && this.session?.migrateHost(successor)) this.noteGone(oldHost, 'left');
-				else this.hostLeft();
+				if (!successor || !this.session?.migrateHost(successor)) this.hostLeft();
 			})
 		);
 	}
 
 	//end game (online)===========================================
 	//
-	// **A networked match is left through the room, not through the menu stack.** Online there is no
-	// "quit to main menu" from a pause: the room is still there, the people in it are still there,
-	// and the screen behind this one is the character select they all came from. So the way out is
-	// End game — back to that screen — and from there the ordinary chain applies: leave the room to
-	// reach the room list, and back out of *that* to reach the main menu.
+	// **A networked match is left through the room, not through the menu stack**: the room is still
+	// there and so is everybody in it, so the way out of a match is the waiting room. Leaving the
+	// *room* is asked for there, or in the room panel.
 	//
-	// Who may end it is the same rule as every other decision about what everybody is doing: the
-	// host's. The host writes `phase: 'charselect'` and **every machine, the host included, only
-	// reacts to that write** (the same doctrine `ResultScreen`'s header sets out — one reactive path,
-	// no host special case). A guest's End game is not a decision about the match at all, only about
-	// this player: it leaves the running match, exactly as closing the window would, and says so on
-	// the way out (`MatchSession.declareLeaving`) so the peers stop waiting for those seats at once
-	// rather than after a heartbeat timeout — leaving the match is invisible to the room's own
-	// membership, which this player is still in.
+	// The host ends the match for everybody: it reopens the room, and every machine, the host
+	// included, only reacts to the phase going away. A guest decides about itself alone: it leaves the
+	// running match and says so (`MatchSession.declareLeaving`), so that nobody waits for its seats —
+	// leaving a match is invisible to the room's own membership.
 
-	/** The host's End game, as it reaches every machine. */
-	private watchEndGame(): void {
+	/** Where the host takes the room while this machine is still playing. */
+	private watchRoom(): void {
 		const src = netSource();
 		if (!src) return;
 		this.off.push(
+			...wireNetLifecycle(src),
 			src.on('room', () => {
-				// A running match sits on `phase: 'starting'`; `'charselect'` can only be an End game.
-				if (src.currentRoom()?.room.data.phase === 'charselect') this.leaveMatch();
+				const room = src.currentRoom()?.room;
+				if (!room) return;
+				if (room.data.phase === undefined) this.matchEnded();
+				// The host is past the result already, and this machine has not seen its last frame.
+				else if (room.data.phase === 'charselect') this.leaveMatch(() => nav.toOnlineCharSelect());
 			})
 		);
 	}
 
-	/**
-	 * The pause menu's End game. Host: announce it, and let the write above bring everyone back
-	 * together. Guest: this machine leaves, and nobody else's match changes.
-	 */
-	endMatch(): void {
-		const src = netSource();
-		if (!src) {
-			nav.toMenu();
-			return;
-		}
-		if (src.currentRoom()?.members.find((m) => m.isSelf)?.isHost) {
-			void src.setRoomData({ phase: 'charselect' }).catch(() => this.leaveMatch());
-			return;
-		}
+	/** The host ended the match, and the room goes on. */
+	private matchEnded(): void {
+		if (this.endingMatch) return;
+		roomNotice(t('The host ended the match.'));
 		this.leaveMatch();
 	}
 
-	/** Stop playing and go back to the room's character select. */
-	private leaveMatch(): void {
+	/** The pause menu's way out: for the host everybody's, for a guest its own. */
+	leaveOnline(): void {
+		const src = netSource();
+		const host = src?.currentRoom()?.members.some((m) => m.isSelf && m.isHost) === true;
+		this.leaveMatch();
+		if (src && host) void src.reopen().catch(() => {});
+	}
+
+	private leaveMatch(go: () => void = () => nav.toWaitingRoom()): void {
 		if (this.endingMatch) return;
 		this.endingMatch = true; // stops the loop simulating a match this machine has left
-		// Before the screen goes: everyone still playing is waiting on this machine's input, and
-		// leaving the *match* is invisible to a room this player is still a member of.
+		// Before the screen goes: everyone still playing is waiting on this machine's input.
 		this.session?.declareLeaving();
 		this.setPaused(false);
 		this.closePause();
-		nav.toOnlineCharSelect();
+		go();
 	}
 
 	/**
@@ -373,16 +370,16 @@ export class GameScreen extends AnimScreen {
 		// The host is gone and the match is over — see `hostLeft`. Stop simulating (there is nobody
 		// left to be authoritative about a frame) and let the pending alert/navigation take it from
 		// here rather than racing it.
-		if (this.endingMatch) return false;
+		if (this.endingMatch || this.paused) return false;
 
-		if (!this.paused) {
-			const by = this.pauseRequestedBy(ips);
-			if (by !== undefined) {
-				this.openPause(by);
-				return true;
-			}
+		// The press that closes a panel over the match is not a press in the match.
+		if (UIMaster.instance.hasPanel) this.pauseArmed = false;
+		else if (!this.pauseArmed) this.pauseArmed = !pauseKeyDown(ips);
+		const by = this.pauseArmed ? this.pauseRequestedBy(ips) : undefined;
+		if (by !== undefined) {
+			this.openPause(by);
+			if (!this.watching) return true;
 		}
-		if (this.paused) return false;
 
 		// CPU seats ignore whatever arrives here — the simulation drives them itself, from state.
 		const step = this.runner.advance(() => adaptInputs(ips, this.config.players));
@@ -611,6 +608,9 @@ export class GameScreen extends AnimScreen {
 			const ip = ips.player[p.controllerIndex];
 			if (ip && PAUSE(ip)) return p.controllerIndex;
 		}
+		if (this.watching) {
+			for (const key in ips.player) if (PAUSE(ips.player[Number(key)]!)) return Number(key);
+		}
 		// Escape — the way out that works from any seat, and never belongs to one.
 		if (PAUSE(ips.system)) return ControllerId.SYSTEM;
 		return undefined;
@@ -648,6 +648,13 @@ export class GameScreen extends AnimScreen {
 	 * two from drifting into different menus with different rules.
 	 */
 	openPause(by: number = ControllerId.SYSTEM): void {
+		if (this.watching) {
+			// The match is the players' to stop: this machine gets the menu, over a match that goes on.
+			this.pausedBy = by;
+			ControlWrap.getInstance().uiInputMode = UIInputMode.single;
+			this.showPause();
+			return;
+		}
 		if (this.session) {
 			if (!this.runner.started || this.session.pause) return;
 			this.pausedBy = by; // remembered for the menu; the announcement is what opens it
@@ -655,11 +662,11 @@ export class GameScreen extends AnimScreen {
 			return;
 		}
 		this.pausedBy = by;
+		this.setPaused(true);
 		this.showPause();
 	}
 
 	private showPause(): void {
-		this.setPaused(true);
 		void import('./PausePanel').then(({ PausePanel }) => {
 			const p = document.createElement(PausePanel.tag) as InstanceType<typeof PausePanel>;
 			p.game = this;
@@ -684,10 +691,11 @@ export class GameScreen extends AnimScreen {
 			// screen already on its way out.
 			if (this.endingMatch) return;
 			if (wasHost) {
-				const successor = netSource()
+				const host = netSource()
 					?.currentRoom()
 					?.members.find((member) => member.isHost)?.id;
-				if (successor && session.migrateHost(successor)) this.noteGone(id, why);
+				if (host && host !== id && session.migrateHost(host)) this.noteGone(id, why);
+				else if (host === id && why === 'left') this.matchEnded();
 				else this.hostLeft();
 			} else {
 				this.runner.dropPeer(id);
@@ -707,7 +715,11 @@ export class GameScreen extends AnimScreen {
 				return;
 			}
 			this.remotePauser = info.self ? undefined : this.peerName(info.by);
-			if (!this.paused) this.showPause();
+			if (!this.paused) {
+				this.closePause(); // the menu a watcher had open
+				this.setPaused(true);
+				this.showPause();
+			}
 			// `ready` flipping is what unlocks the Resume button — the menu is already up by then.
 			else this.pausePanel?.requestUpdate();
 		});
@@ -738,12 +750,9 @@ export class GameScreen extends AnimScreen {
 	}
 
 	/**
-	 * Say out loud that a peer is gone — because they left the room (`watchPeers`, the fast and
-	 * common case: a quit, a closed tab, a dropped connection), because they left the *match* while
-	 * staying in the room (End game, announced by `MatchSession.declareLeaving`), or because their
-	 * heartbeat timed out while still nominally in both (a frozen tab). All three used to reach this
-	 * differently and only one of them said anything; sharing one banner (and its auto-clear timer)
-	 * is what fixes "somebody quit and nobody else was told".
+	 * Say out loud that a machine still in the room is out of the match: its player quit it
+	 * (`MatchSession.declareLeaving`), or its heartbeat timed out (a frozen tab). One that left the
+	 * *room* is announced by the room panel, on every screen.
 	 */
 	private noteGone(id: string, reason: 'left' | 'timeout'): void {
 		const who = this.peerName(id);
@@ -771,6 +780,11 @@ export class GameScreen extends AnimScreen {
 	 * coming back), and a match resuming is a different event that happens to share the word.
 	 */
 	resumeMatch(): void {
+		if (this.watching && !this.paused) {
+			this.closePause();
+			ControlWrap.getInstance().uiInputMode = UIInputMode.multi;
+			return;
+		}
 		if (this.session) {
 			this.session.requestResume();
 			return;
@@ -883,6 +897,15 @@ export class GameScreen extends AnimScreen {
 			<div
 				class="score-left absolute top-4 left-8 font-black leading-none tracking-tight pointer-events-none drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
 			></div>
+			${
+				this.watching
+					? html`<div
+							class="pointer-events-none absolute bottom-4 left-6 rounded bg-black/60 px-2 text-[1rem] font-bold text-amber-300"
+						>
+							${t('Watching')}
+						</div>`
+					: ''
+			}
 			<div
 				class="score-time absolute top-6 left-1/2 -translate-x-1/2 text-[1.6rem] font-bold tabular-nums text-white/70 pointer-events-none"
 			></div>

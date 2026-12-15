@@ -88,6 +88,8 @@ function applyMain(tag: string, props: Record<string, unknown>, repeatable: bool
 	if (!repeatable && mainTag === tag) return Promise.resolve();
 	mainTag = tag;
 	const el = makeScreen(tag, props);
+	if (tag === 'app-game') controlHints.hide(); // the field is kept clean
+	else controlHints.show();
 	// Panels belong to the screen that opened them. Changing the main screen — especially when
 	// something *else* forced the change, like a lost connection dropping everyone back to the
 	// menu — must take them with it, or a modal that was asking about a room that no longer
@@ -267,7 +269,6 @@ export const nav = {
 	toGame(config: MatchConfig, session?: PongMatchSession): void {
 		uiMode(UIInputMode.multi);
 		audio.playBgm('game');
-		controlHints.hide(); // gameplay has its own scoreboard; keep the field clean
 		setMain('app-game', { config, session }, true);
 	},
 	toResult(result: MatchResult): void {
@@ -296,7 +297,8 @@ export const nav = {
 	},
 	/** Which controller drives this machine's own seat — see `matchConfigFrom`. */
 	localControllerIndex(): number {
-		return ControlWrap.getInstance().mainControllerIndex ?? 0;
+		// -1 until something other than the mouse has been pressed.
+		return Math.max(0, ControlWrap.getInstance().mainControllerIndex);
 	},
 };
 

@@ -22,13 +22,15 @@
 //
 // What's replicated, and by whom (server-enforced, not just convention — `setSelfData` only ever
 // writes the caller's own member data, `setRoomData` rejects a non-host):
-//   member data (each peer, own only): seats (JSON array — see net/seats.ts for the shape)
+//   member data (each peer, own only): seats (JSON array — see net/seats.ts for the shape),
+//                                        at (see net/roster.ts)
 //   room data   (host only):           cpus (JSON array), countdownStart (epoch ms or absent),
 //                                        phase ('charselect' → 'stageselect')
 //
-// The countdown is host-authoritative: only the host's screen decides when to arm/cancel/commit
-// it — and whether to run one at all (`needsCountdown()`: it is for the people at the *other*
-// machines, so a room with only this one goes straight to venue select) — by writing
+// Offline the last Ready starts the match. Online the host starts it, once everybody who joined is
+// ready; a machine nobody joined from watches. The countdown that follows is host-authoritative:
+// only the host's screen arms, cancels or commits it (a room with no other machine in it has none,
+// and goes straight to venue select) by writing
 // `countdownStart`/`phase`; every client, host included, only ever *reads* those two keys back
 // and renders off them (see `tick()` and the `'room'` listener below). That keeps the number on
 // screen identical everywhere modulo network latency, instead of N independently running timers
@@ -54,7 +56,7 @@ import {
 	type ParticipantId,
 	type TemplateResult,
 } from 'domgameui';
-import { CANCEL, L1R1, NO, YES, UDLR, type Input, type InputGroup } from 'controlwrap';
+import { CANCEL, ControlWrap, L1R1, NO, YES, UDLR, type Input, type InputGroup } from 'controlwrap';
 import type { Team } from '../game/types';
 import { PALETTE, PALETTE_NAMES } from '../game/palette';
 import { t, t2 } from '../i18n';
@@ -68,7 +70,10 @@ import { parseCpus, type CpuSeat } from '../net/matchSetup';
 import { MAX_SEATS, encodeSeats, mySeats, padName, roomSeats, type SeatData, type SeatRow } from '../net/seats';
 import type { MemberRow, RoomRow } from '../net/viewModel';
 import { AnimScreen } from './transitions';
-import { wireNetLifecycle, wireHostHandover, safeLeaveRoom } from './netLifecycle';
+import { atPatch, inMatch } from '../net/roster';
+import { askToLeaveRoom, openRoomPanel } from '../net/roomPanel';
+import { wireNetLifecycle, wireHostHandover } from './netLifecycle';
+import { roomPanelLabel } from './roomPanelLabel';
 import { StartHold } from './startHold';
 import { shownCharacter } from '../components/CharStats';
 import '../components';
@@ -114,13 +119,12 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	private sawPhase = false;
 	/** A host room-data write that has been sent but not yet echoed back — see {@link writeRoom}. */
 	private roomWritePending = false;
-	/** Has this visit's "arrive un-ready" run — see {@link clearCarriedOverChoice}. */
-	private arrivedFresh = false;
+	/** Has this visit's {@link arrive} run. */
+	private arrived = false;
 	/**
-	 * Has the host sent a roster of nothing but CPUs off to the venue screen — the stand-in for the
-	 * Ready nobody is there to press. Per visit, exactly like {@link arrivedFresh} and for the same
-	 * reason: the screen is rebuilt on every arrival, so walking [Back] into it arrives un-armed
-	 * rather than immediately bouncing out again. See {@link canStart}.
+	 * Offline: has a roster of nothing but CPUs been sent off to the venue screen — the stand-in for
+	 * the Ready nobody is there to press. Per visit, so that walking [Back] into this screen arrives
+	 * un-armed rather than immediately bouncing out again. See {@link canStart}.
 	 */
 	private cpuOnlyArmed = false;
 	/** start/escape: a tap opens the rules, a hold leaves the room. See `screens/startHold.ts`. */
@@ -145,10 +149,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 			this.off.push(...wireNetLifecycle(src));
 			this.off.push(...wireHostHandover(src));
 		}
-		// Seed the CPU id counter above whatever the room already has, so a late-joining host's
-		// [+CPU] never collides with an id another client already assigned.
 		const room = this.room?.room;
-		if (room) for (const c of parseCpus(room)) this.nextCpuId = Math.max(this.nextCpuId, c.id + 1);
 		// **Seeded from the room, not only from a later event** — see {@link checkPhase}. This screen
 		// is reached *because* `phase` turned `'charselect'`, and that room event was handled by the
 		// screen before it; this one subscribes afterwards and so never hears the write that created
@@ -160,10 +161,14 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	}
 
 	protected firstUpdated(): void {
-		this.ensureSeated();
-		this.clearCarriedOverChoice();
+		this.arrive();
 		this.syncParticipants();
 		this.tickTimer = setInterval(() => this.tick(), 150);
+	}
+
+	async enterAni(): Promise<void> {
+		await super.enterAni();
+		if (this.isConnected && !this.leaving && this.localSeats.length === 0) this.focusOwnSlot();
 	}
 
 	disconnectedCallback(): void {
@@ -194,7 +199,8 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	}
 
 	/**
-	 * Every seat in the room, mine drawn from the local copy rather than from its echo.
+	 * Every seat on this screen, mine drawn from the local copy rather than from its echo. A machine
+	 * still in the waiting room may carry the seats of the match it left; they are not here.
 	 *
 	 * That override is the whole of `mySeats`' reason to exist — see its comment in `net/seats.ts`:
 	 * my own edits are visible the frame I make them, and two of my seats editing at once cannot
@@ -202,7 +208,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	 */
 	private get seats(): SeatRow[] {
 		const r = this.room;
-		return r ? roomSeats(r.members, (m) => (m.isSelf ? mySeats.peek() : undefined)) : [];
+		return r ? roomSeats(inMatch(r.members), (m) => (m.isSelf ? mySeats.peek() : undefined)) : [];
 	}
 
 	private get localSeats(): SeatRow[] {
@@ -228,8 +234,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	 * Restricting the button to the host would only mean the three other people in the room have to
 	 * ask them to press it.
 	 *
-	 * `topology === 'mesh'` is Steam, the same test `net/roomOverlay.ts` makes and for the same
-	 * reason: the relay's `invite()` hands back a room code rather than opening an overlay, so a
+	 * `topology === 'mesh'` is Steam: the relay's `invite()` hands back a room code rather than opening an overlay, so a
 	 * button promising the friend picker must not appear there.
 	 *
 	 * Hidden rather than locked in the two cases where it would be a lie — a field with no seat
@@ -245,20 +250,38 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		return this.freeSlots() > 0 && r.members.length < r.room.maxMembers;
 	}
 
-	/** The top-right invite control, or nothing. See its call site for why it is a bare button. */
-	private inviteButton() {
-		if (!this.canInvite()) return '';
-		return html`<button
-			type="button"
-			class="absolute right-6 top-6 z-20 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-[0.9rem] text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-			title=${t('Open the Steam overlay to invite a friend into this room.')}
-			@click=${(e: Event) => {
-				e.stopPropagation();
-				this.openInvite();
-			}}
-		>
-			${t('Invite friends')}
-		</button>`;
+	/**
+	 * The room's own controls, top right. Bare buttons: one opens Steam's overlay, which only a mouse
+	 * can drive anyway, and the other names the key that does the same from any controller.
+	 */
+	private roomButtons() {
+		if (isLocalSource()) return '';
+		const button = (label: unknown, title: string, act: () => void) =>
+			html`<button
+				type="button"
+				class="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-[0.9rem] text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+				title=${title}
+				@click=${(e: Event) => {
+					e.stopPropagation();
+					act();
+				}}
+			>
+				${label}
+			</button>`;
+		return html`<div class="absolute right-6 top-6 z-20 flex gap-2">
+			${
+				this.canInvite()
+					? button(t('Invite friends'), t('Open the Steam overlay to invite a friend into this room.'), () =>
+							this.openInvite()
+						)
+					: ''
+			}
+			${button(
+				roomPanelLabel(false),
+				t('Who is here and how far away, voice chat, and leaving the room.'),
+				openRoomPanel
+			)}
+		</div>`;
 	}
 
 	/** Open the transport's own invite surface. On Steam that is the overlay's friend list. */
@@ -312,15 +335,22 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	 * member's list, and my member is the only one that may write it.
 	 */
 	private joinSeat(pad: number): void {
-		if (!this.room || this.leaving || this.countingDown()) return;
+		if (pad < 0 || !this.room || this.leaving || this.countingDown()) return;
 		if (mySeats.get().some((s) => s.pad === pad)) return;
 		if (this.freeSlots() <= 0) {
 			audio.se('back'); // the field is full
 			return;
 		}
-		this.writeSeats([...mySeats.get(), { pad, team: this.balancedTeam(), len: 2, ready: false }]);
+		const first = mySeats.get().length === 0;
+		this.writeSeats([...mySeats.get(), this.newSeat(pad)]);
 		audio.se('select');
 		this.syncParticipants();
+		// The machine's one cursor was standing on [Join]; its player has a character to pick now.
+		if (first) this.afterRender(() => withParticipant(PRIMARY, () => this.focusGroup('colours')));
+	}
+
+	private newSeat(pad: number): SeatData {
+		return { pad, team: this.balancedTeam(), len: 2, ready: false };
 	}
 
 	/**
@@ -342,12 +372,16 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		audio.se('back');
 		this.syncParticipants();
 		if (left.length > 0) return;
-		// Nobody from this machine is sitting any more, and the cursor is still wherever the seat
-		// it belonged to was choosing — the colour grid, which a watcher may not use. Left there, no
-		// key reaches anything: the way back in is [Join] in the open slot, so that is where the
-		// cursor is put. Under PRIMARY, the one cursor a machine with no seats has.
+		this.focusOwnSlot();
+	}
+
+	/**
+	 * A machine with nobody seated has one cursor, and [Join] in its own slot is what it is for: in
+	 * the colour grid, which a watcher may not use, no key would reach anything.
+	 */
+	private focusOwnSlot(): void {
 		setTimeout(() => {
-			if (!this.isConnected || this.leaving) return;
+			if (!this.isConnected || this.leaving || !this.querySelector('[name=myslot]')) return;
 			withParticipant(PRIMARY, () => {
 				this.focusGroup('seats');
 				this.focusColumn('[name=myslot]');
@@ -356,47 +390,28 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	}
 
 	/**
-	 * The first seat, for whoever opened or joined the room. Defaults for everything *except* the
-	 * colour, which is the one thing the player must say for themselves — see `pickColor`. Arriving
-	 * pre-seated on a colour would put the screen in its committed state before anyone had chosen
-	 * anything, which is precisely the state this screen now uses to mean "decided".
+	 * Tell the room this machine is on this screen now, with the seats it had — **un-ready, always**.
+	 *
+	 * Every route here is a re-decision (the host's [Back] from the venue screen, a match that
+	 * ended), and a seat found as it was left greeted its player with their own finished "✓ Ready".
+	 * The character stays as picked: reconsidering a rule or a venue should not cost it.
+	 *
+	 * Offline the player who opened the match is seated at once. Online nobody is: a machine plays
+	 * when somebody at it presses confirm, and watches when nobody does.
+	 *
+	 * Retried from the tick, because the room may not be known yet when this screen first renders.
 	 */
-	private ensureSeated(): void {
+	private arrive(): void {
 		const r = this.room;
 		const me = this.me;
-		if (!r || !me) return;
+		if (this.arrived || !r || !me) return;
+		this.arrived = true;
 		mySeats.enter(r.room.id, me);
-		if (mySeats.get().length > 0 || this.freeSlots() <= 0) return;
-		this.writeSeats([{ pad: nav.localControllerIndex(), team: this.balancedTeam(), len: 2, ready: false }]);
-	}
-
-	/**
-	 * **Arrive un-ready, always** — the character stays exactly as picked.
-	 *
-	 * A seat is *stored state* and this screen is a decision being taken: a second visit used to
-	 * find the seat exactly as the last one left it, so the player was greeted by their own
-	 * finished choice — "✓ Ready", the countdown already arming — without having pressed anything.
-	 * Every route back here is a re-decision (the host's [Back] from the venue screen, a match that
-	 * ended, a room that reopened), so ready has to be re-earned every time.
-	 *
-	 * The character does not go with it, on purpose: this used to also un-commit the colour (become
-	 * the hover, wait for one more confirm), which was one correction too many — losing your pick on
-	 * every trip back to reconsider a rule or a venue was needless friction nobody asked for, and
-	 * un-readying already closes the actual hole (the countdown cannot arm on its own).
-	 *
-	 * Each machine clears only its own seats (`setSelfData` cannot do otherwise), so this is N
-	 * independent local writes, not one machine speaking for the room. Idempotent and retried from
-	 * the tick, because the seats may not have arrived yet on the frame this screen first renders —
-	 * and a clear that silently did nothing that frame was the difference between "arrives fresh"
-	 * and "arrives ready" (which is exactly how this was reported).
-	 */
-	private clearCarriedOverChoice(): void {
-		if (this.arrivedFresh) return;
-		const list = mySeats.get();
-		if (list.length === 0) return; // seats not known yet — the tick will come back to this
-		this.arrivedFresh = true;
-		if (!list.some((s) => s.ready)) return;
-		this.writeSeats(list.map((s) => ({ ...s, ready: false })));
+		const list = mySeats.get().map((s) => ({ ...s, ready: false }));
+		if (list.length === 0 && isLocalSource()) list.push(this.newSeat(nav.localControllerIndex()));
+		mySeats.set(list);
+		void netSource()?.setSelfData({ ...atPatch('match'), seats: encodeSeats(list) });
+		this.requestUpdate();
 	}
 
 	//domgameui participants (one per local seat)================================
@@ -435,6 +450,9 @@ export class OnlineCharSelectScreen extends AnimScreen {
 			if (pid !== PRIMARY) uim.removeParticipant(pid);
 			this.seated.delete(pid);
 		}
+		// One seat is served by the shared UI channel, which hears the main controller only.
+		const only = this.localSeats.length === 1 ? this.localSeats[0]!.pad : -1;
+		if (only >= 0) ControlWrap.getInstance().mainControllerIndex = only;
 	}
 
 	/**
@@ -513,7 +531,13 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		if (seat.ready) return ''; // taking it back is always allowed
 		if (!this.isCommitted(seat)) return t2('Pick a character first.');
 		if (!this.isLastUnready(seat)) return '';
-		return this.teamsFilled() ? '' : t2('Both sides need a player or a CPU before the last seat can be ready.');
+		if (this.teamsFilled() || this.needsOpponent()) return '';
+		return t2('Both sides need a player or a CPU before the last seat can be ready.');
+	}
+
+	/** One player and nothing else in the field: online, starting fills the other side with a CPU. */
+	private needsOpponent(): boolean {
+		return !isLocalSource() && this.seats.length === 1 && this.cpus.length === 0;
 	}
 
 	private readyBlocked(seat: SeatRow): boolean {
@@ -575,20 +599,42 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		return false;
 	}
 
+	/** Is every seat done, with a match to play? Read from the replicated data, not from the controls. */
 	private canStart(): boolean {
 		if (!this.teamsFilled()) return false;
-		// Nobody is sitting: CPU against CPU, which is a match this screen is happy to build (and
-		// what standing up out of your own seat is for) — but there is no Ready anywhere to count,
-		// so "every seat is ready" would be vacuously true and the room would leave for the venue
-		// screen the instant the second CPU landed. Worse, it would leave again the moment the host
-		// walked [Back] into this screen, which is a trap with no way out of it. So the roster is
-		// sent off by hand instead — see {@link openSlotColumn}.
-		if (this.seats.length === 0) return this.cpuOnlyArmed;
-		// A colour is not optional, and not merely implied by having pressed Ready: the Ready button
-		// only exists inside a seat panel the cursor cannot reach before committing, but that is a
-		// property of *this* client's input handling, and the countdown is a decision about
-		// everyone. Checked from the replicated data instead, which is true of every peer.
+		// CPU against CPU: there is no Ready anywhere to count, so it is sent off by hand.
+		if (this.seats.length === 0) return !isLocalSource() || this.cpuOnlyArmed;
 		return this.seats.every((s) => s.ready && s.color !== undefined);
+	}
+
+	//the host's start (online)==================================================
+	//
+	// Offline the last Ready *is* the start. Online the host decides when: whoever has joined must be
+	// ready, and a machine nobody joined from is not waited for — it watches.
+
+	/** What the host is still waiting for, or '' when it may start. Translated. */
+	private startProblem(): string {
+		const seats = this.seats;
+		if (seats.length === 0) return this.teamsFilled() ? '' : t('Nobody has joined yet.');
+		const busy = seats.filter((s) => !s.ready || s.color === undefined);
+		if (busy.length > 0) return t('Waiting for {{who}}…', { who: busy.map((s) => s.name).join(', ') });
+		return this.teamsFilled() || this.needsOpponent() ? '' : t('Both sides need a player or a CPU.');
+	}
+
+	private mayStart(): boolean {
+		return this.isHost && !isLocalSource() && !this.countingDown() && this.startProblem() === '';
+	}
+
+	private start(): void {
+		const r = this.room;
+		if (!r || !this.mayStart()) return;
+		const patch: Record<string, string | null> = {};
+		if (this.needsOpponent()) patch.cpus = JSON.stringify([this.newCpu()]);
+		// The clock is for the other machines: their last moment to take a Ready back.
+		if (r.members.length > 1) patch.countdownStart = String(Date.now());
+		else patch.phase = 'stageselect';
+		audio.se('select');
+		this.writeRoom(patch);
 	}
 
 	//seat edits=================================================================
@@ -658,12 +704,15 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	 */
 	private addCpu(): void {
 		if (!this.isHost || this.freeSlots() <= 0) return;
-		const id = this.nextCpuId++;
-		this.writeCpus([
-			...this.cpus,
-			{ id, team: this.balancedTeam(), colorIdx: this.freeColor(undefined, id), cpuLevel: 3 },
-		]);
-		this.afterRender(() => this.focusColumn(`[data-cpu-id="${id}"]`));
+		const cpu = this.newCpu();
+		this.writeCpus([...this.cpus, cpu]);
+		this.afterRender(() => this.focusColumn(`[data-cpu-id="${cpu.id}"]`));
+	}
+
+	private newCpu(): CpuSeat {
+		const id = Math.max(this.nextCpuId, ...this.cpus.map((c) => c.id + 1));
+		this.nextCpuId = id + 1;
+		return { id, team: this.balancedTeam(), colorIdx: this.freeColor(undefined, id), cpuLevel: 3 };
 	}
 
 	/** Cancel on a CPU column — it goes back to being the empty slot it was, cursor included. */
@@ -876,7 +925,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 
 	private tick(): void {
 		if (this.leaving) return;
-		this.clearCarriedOverChoice(); // no-op once it has actually run; see its own comment
+		this.arrive();
 		this.reportHovers();
 		this.enforceTeams();
 		if (this.isHost) this.hostTick();
@@ -903,44 +952,18 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	}
 
 	/** Only the host writes `countdownStart`/`phase` — see this file's header. Guarded to
-	 *  `phase === 'charselect'`: once the phase has moved on, `canStart()` is still true (nothing
-	 *  about the roster changed) but this screen is on its way out (`checkPhase` below fires
-	 *  `nav.toStageSelect()` from the very same room event) — without the guard, any tick that
-	 *  lands before that navigation actually unmounts this screen would see the just-cleared
-	 *  `countdownStart` as "not running" and arm a brand new one for a countdown nobody is
-	 *  looking at any more. */
+	 *  `phase === 'charselect'`: once the phase has moved on this screen is on its way out, and the
+	 *  roster it would judge has not changed. */
 	private hostTick(): void {
 		const r = this.room;
 		if (!r || r.room.data.phase !== 'charselect') return;
-		const running = r.room.data.countdownStart !== undefined;
-		if (this.canStart()) {
-			if (!this.needsCountdown()) this.writeRoom({ phase: 'stageselect', countdownStart: null });
-			else if (!running) this.writeRoom({ countdownStart: String(Date.now()) });
-			else {
-				const remain = COUNTDOWN_SEC - (Date.now() - Number(r.room.data.countdownStart)) / 1000;
-				if (remain <= 0) this.writeRoom({ phase: 'stageselect', countdownStart: null });
-			}
-		} else if (running) {
-			this.writeRoom({ countdownStart: null });
-		}
-	}
-
-	/**
-	 * Is the three-second clock worth running at all?
-	 *
-	 * It exists to give the *other* people in the room their last moment to take a Ready back —
-	 * so it needs other people. Single player and the couch (one machine, no server) have none by
-	 * definition, and an online room with a single member is the same situation with a socket
-	 * attached: everyone who could change their mind is sitting at this keyboard, and has just
-	 * pressed Ready. Counting at them is three seconds of watching a number they already decided.
-	 *
-	 * Members, not seats: two people sharing this PC are still one machine, and neither of them
-	 * needs a countdown to reach the other. What makes the moment worth pausing for is a Ready
-	 * that arrived over the wire.
-	 */
-	private needsCountdown(): boolean {
-		const r = this.room;
-		return !!r && !isLocalSource() && r.members.length > 1;
+		const start = r.room.data.countdownStart;
+		const ready = this.canStart();
+		if (start === undefined) {
+			if (ready && isLocalSource()) this.writeRoom({ phase: 'stageselect' });
+		} else if (!ready) this.writeRoom({ countdownStart: null });
+		else if (Date.now() - Number(start) >= COUNTDOWN_SEC * 1000)
+			this.writeRoom({ phase: 'stageselect', countdownStart: null });
 	}
 
 	/**
@@ -957,11 +980,14 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	/**
 	 * The one thing the countdown still listens to. It un-readies whoever pressed it, which is what
 	 * actually stops the clock — the host cancels `countdownStart` the moment `canStart()` goes
-	 * false, so this is the same "I am not ready" everybody else already understands rather than a
-	 * second, competing way to abort.
+	 * false, so this is the same "I am not ready" everybody else already understands. A host that
+	 * plays no seat has no Ready to take back, and stops the clock itself.
 	 */
 	private abortCountdown(seat: SeatRow | undefined): boolean {
-		if (!seat) return true; // a controller with no seat has nothing to withdraw
+		if (!seat) {
+			if (this.isHost) this.writeRoom({ countdownStart: null });
+			return true;
+		}
 		this.updateSeat(seat, { ready: false });
 		audio.se('back');
 		return true;
@@ -1190,7 +1216,8 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		// where you are, and there is nothing below to walk to yet. Decided: your seat is where you
 		// are, and the way back to the grid is Cancel — not a direction, so that walking up through
 		// your own settings can never quietly drop a colour everyone else has already seen you take.
-		if (from === 'colours' && y > 0) return committed ? this.jump('seats') : true;
+		// A cursor with no seat is bound by neither.
+		if (from === 'colours' && y > 0) return committed || !seat ? this.jump('seats') : true;
 		if (from === 'seats' && y < 0 && this.atTopOfSeat(seat)) return committed ? true : this.jump('colours');
 		return false;
 	}
@@ -1210,14 +1237,14 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		return active === col.querySelector('app-radio, app-select, app-btn');
 	}
 
-	/** Back out. A local match has no room list behind it to return to — see `SourceCaps.topology`. */
+	/** Back out. A local match has no room behind it to ask about. */
 	private leave(): void {
 		if (isLocalSource()) {
 			disconnect();
 			nav.toMenu();
 			return;
 		}
-		safeLeaveRoom(() => nav.toRoomList());
+		askToLeaveRoom();
 	}
 
 	//render=====================================================================
@@ -1228,19 +1255,8 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		const count = this.lastCountShown;
 		const solo = this.localSeats.length <= 1;
 
-		return html`<div class="absolute inset-0 flex flex-col items-center gap-4 overflow-y-auto p-6">
-			${
-				/* A plain `<button>`, deliberately: it must **not** be a cursor stop. An `app-btn`
-				  here would be a UIChild every pad has to walk past on the way to the colour grid,
-				  and in a screen whose whole navigation model is "the columns you may stand in"
-				  that is one target too many. What it opens is Steam's overlay, which is a mouse
-				  surface anyway — a pad press cannot drive the friend picker on the other side of
-				  it. Absolutely positioned, so appearing and disappearing (the field fills up, the
-				  countdown starts) never reflows the column it sits over. */ ''
-			}
-			${this.inviteButton()}
-			<h1 class="text-[2.2rem] font-black tracking-wide">${t('Character Select')}</h1>
-
+		return html`<div class="absolute inset-0 flex flex-col items-center gap-4 overflow-y-auto p-6 pb-20">
+			${this.roomButtons()}
 			${
 				/* The card is a sibling of the grid, never a child and never selectable: it must not
 				  become a left/right neighbour the cursor can walk into out of the last swatch.
@@ -1248,13 +1264,18 @@ export class OnlineCharSelectScreen extends AnimScreen {
 				  different swatches — so each seat carries its own, inside its own column. */ ''
 			}
 			<div class="flex items-start gap-5">
-				<div>
-					<div class="mb-1 text-center text-[0.75rem] uppercase tracking-widest text-white/40">
+				<div class="flex flex-col items-center">
+					<h1 class="text-[2.2rem] font-black tracking-wide">${t('Character Select')}</h1>
+					${isLocalSource() ? '' : this.startLine(r.members)}
+					<div class="mb-1 mt-2 text-center text-[0.75rem] uppercase tracking-widest text-white/40">
 						${t('Character — everyone picks here')}
 					</div>
 					<app-grid name="colours" each-row="8" .loopCursor=${false} class="block">
 						${PALETTE.map((hex, i) => this.swatch(hex, i))}
 					</app-grid>
+					<p class="mt-1 text-[0.8rem] text-white/40">
+						${t('Another controller on this machine: press confirm on it to join the match.')}
+					</p>
 				</div>
 				${solo ? html`<app-charstats class="block w-56 shrink-0" .charId=${this.shownChar(this.localSeats[0])}></app-charstats>` : ''}
 			</div>
@@ -1272,15 +1293,6 @@ export class OnlineCharSelectScreen extends AnimScreen {
 					(c) => c.render()
 				)}
 			</app-hori>
-
-			${
-				/* "LB/RB or Tab — move between seats" used to be spelled out here as well. It is
-				   the hint bar's job now (see getHints), where it is drawn as this player's real
-				   buttons instead of a guess written as text — and where clicking it works. */ ''
-			}
-			<p class="text-[0.9rem] text-white/40">
-				${t('Another controller on this machine: press confirm on it to join the match.')}
-			</p>
 
 			${
 				/* Deliberately *not* `pointer-events-none`: this sheet is the screen while it is up.
@@ -1304,6 +1316,24 @@ export class OnlineCharSelectScreen extends AnimScreen {
 					: ''
 			}
 		</div>`;
+	}
+
+	/** Online: what the start is waiting for, and which machines only watch. */
+	private startLine(members: readonly MemberRow[]) {
+		const playing = new Set(this.seats.map((s) => s.memberId));
+		const watchers = inMatch(members).filter((m) => !playing.has(m.id));
+		const problem = this.startProblem();
+		const next = this.isHost ? t('Everyone is ready: start whenever you like.') : t('Waiting for the host to start…');
+		return html`<p name="startline" class="text-[1rem] ${problem ? 'text-amber-300' : 'text-accent'}">
+			${problem || next}
+			${
+				watchers.length > 0
+					? html`<span class="ml-4 text-white/50"
+							>${t('Watching: {{who}}', { who: watchers.map((m) => m.name).join(', ') })}</span
+						>`
+					: ''
+			}
+		</p>`;
 	}
 
 	/**
@@ -1345,19 +1375,20 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	private columns(r: { room: RoomRow; members: MemberRow[] }): { key: string; render: () => TemplateResult }[] {
 		const cpus = this.cpus;
 		const seats = this.seats;
-		const empties = Math.max(0, MAX_SEATS - seats.length - cpus.length);
-		// Nobody from this machine is sitting, and a slot is open: the first one is *ours* — the
-		// one we just stood out of — so that is where the way back in goes. See openSlotColumn.
-		const openSlot = this.localSeats.length === 0 && empties > 0;
+		const empties = this.freeSlots();
+		// Nobody from this machine is sitting: the first open slot is ours to join from. An online
+		// host has one even when the field is full, because its [Start] is there.
+		const ownSlot = this.localSeats.length === 0 && (empties > 0 || (this.isHost && !isLocalSource()));
 		return [
 			...seats.map((s) => ({
 				key: `s:${s.id}`,
 				render: () => (s.isLocal ? this.myColumn(s) : this.remoteColumn(s)),
 			})),
 			...cpus.map((c) => ({ key: `c:${c.id}`, render: () => this.cpuColumn(c) })),
-			...Array.from({ length: empties }, (_, i) => ({
+			...(ownSlot ? [{ key: 'own', render: () => this.openSlotColumn() }] : []),
+			...Array.from({ length: Math.max(0, empties - (ownSlot ? 1 : 0)) }, (_, i) => ({
 				key: `e:${i}`,
-				render: () => (openSlot && i === 0 ? this.openSlotColumn() : this.emptyColumn()),
+				render: () => this.emptyColumn(),
 			})),
 		];
 	}
@@ -1372,27 +1403,34 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	 * unreachable for the very player who had just used it to leave.
 	 *
 	 * [+ Add CPU] is repeated from {@link emptyColumn} because this column has taken that slot's
-	 * place and the host must not lose the roster control that lived there. [Start] exists only in
-	 * this column: with nobody seated there is no Ready to count, so it is the whole of the room's
-	 * consent — see {@link canStart}.
+	 * place and the host must not lose the roster control that lived there. [Start] is here because a
+	 * host that plays no seat has no Ready button to start from (see {@link myColumn}); offline it
+	 * exists only once the CPUs make a match.
 	 */
 	private openSlotColumn() {
-		const startable = this.isHost && this.seats.length === 0 && this.teamsFilled();
+		const online = !isLocalSource();
+		const free = this.freeSlots() > 0;
+		const problem = online ? this.startProblem() : '';
+		const startable = this.isHost && (online || (this.seats.length === 0 && this.teamsFilled()));
 		return html`<app-partition
 			name="myslot"
 			.owner=${PRIMARY}
 			.loopCursor=${false}
 			class="flex flex-1 flex-col justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 p-3"
 		>
-			<div class="mb-1 truncate text-center text-sm text-white/50">${t('Your slot')}</div>
-			<app-btn
-				name="join"
-				help=${t2('Take this seat and pick a character.')}
-				@callback=${() => this.joinSeat(nav.localControllerIndex())}
-				>${t('Join')}</app-btn
-			>
+			<div class="mb-1 truncate text-center text-sm text-white/50">${free ? t('Your slot') : t('Watching')}</div>
 			${
-				this.isHost
+				free
+					? html`<app-btn
+							name="join"
+							help=${t2('Take this seat and pick a character.')}
+							@callback=${() => this.joinSeat(nav.localControllerIndex())}
+							>${t('Join')}</app-btn
+						>`
+					: ''
+			}
+			${
+				this.isHost && free
 					? html`<app-btn
 							name="addcpu"
 							help=${t2('Put a CPU in this seat instead.')}
@@ -1404,17 +1442,24 @@ export class OnlineCharSelectScreen extends AnimScreen {
 			${
 				startable
 					? html`<app-btn
-							name="startcpu"
-							help=${t2('Watch the CPUs play it out.')}
-							@callback=${() => this.startCpuOnly()}
+							name="start"
+							?lock=${problem !== ''}
+							help=${t2('Start the match and watch it from here.')}
+							lockhelp=${problem}
+							@callback=${() => (online ? this.start() : this.startCpuOnly())}
 							>${t('Start')}</app-btn
 						>`
+					: ''
+			}
+			${
+				online && !this.isHost
+					? html`<div class="text-center text-[0.8rem] text-white/40">${t('Stay out, and you watch the match.')}</div>`
 					: ''
 			}
 		</app-partition>`;
 	}
 
-	/** Send a roster of nothing but CPUs off. The host's tick does the rest — see {@link canStart}. */
+	/** Send a roster of nothing but CPUs off. The tick does the rest — see {@link canStart}. */
 	private startCpuOnly(): void {
 		if (!this.isHost || this.seats.length > 0 || !this.teamsFilled()) return;
 		this.cpuOnlyArmed = true;
@@ -1462,6 +1507,8 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		// the cursor so it cannot be walked out of the column either — see `seatFrozen` and `Btn.trap`.
 		const frozen = this.seatFrozen(s);
 		const readyBlock = this.readyBlock(s);
+		// Frozen with the cursor on this button, and everybody done: the same press is the host's start.
+		const start = frozen && this.mayStart();
 		// The last seat to ready up holds the empty side of the field open — `enforceTeams` has
 		// already moved it there, and the row locks so the only remaining option (the side everyone
 		// else is on) cannot put the roster back into a match that can never start.
@@ -1519,10 +1566,10 @@ export class OnlineCharSelectScreen extends AnimScreen {
 				name="ready"
 				?trap=${frozen}
 				?lock=${readyBlock !== ''}
-				help=${t2('Say you are set. Cancel takes it back.')}
+				help=${start ? t2('Start the match. Cancel takes your Ready back.') : t2('Say you are set. Cancel takes it back.')}
 				lockhelp=${readyBlock}
-				@callback=${() => this.toggleReady(s)}
-				>${s.ready ? t('✓ Ready') : t('Ready')}</app-btn
+				@callback=${() => (this.mayStart() && this.seatFrozen(s) ? this.start() : this.toggleReady(s))}
+				>${start ? t('▶ Start') : s.ready ? t('✓ Ready') : t('Ready')}</app-btn
 			>
 			${frozen ? html`<div class="text-center text-[0.8rem] text-white/40">${t('Cancel to change anything')}</div>` : ''}
 		</app-partition>`;

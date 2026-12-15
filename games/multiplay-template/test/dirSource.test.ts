@@ -89,7 +89,7 @@ describe('DirSource', () => {
 		expect(src.canJoin(locked)).toEqual({ ok: false, reason: 'needPassword' });
 	});
 
-	it('refuses a full room and a match already under way', async () => {
+	it('refuses a full room, and not a match already under way', async () => {
 		const dir = serveDirectory();
 		await dir.announce({ name: 'full', players: 4, maxPlayers: 4 });
 		await dir.announce({ name: 'playing', state: 'playing', address: { port: 8788 } });
@@ -97,7 +97,7 @@ describe('DirSource', () => {
 		const src = make();
 		const rows = await src.listRooms();
 		expect(src.canJoin(rows.find((r) => r.name === 'full')!)).toEqual({ ok: false, reason: 'full' });
-		expect(src.canJoin(rows.find((r) => r.name === 'playing')!)).toEqual({ ok: false, reason: 'playing' });
+		expect(src.canJoin(rows.find((r) => r.name === 'playing')!)).toEqual({ ok: true });
 	});
 
 	it('has no member list, because it has never been in the room', async () => {
