@@ -228,6 +228,7 @@ describe('rollback, wired live through two real GameScreens', () => {
 			onStepMode: () => {},
 			onStep: () => {},
 			onPeerLost: () => {},
+			onConnection: () => {},
 			onDesync: () => {},
 			onPauseChange: () => {},
 		} as unknown as PongMatchSession;

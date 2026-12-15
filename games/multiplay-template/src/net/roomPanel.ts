@@ -30,11 +30,16 @@ import type { MemberRow, NetSource, RoomRow } from './viewModel';
 const VOICE = 'voice';
 /** Room data: a JSON list of the members the host has muted for everyone. */
 const MUTED = 'muted';
+/** How often an open panel asks which connections go through a TURN server. */
+const PATHS_MS = 2000;
 
 let controller: RoomPanelController | undefined;
 /** The source the subscriptions below are attached to. */
 let bound: NetSource | null = null;
 let offs: (() => void)[] = [];
+/** The members reached through a TURN server, as of the last look. */
+let viaTurn: ReadonlySet<string> = new Set();
+let pathsAt = 0;
 let onVoice: ((from: string, data: Uint8Array) => void) | undefined;
 const listeners = new Set<() => void>();
 
@@ -80,7 +85,8 @@ function members(): RoomMember[] {
 			isSelf: m.isSelf,
 			isHost: m.isHost,
 			pingMs: m.isSelf || ping === undefined ? undefined : Math.round(ping),
-			route: m.isSelf ? undefined : here.src.peerLink?.(m.id),
+			turn: viaTurn.has(m.id),
+			reconnecting: m.link === 'unstable',
 		};
 		if (phase === undefined) return row;
 		if (isInMatch(m) && (!playing || playing.has(m.id)))
@@ -96,6 +102,12 @@ function members(): RoomMember[] {
 	});
 }
 
+async function readPaths(src: NetSource): Promise<void> {
+	const ids = (src.currentRoom()?.members ?? []).filter((m) => !m.isSelf).map((m) => m.id);
+	const turned = await Promise.all(ids.map((id) => src.viaTurn?.(id)));
+	if (bound === src) viaTurn = new Set(ids.filter((_, i) => turned[i]));
+}
+
 function transferHostNote(src: NetSource | undefined): string | undefined {
 	if (isPlaying()) return t('To hand the room to somebody, end the match first.');
 	if (currentHostingMode() === 'play') return t('The server runs on this machine, so the room ends when you leave.');
@@ -107,6 +119,7 @@ const port: RoomPort = {
 	selfId: () => online()?.src.self()?.id ?? null,
 	isHost,
 	members,
+	departure: (id) => netSource()?.departure?.(id),
 
 	powers() {
 		const src = online()?.src;
@@ -212,6 +225,7 @@ const voice: VoiceTransport = {
 function bind(src: NetSource | null): void {
 	for (const off of offs.splice(0)) off();
 	bound = src;
+	viaTurn = new Set();
 	if (src) {
 		offs = [src.on('members', changed), src.on('room', changed), src.on('closed', changed)];
 		const off = src.link()?.onMessage((from, ch, data) => {
@@ -222,13 +236,9 @@ function bind(src: NetSource | null): void {
 	changed();
 }
 
-/**
- * Tab walks the seat columns in character select and the tabs of a panel, so it opens the room
- * panel only where it has no other job. The `info` key opens it everywhere.
- */
+/** In a panel of tabs, Tab walks those. The `info` key opens the room panel everywhere. */
 function tabOpensPanel(): boolean {
-	if (controller?.isOpen) return true;
-	return !UIMaster.instance.hasPanel && !document.querySelector('app-online-charselect');
+	return controller?.isOpen === true || !UIMaster.instance.activeRoot?.querySelector('app-tabs');
 }
 
 /** Call once from `mountGame`, after `UIMaster.create`. */
@@ -241,6 +251,11 @@ export function roomPanelFrame(inputs: FrameInputs): void {
 	if (!controller) return;
 	const src = netSource();
 	if (src !== bound) bind(src);
+	const now = performance.now();
+	if (src && controller.isOpen && now - pathsAt > PATHS_MS) {
+		pathsAt = now;
+		void readPaths(src);
+	}
 	controller.frame(inputs);
 }
 

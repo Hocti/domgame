@@ -65,7 +65,15 @@ export class LocalSource implements NetSource {
 		// `createRoom: true` even with no server anywhere: opening a room here is what single
 		// player *is*, and the screens that read this flag are asking "may I offer it", not
 		// "is there a socket".
-		return { listRooms: false, createRoom: true, invite: false, kick: false, transferHost: false, topology: 'local' };
+		return {
+			listRooms: false,
+			createRoom: true,
+			invite: false,
+			roomCodes: false,
+			kick: false,
+			transferHost: false,
+			topology: 'local',
+		};
 	}
 
 	//room=====================================================================
@@ -101,6 +109,7 @@ export class LocalSource implements NetSource {
 			lock: 'none',
 			state: 'lobby',
 			joinable: false,
+			private: false,
 			createdAt: Date.now(),
 			data: {},
 		};

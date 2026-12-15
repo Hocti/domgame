@@ -20,9 +20,9 @@ import { t } from '../i18n';
 import { nav } from '../app';
 import { disconnect, isLocalSource, netSource } from '../net/transport';
 import { matchMembers } from '../net/roster';
-import { roomTuning } from '../net/roomTuning';
+import { roomTuning, roomWait } from '../net/roomTuning';
 import { matchConfigFrom, parseCpus } from '../net/matchSetup';
-import { MatchSession, seatOwners } from '@domgame-netkit/netplay';
+import { INTERRUPTED_MS, MatchSession, seatOwners } from '@domgame-netkit/netplay';
 import { matchObserver } from '../net/matchObserver';
 import { pongMatchGame } from '../game/matchGame';
 import { roomSeats } from '../net/seats';
@@ -66,6 +66,7 @@ export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberR
 		config,
 		initialTuning: tuning,
 		autoTuning: { delay: tuning.autoDelay, rollback: tuning.autoRollback },
+		peerTimeoutMs: INTERRUPTED_MS + roomWait(r.room) * 1000,
 		observer: matchObserver,
 	});
 	nav.toGame(config, session);

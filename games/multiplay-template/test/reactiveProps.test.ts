@@ -64,6 +64,7 @@ describe('property-fed components re-render when the property changes', () => {
 			lock: 'none',
 			state: 'lobby',
 			joinable: true,
+			private: false,
 			createdAt: 0,
 			data: {},
 		});

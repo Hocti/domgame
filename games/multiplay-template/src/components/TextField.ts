@@ -28,7 +28,13 @@ export class TextField extends DguTextField {
 				aria-hidden="true"
 				>▶</span
 			>
-			<span class="w-40 shrink-0 ${this.activeAny ? 'text-white' : 'text-white/80'}">${this.label ?? ''}</span>
+			${
+				this.label
+					? html`<span class="w-40 shrink-0 ${this.activeAny ? 'text-white' : 'text-white/80'}"
+							>${this.label}</span
+						>`
+					: ''
+			}
 			${
 				/* No .value binding — the base writes the element's value imperatively so a
 				  re-render mid-typing cannot move the caret to the end. */ ''

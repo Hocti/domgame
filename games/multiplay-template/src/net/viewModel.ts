@@ -9,6 +9,8 @@
 // translation key), numbers that are numbers, no `Record<string,string>` metadata in sight.
 // Decoding room data into this shape is `LobbySource`'s job (M3) and lives in one file.
 import type { MatchLink } from '@domgame-netkit/netplay';
+import type { LeaveReason, PathReport } from '@domgame-netkit/netlobby';
+import type { Departure } from 'roompanel';
 
 /** Which locked doors a room has. `'none'` is the common case and sorts first. */
 export type RoomLock = 'none' | 'pw' | 'friend' | 'pw+friend';
@@ -27,6 +29,8 @@ export type RoomRow = {
 	lock: RoomLock;
 	state: 'lobby' | 'playing';
 	joinable: boolean;
+	/** Not in anybody's room list: entered only by its code. */
+	private: boolean;
 	/** Epoch ms. Only used for "created N minutes ago". */
 	createdAt: number;
 	/**
@@ -49,7 +53,8 @@ export type MemberRow = {
 	isHost: boolean;
 	ready: boolean;
 	pingMs?: number;
-	link: 'connecting' | 'connected' | 'unstable' | 'lost';
+	/** `unstable`: out of contact, with its place in the room kept while it tries to come back. */
+	link: 'connecting' | 'connected' | 'unstable';
 	isSelf: boolean;
 	/** Raw passthrough of this member's own data — see {@link RoomRow.data}. A member may only
 	 *  write their own (via {@link NetSource.setSelfData}), never another's. */
@@ -89,6 +94,11 @@ export type SourceCaps = {
 	 */
 	createRoom: boolean;
 	invite: boolean;
+	/**
+	 * A room's id is a code: unguessable, and all a friend needs to come in. So a room may be
+	 * private, and is shared as a code or a link (`screens/roomLink.ts`).
+	 */
+	roomCodes: boolean;
 	kick: boolean;
 	/** The host can hand the room to a named member. Steam and the dev server both can; the
 	 *  fixtures cannot, and the room panel draws no crown where this is false. */
@@ -133,8 +143,8 @@ export type { MatchLink } from '@domgame-netkit/netplay';
  */
 export type NetEvent = 'rooms' | 'members' | 'room' | 'closed' | 'disconnected';
 
-/** `kicked`, on `'closed'`: the room goes on, and the host removed this machine from it. */
-export type NetListener = (why?: 'kicked') => void;
+/** `why` comes with `'closed'`. `kicked`: the room goes on, and the host removed this machine from it. */
+export type NetListener = (why?: LeaveReason) => void;
 
 /**
  * Everything the lobby screens need from the network, and nothing else.
@@ -228,6 +238,11 @@ export interface NetSource {
 	 */
 	peerLink?(id: string): 'direct' | 'relay' | 'connecting' | 'unknown';
 
+	/** Whether what this peer and this machine say to each other goes through a TURN server. */
+	viaTurn?(id: string): Promise<boolean>;
+	/** Why this peer, who has just gone, went. */
+	departure?(id: string): Departure | undefined;
+
 	on(ev: NetEvent, cb: NetListener): () => void;
 	dispose(): void;
 }
@@ -236,7 +251,9 @@ export interface NetSource {
 export class NetError extends Error {
 	constructor(
 		message: string,
-		readonly code: string = 'error'
+		readonly code: string = 'error',
+		/** With `peer_unreachable`: what each machine had to offer. */
+		readonly path?: PathReport
 	) {
 		super(message);
 		this.name = 'NetError';

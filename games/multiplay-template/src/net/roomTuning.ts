@@ -4,6 +4,15 @@ import { INPUT_DELAY, type MatchSession } from '@domgame-netkit/netplay';
 import type { TuningPatch } from 'roompanel';
 import type { RoomRow } from './viewModel';
 
+/** How long a host may have everyone wait for a player who dropped off the network, in seconds. */
+export const WAITS: readonly number[] = [5, 10, 15, 20, 30];
+const DEFAULT_WAIT = 10;
+
+export function roomWait(room?: Pick<RoomRow, 'data'>): number {
+	const sec = Number(room?.data.wait);
+	return WAITS.includes(sec) ? sec : DEFAULT_WAIT;
+}
+
 /** Where the automatic prediction starts from, before anything has been measured. */
 const ROLLBACK_START = 6;
 

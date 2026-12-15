@@ -208,7 +208,7 @@ The one thing to know before editing anything near it: `net/dirSource.ts`'s `joi
 
 ### The room panel
 
-Who is here, their ping and route, the host's kick / hand-over / voice switch, the delay and
+Who is here, their ping and voice level, the host's kick / hand-over / voice switch, the delay and
 rollback dials, and voice chat — one panel, live from the moment you are in a room until you leave
 it, over the lobby screens and over a running match alike.
 
@@ -222,7 +222,8 @@ the library what a `NetSource` is.
 - **`info` held toggles your microphone**, without opening anything. The gesture is read from the
   raw system channel in the frame loop, _not_ from `captureInput` — a UI tap fires on key-down, so
   a tap-driven reading would flash the panel open at the start of every hold.
-- **Tab opens it too** where nothing else on the screen uses Tab (`tabOpensPanel`).
+- **Tab opens it too**, except on a screen of tabs (`tabOpensPanel`). So Tab is a reserved key
+  (`initInput`'s `reservedKeys`): no player's mapping may use it, and no game ships one that does.
 - **Leaving a room always asks there** (`askToLeaveRoom`): a host with company chooses a successor or
   closes the room. No screen calls `leaveRoom()` itself.
 - **F8 still opens it in a dev build** (`devFlow.ts`), and is only muscle memory from when this was

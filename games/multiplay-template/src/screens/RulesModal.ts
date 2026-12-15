@@ -17,7 +17,8 @@ import { register, html, AlertPanel } from 'domgameui';
 import { NO, type Input } from 'controlwrap';
 import { settings } from '../store/settings';
 import { t, t2 } from '../i18n';
-import { netSource } from '../net/transport';
+import { isLocalSource, netSource } from '../net/transport';
+import { WAITS, roomWait } from '../net/roomTuning';
 import { rulesFromRoom, rulesToRoom } from '../net/matchSetup';
 import { AnimPanel } from './transitions';
 import '../components';
@@ -57,7 +58,10 @@ export class RulesModal extends AnimPanel {
 		const src = netSource();
 		if (src) {
 			// Votes live in member data, so either a member or room update can change the picture.
-			this.off.push(src.on('members', () => this.requestUpdate()), src.on('room', () => this.requestUpdate()));
+			this.off.push(
+				src.on('members', () => this.requestUpdate()),
+				src.on('room', () => this.requestUpdate())
+			);
 		}
 	}
 
@@ -98,7 +102,8 @@ export class RulesModal extends AnimPanel {
 		this.busy = true;
 		this.requestUpdate();
 		try {
-			await src.setRoomData(rulesToRoom(rules));
+			const wait = (this.querySelector('app-radio[name=wait]') as unknown as { value: string } | null)?.value;
+			await src.setRoomData({ ...rulesToRoom(rules), ...(wait ? { wait } : {}) });
 		} catch (err) {
 			this.busy = false;
 			this.requestUpdate();
@@ -119,7 +124,11 @@ export class RulesModal extends AnimPanel {
 	}
 
 	private get isHost(): boolean {
-		return netSource()?.currentRoom()?.members.some((m) => m.isSelf && m.isHost) === true;
+		return (
+			netSource()
+				?.currentRoom()
+				?.members.some((m) => m.isSelf && m.isHost) === true
+		);
 	}
 
 	/** The visible names pointing at one expanded option on this radio row. */
@@ -136,7 +145,9 @@ export class RulesModal extends AnimPanel {
 	/** A guest's radio movement is a suggestion only; the transport permits this self-data write. */
 	private reportVote(control: string, event: CustomEvent<{ value: string }>): void {
 		if (this.isHost || this.busy) return;
-		void netSource()?.setSelfData({ [`vote:${control}`]: event.detail.value }).catch(() => undefined);
+		void netSource()
+			?.setSelfData({ [`vote:${control}`]: event.detail.value })
+			.catch(() => undefined);
 	}
 
 	render() {
@@ -232,6 +243,22 @@ export class RulesModal extends AnimPanel {
 					?lock=${busy}
 					@advisorycursor=${(e: CustomEvent<{ value: string }>) => this.reportVote('lineBias', e)}
 				></app-radio>
+				${
+					isLocalSource()
+						? ''
+						: html`<app-radio
+								name="wait"
+								label=${t('Seconds to wait for a lost player')}
+								help=${t2('When a player drops off the network, the match stops this long for them to get back. After that it goes on without them.')}
+								options=${WAITS.join(',')}
+								value=${String(roomWait(netSource()?.currentRoom()?.room))}
+								mode="advisory"
+								.canCommit=${host}
+								.votes=${this.votes('wait')}
+								?lock=${busy}
+								@advisorycursor=${(e: CustomEvent<{ value: string }>) => this.reportVote('wait', e)}
+							></app-radio>`
+				}
 				<div class="mt-3 flex flex-col gap-3">
 					<app-btn
 						?lock=${busy || !host}

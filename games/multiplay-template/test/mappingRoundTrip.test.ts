@@ -124,6 +124,19 @@ describe('a rebind survives a reload', () => {
 		expect(cw.getAllMapping(SEAT).up).toBe('KeyW');
 	});
 
+	it('keeps the rest of a mapping saved while Tab was still a player’s key', () => {
+		const cw = ControlWrap.getInstance();
+		cw.setMapping(SEAT, 'up', 'KeyT');
+		saveMapping(SEAT);
+		const stored = settings.get().controls.mappings;
+		settings.set({
+			controls: { mappings: stored.map((m) => ({ ...m, mapping: { ...m.mapping, nextTab: 'Tab' } })) },
+		});
+		cw.resetDefault(SEAT);
+		applySavedMappings();
+		expect(cw.getAllMapping(SEAT)).toMatchObject({ up: 'KeyT', nextTab: 'KeyE' });
+	});
+
 	it('shrugs off a stored mapping controlwrap will not take', () => {
 		const cw = ControlWrap.getInstance();
 		cw.setMapping(SEAT, 'up', 'KeyQ');

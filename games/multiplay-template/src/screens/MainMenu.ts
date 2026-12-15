@@ -2,22 +2,26 @@ import { register, html, AlertPanel, type MenuItem } from 'domgameui';
 import { NO, UDLR, type Input } from 'controlwrap';
 import { canQuitApp, openExternal, quitApp } from 'platform_env';
 import { t, t2 } from '../i18n';
-import { nav } from '../app';
+import { nav, type WayIn } from '../app';
 import { GAME_TITLE } from '../identity';
 import { joinByInvite } from './manualConnect';
+import { followRoomLink } from './roomLink';
 import { AnimScreen } from './transitions';
 import '../components';
 
 export class MainMenu extends AnimScreen {
 	static readonly tag = 'app-mainmenu';
 
-	/** The invite this page was opened with: answered as soon as the menu is up. */
-	invite = '';
+	/** Where this page's link leads: followed as soon as the menu is up. */
+	way: WayIn = {};
 
 	async enterAni(): Promise<void> {
 		await super.enterAni();
-		if (this.invite && this.isConnected) joinByInvite(this.invite);
-		this.invite = '';
+		const { invite, room } = this.way;
+		this.way = {};
+		if (!this.isConnected) return;
+		if (invite) joinByInvite(invite);
+		else if (room) void followRoomLink(room);
 	}
 
 	/**

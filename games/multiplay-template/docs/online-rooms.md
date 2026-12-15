@@ -32,11 +32,42 @@ that is full costs it one request every 30 s.
 | A player's own choice of server | Connection details, kept in `settings.online.signalUrl`              |
 | A player's own TURN server      | Connection details, kept in `settings.online.turn`                   |
 | What each failure says          | `explainFailure` in `src/screens/manualConnect.ts`                   |
+| Room links and codes            | `src/screens/roomLink.ts`                                            |
 | The connection itself           | `connect('online', …)` in `src/net/transport.ts` → `P2pLobby`        |
 | STUN servers (Google's)         | `STUN` in `src/net/transport.ts`                                     |
 
 Past `connect` nothing knows which transport this is: the room list, the waiting room, character
 select and the match read a `NetSource`, as they do for every other row.
+
+## Bringing a friend in
+
+| Room                   | In the list | How a friend comes in                                        |
+| ---------------------- | ----------- | ------------------------------------------------------------ |
+| Public                 | yes         | The list, or the invite                                      |
+| Public with a password | yes         | The same, then the password                                  |
+| Private                | no          | The invite only                                              |
+| Manual (no server)     | no          | [Manual connection](#manual-connection-no-signalling-server) |
+
+- **The invite is the room's code.** One press of Copy invite link (Copy invite code in an Electron
+  build) copies `<page>#room=<code>`, or the code alone. It is good for any number of friends and
+  needs no reply. The waiting room of a private room shows it as well.
+- **Opening the link** connects to the server and goes into the room (`followRoomLink`). In the room
+  list, Join by room code takes the link or the code, by paste only.
+- **The password is checked by the signalling server**, before it passes on anything that holds an
+  address. Five wrong ones from one address close that room to it for ten minutes.
+- Offered where `SourceCaps.roomCodes` is true: this transport. A Steam room is joined through
+  Steam's own invites.
+
+## When a player drops off the network
+
+| Time without contact        | What happens                                                   |
+| --------------------------- | -------------------------------------------------------------- |
+| A short gap                 | The match stops and says who is missing, with the seconds left |
+| Back in time                | "… is back", and the match goes on from the same frame         |
+| Longer than the host's wait | The match goes on without them                                 |
+
+The host sets the wait in the rules: 5, 10, 15, 20 or 30 s, 10 by default (`roomWait` in
+`src/net/roomTuning.ts`, room data `wait`). The room keeps the player's place for the same time.
 
 ## What differs from a relay server
 
@@ -54,18 +85,18 @@ select and the match read a `NetSource`, as they do for every other row.
 
 The same on every online transport, Steam and self-hosted included:
 
-| Rule | Where |
-| --- | --- |
-| A room can be joined at any time; whoever comes during a match waits in the waiting room for the next | `LobbySource.begin` / `reopen` |
-| Each machine says where it is (`at`: `room` or `match`); the host freezes who is in the match when it starts (`machines`) | `src/net/roster.ts` |
-| Nobody is seated by itself online. A machine where nobody joins watches | `OnlineCharSelectScreen` `arrive`, `openSlotColumn` |
-| The host starts by hand, once at least one player has joined and all who joined are ready. Alone, a CPU takes the other side | `startProblem`, `start` |
-| Pause › Back to the waiting room: a guest goes alone, the host ends the match for everyone; the room stays | `GameScreen.leaveOnline` |
-| Who is here, ping, kick, delay and rollback, voice, leaving, "joined / left" notes | `libs/domgameui-kit/roompanel`, fed by `src/net/roomPanel.ts` |
-| The host's delay and rollback are room data; absent means automatic | `src/net/roomTuning.ts` |
+| Rule                                                                                                                         | Where                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| A room can be joined at any time; whoever comes during a match waits in the waiting room for the next                        | `LobbySource.begin` / `reopen`                                |
+| Each machine says where it is (`at`: `room` or `match`); the host freezes who is in the match when it starts (`machines`)    | `src/net/roster.ts`                                           |
+| Nobody is seated by itself online. A machine where nobody joins watches                                                      | `OnlineCharSelectScreen` `arrive`, `openSlotColumn`           |
+| The host starts by hand, once at least one player has joined and all who joined are ready. Alone, a CPU takes the other side | `startProblem`, `start`                                       |
+| Pause › Back to the waiting room: a guest goes alone, the host ends the match for everyone; the room stays                   | `GameScreen.leaveOnline`                                      |
+| Who is here, ping, kick, delay and rollback, voice, leaving, "joined / left" notes                                           | `libs/domgameui-kit/roompanel`, fed by `src/net/roomPanel.ts` |
+| The host's delay and rollback are room data; absent means automatic                                                          | `src/net/roomTuning.ts`                                       |
 
 The panel opens with CapsLock or a pad's Select everywhere, and with Tab where Tab is not already
-moving between seats or tabs.
+moving between tabs. Tab is a reserved key: no player's controls can be put on it.
 
 ## Manual connection: no signalling server
 
@@ -80,7 +111,7 @@ For when the server is down. Connect panel → Manual connection; the panels are
 One invite is for one friend, good until the host leaves the room; the friend waits up to 20
 minutes. Neither may close or reload the page in between. The link starts with the address the
 host is playing at, so it works only where the friend can open that address: a deployed web
-build, not `localhost`. A room that is listed can send invites too (waiting room → Invite a friend).
+build, not `localhost`.
 
 ## Running your own signalling server
 

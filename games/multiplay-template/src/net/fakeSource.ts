@@ -129,6 +129,7 @@ export class FakeNetSource implements NetSource {
 				lock,
 				state: playing ? 'playing' : 'lobby',
 				joinable: !full,
+				private: false,
 				createdAt: now - Math.floor(r() * 45 * 60_000),
 				data: {},
 			});
@@ -206,7 +207,15 @@ export class FakeNetSource implements NetSource {
 		// The dev server is a relay pretending to be a mesh, and the fake source pretends the
 		// same thing — so the "⟲ via relay" marker is exercised from day one instead of
 		// appearing for the first time when a real number looks wrong.
-		return { listRooms: true, createRoom: true, invite: true, kick: true, transferHost: true, topology: 'relay' };
+		return {
+			listRooms: true,
+			createRoom: true,
+			invite: true,
+			roomCodes: false,
+			kick: true,
+			transferHost: true,
+			topology: 'relay',
+		};
 	}
 
 	async listRooms(): Promise<RoomRow[]> {
@@ -253,6 +262,7 @@ export class FakeNetSource implements NetSource {
 			lock: opts.password ? 'pw' : 'none',
 			state: 'lobby',
 			joinable: true,
+			private: opts.visibility === 'private',
 			createdAt: Date.now(),
 			data: {},
 		};

@@ -23,6 +23,8 @@ export type TextPromptOptions = {
 	value?: string;
 	placeholder?: string;
 	maxLength?: number;
+	/** What the button that takes the text says, already translated. */
+	confirm?: string;
 };
 
 export class TextPrompt extends DguPanel {
@@ -33,6 +35,7 @@ export class TextPrompt extends DguPanel {
 	value = '';
 	placeholder = '';
 	maxLength = 24;
+	confirm = '';
 
 	/** Show the prompt; resolves with the trimmed text, or null when cancelled/left empty. */
 	static ask(opts: TextPromptOptions): Promise<string | null> {
@@ -41,6 +44,7 @@ export class TextPrompt extends DguPanel {
 		panel.value = opts.value ?? '';
 		panel.placeholder = opts.placeholder ?? '';
 		if (opts.maxLength) panel.maxLength = opts.maxLength;
+		panel.confirm = opts.confirm ?? t('Save');
 		void UIMaster.instance.showPanel(panel as never);
 		return new Promise<string | null>((resolve) => {
 			const on = (e: Event) => {
@@ -116,7 +120,7 @@ export class TextPrompt extends DguPanel {
 					text-white outline-none focus:border-accent"
 			/>
 			<div class="flex justify-center gap-3">
-				<app-btn class="min-w-[8rem]" @callback=${this._save}>${t('Save')}</app-btn>
+				<app-btn class="min-w-[8rem]" @callback=${this._save}>${this.confirm}</app-btn>
 				<app-btn class="min-w-[8rem]" @callback=${this._cancel}>${t('Cancel')}</app-btn>
 			</div>
 		</div>`;

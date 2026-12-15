@@ -10,6 +10,7 @@
 // password's whole job (keeping strangers from wandering in) is not worth one.
 import { register, html, AlertPanel } from 'domgameui';
 import { NO, type Input } from 'controlwrap';
+import { isElectron } from 'platform_env';
 import { t, t2 } from '../i18n';
 import { nav } from '../app';
 import { netSource } from '../net/transport';
@@ -18,6 +19,7 @@ import { settings } from '../store/settings';
 import { AnimPanel } from './transitions';
 import type { TextField } from '../components/TextField';
 import type { Check } from '../components/Check';
+import type { CreateOpts } from '../net/viewModel';
 import '../components';
 
 /** ≤ 8 seats per match is settled in the netplay plan; the room cannot be opened bigger. */
@@ -65,8 +67,25 @@ export class CreateRoomPanel extends AnimPanel {
 		return (this.querySelector(`${tag}[name=${name}]`) as unknown as { value?: string })?.value ?? '';
 	}
 
+	/** Who could find the room, where this connection gives a choice at all. */
+	private get visibilities(): string[] {
+		const caps = netSource()?.caps();
+		if (caps?.topology === 'mesh') return [t('Public'), t('Friends'), t('Private')];
+		return caps?.roomCodes ? [t('Public'), t('Private')] : [];
+	}
+
+	private get visibility(): CreateOpts['visibility'] {
+		const chosen = this.val('app-radio', 'visibility');
+		return chosen === t('Private') ? 'private' : chosen === t('Friends') ? 'friends' : 'public';
+	}
+
+	/** A room nobody can find has no strangers to keep out. */
+	private get takesPassword(): boolean {
+		return netSource()?.caps().listRooms === true && this.visibility !== 'private';
+	}
+
 	private get usePassword(): boolean {
-		return (this.querySelector('app-check[name=usePw]') as Check | null)?.value === true;
+		return this.takesPassword && (this.querySelector('app-check[name=usePw]') as Check | null)?.value === true;
 	}
 
 	private create = async (): Promise<void> => {
@@ -95,11 +114,7 @@ export class CreateRoomPanel extends AnimPanel {
 			await src.createRoom({
 				name,
 				maxMembers: Number(this.val('app-select', 'size')) || 4,
-				visibility: (this.val('app-radio', 'visibility') === t('Public')
-					? 'public'
-					: this.val('app-radio', 'visibility') === t('Friends')
-						? 'friends'
-						: 'private') as 'public' | 'friends' | 'private',
+				visibility: this.visibility,
 				password,
 				mode,
 				level,
@@ -119,6 +134,33 @@ export class CreateRoomPanel extends AnimPanel {
 		await this.close();
 		nav.toWaitingRoom();
 	};
+
+	/**
+	 * Checkbox and field share one row: ticking it is what makes the field appear, right beside the
+	 * tick. Left/right crosses between the two while the row holds the cursor; up/down leaves it.
+	 */
+	private renderPassword(busy: boolean) {
+		return html`<app-hori name="pw" .loopCursor=${false} class="block">
+			<app-check
+				name="usePw"
+				label=${t('Password')}
+				help=${t2('Ask for a password before letting anyone in.')}
+				@callback=${() => this.requestUpdate()}
+			></app-check>
+			${
+				this.usePassword
+					? html`<app-textfield
+							name="pw"
+							placeholder=${t('Password')}
+							password
+							maxlength="32"
+							?lock=${busy}
+							help=${t2('Typed once, never saved. It keeps strangers out.')}
+						></app-textfield>`
+					: ''
+			}
+		</app-hori>`;
+	}
 
 	render() {
 		const online = settings.get().online;
@@ -147,39 +189,30 @@ export class CreateRoomPanel extends AnimPanel {
 					options=${SIZES.join(',')}
 					value="4"
 				></app-select>
-				<app-radio
-					name="visibility"
-					label=${t('Visibility')}
-					help=${t2('Who can find this room in the list.')}
-					options=${[t('Public'), t('Friends'), t('Private')].join(',')}
-					value=${t('Public')}
-				></app-radio>
 				${
-					/* Checkbox and field share one row: ticking it is what makes the field appear,
-					  right beside the tick rather than as a separate row below it. Left/right
-					  crosses between the two while the row holds the cursor; up/down leaves the
-					  row for the next one, same as any other app-hori inside a vertical list. */ ''
+					this.visibilities.length
+						? html`<app-radio
+								name="visibility"
+								label=${t('Visibility')}
+								help=${t2('Who can find this room in the list.')}
+								options=${this.visibilities.join(',')}
+								value=${t('Public')}
+								@callback=${() => this.requestUpdate()}
+							></app-radio>`
+						: ''
 				}
-				<app-hori name="pw" .loopCursor=${false} class="block">
-					<app-check
-						name="usePw"
-						label=${t('Password')}
-						help=${t2('Ask for a password before letting anyone in.')}
-						@callback=${() => this.requestUpdate()}
-					></app-check>
-					${
-						this.usePassword
-							? html`<app-textfield
-									name="pw"
-									placeholder=${t('Password')}
-									password
-									maxlength="32"
-									?lock=${busy}
-									help=${t2('Typed once, never saved. It keeps strangers out; it is not security.')}
-								></app-textfield>`
-							: ''
-					}
-				</app-hori>
+				${
+					this.visibility === 'private' && netSource()?.caps().roomCodes
+						? html`<p class="px-1 pb-2 text-[0.95rem] text-white/60">
+								${
+									isElectron()
+										? t('Not in the room list. Only players you give the room code to can come in.')
+										: t('Not in the room list. Only players you give the link to can come in.')
+								}
+							</p>`
+						: ''
+				}
+				${this.takesPassword ? this.renderPassword(busy) : ''}
 				<app-select
 					name="mode"
 					label=${t('Mode')}

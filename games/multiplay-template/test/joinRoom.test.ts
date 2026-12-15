@@ -27,6 +27,7 @@ function room(over: Partial<RoomRow> = {}): RoomRow {
 		lock: 'none',
 		state: 'lobby',
 		joinable: true,
+		private: false,
 		createdAt: 0,
 		data: {},
 		...over,

@@ -16,6 +16,7 @@ import { askToLeaveRoom, openRoomPanel } from '../net/roomPanel';
 import { modeLabel, levelLabel, regionLabel } from '../net/catalog';
 import type { MemberRow } from '../net/viewModel';
 import { inviteFriend } from './manualConnect';
+import { copyInviteLabel, copyRoomInvite, roomInvite } from './roomLink';
 import { AnimScreen } from './transitions';
 import { wireNetLifecycle } from './netLifecycle';
 import { roomPanelLabel } from './roomPanelLabel';
@@ -26,8 +27,10 @@ const LINK_TONE: Record<MemberRow['link'], string> = {
 	connecting: 'text-white/40',
 	connected: '',
 	unstable: 'text-amber-300',
-	lost: 'text-red-400',
 };
+
+/** How long the copy button says that it did. */
+const COPIED_MS = 2000;
 
 export class WaitingRoomScreen extends AnimScreen {
 	static readonly tag = 'app-waitingroom';
@@ -39,6 +42,7 @@ export class WaitingRoomScreen extends AnimScreen {
 	/** [Start game] is two round trips; it locks while they are in flight. */
 	private starting = false;
 	private pingTimer: ReturnType<typeof setInterval> | undefined;
+	private copied: ReturnType<typeof setTimeout> | undefined;
 
 	connectedCallback(): void {
 		super.connectedCallback();
@@ -84,6 +88,7 @@ export class WaitingRoomScreen extends AnimScreen {
 
 	disconnectedCallback(): void {
 		clearInterval(this.pingTimer);
+		clearTimeout(this.copied);
 		for (const f of this.off) f();
 		this.off = [];
 		super.disconnectedCallback();
@@ -107,7 +112,6 @@ export class WaitingRoomScreen extends AnimScreen {
 	private get blocker(): string {
 		const r = this.room;
 		if (!r) return t2('Not in a room.');
-		if (r.members.some((m) => m.link === 'lost')) return t2('Someone has lost their connection.');
 		return '';
 	}
 
@@ -187,7 +191,14 @@ export class WaitingRoomScreen extends AnimScreen {
 							</div>`
 					)}
 				</div>
-
+				${
+					p2pLobby()?.listed === false
+						? html`<p class="mt-3 shrink-0 text-[0.95rem] text-amber-300">
+								${t('The room list server is not answering, so new players cannot come in. Everyone here plays on.')}
+							</p>`
+						: ''
+				}
+				${this.isHost && r.room.private ? this.renderPrivate() : ''}
 				${
 					blockerText
 						? html`<div class="mt-3 shrink-0 text-[0.95rem] text-amber-300">${blockerText}</div>`
@@ -213,18 +224,7 @@ export class WaitingRoomScreen extends AnimScreen {
 									${waitingForMatch ? t('Waiting for the current match to end…') : t('Waiting for the host to start…')}
 								</div>`
 					}
-					${
-						this.isHost && p2pLobby()
-							? html`<app-btn
-									name="invite"
-									?lock=${empties === 0}
-									lockhelp=${t2('The room is full.')}
-									help=${t2('A link, QR code or text to send to a friend. It works even when the room list server is down.')}
-									@callback=${inviteFriend}
-									>${t('Invite a friend')}</app-btn
-								>`
-							: ''
-					}
+					${this.isHost ? this.renderInvite(empties) : ''}
 					<app-btn
 						name="rules"
 						help=${t2('See the match rules. The host sets them.')}
@@ -237,7 +237,9 @@ export class WaitingRoomScreen extends AnimScreen {
 						@callback=${openRoomPanel}
 						>${roomPanelLabel()}</app-btn
 					>
-					<app-btn name="leave" help=${t2('Leave this room.')} @callback=${askToLeaveRoom}>${t('Leave')}</app-btn>
+					<app-btn name="leave" help=${t2('Leave this room.')} @callback=${askToLeaveRoom}
+						>${t('Leave')}</app-btn
+					>
 				</app-hori>
 			</div>
 		</div>`;
@@ -282,6 +284,49 @@ export class WaitingRoomScreen extends AnimScreen {
 		return link === 'unknown' ? src?.caps().topology === 'relay' : link === 'relay';
 	}
 
+	/** A room on the list is shared by a link or a code, good for everybody; an unlisted one by one invite a friend. */
+	private renderInvite(empties: number) {
+		if (netSource()?.caps().roomCodes)
+			return html`<app-btn
+				name="invite"
+				help=${t2('Send it to as many friends as you like. It brings them straight into this room.')}
+				@callback=${() => void this.copyInvite()}
+				>${this.copied ? t('Copied') : copyInviteLabel()}</app-btn
+			>`;
+		if (!p2pLobby()) return '';
+		return html`<app-btn
+			name="invite"
+			?lock=${empties === 0}
+			lockhelp=${t2('The room is full.')}
+			help=${t2('A link, QR code or text for one friend, who sends you a reply to paste here.')}
+			@callback=${inviteFriend}
+			>${t('Invite a friend')}</app-btn
+		>`;
+	}
+
+	private copyInvite = async (): Promise<void> => {
+		if (!(await copyRoomInvite()) || !this.isConnected) return;
+		clearTimeout(this.copied);
+		this.copied = setTimeout(() => {
+			this.copied = undefined;
+			this.requestUpdate();
+		}, COPIED_MS);
+		this.requestUpdate();
+	};
+
+	private renderPrivate() {
+		return html`<div
+			class="mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-white/10 bg-black/25 px-4 py-2"
+		>
+			<span class="shrink-0 text-white/60">${t('Private room')}</span>
+			<span
+				class="min-w-0 flex-1 cursor-pointer truncate text-center font-mono text-accent select-text"
+				@click=${() => void this.copyInvite()}
+				>${roomInvite()}</span
+			>
+		</div>`;
+	}
+
 	private renderMember(m: MemberRow) {
 		// No avatar service behind the fake source, so a colour block keyed off the name — which
 		// is also what a real member without a Steam avatar falls back to.
@@ -301,7 +346,7 @@ export class WaitingRoomScreen extends AnimScreen {
 				${m.isSelf ? '—' : m.pingMs === undefined ? '…' : `${m.pingMs}${this.relayed(m) ? '⟲' : ''} ms`}
 			</span>
 			<span class="w-28 shrink-0 text-right text-[0.9rem]">
-				${m.link === 'connecting' ? t('connecting…') : m.link === 'lost' ? t('disconnected') : ''}
+				${m.link === 'connecting' ? t('connecting…') : m.link === 'unstable' ? t('Reconnecting…') : ''}
 			</span>
 		</div>`;
 	}

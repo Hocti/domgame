@@ -68,6 +68,12 @@ export class KeyboardPanel extends AnimPanel {
 		return t('Keyboard {{n}}', { n: seat });
 	}
 
+	/** Everything a seat has a key for, in the order the rows are drawn. */
+	private actions(seat: number): string[] {
+		const { buttons, optional } = ControlWrap.getInstance().getMappableKeys(seat);
+		return [...buttons, ...optional];
+	}
+
 	//handlers=====================================================
 
 	private onKeyboardPlayers = () => {
@@ -90,17 +96,13 @@ export class KeyboardPanel extends AnimPanel {
 	private onRebound = () => this.requestUpdate();
 
 	/**
-	 * Who has taken each key, across every seat — the input to the keyboard map.
-	 *
-	 * Only the actions this panel actually lists (`getMappableKeys().buttons`, the rows of the
-	 * grid). A seat's mapping also holds `nextTab`, which is Tab on every seat by design (see
-	 * `input.ts`) — charting it would paint the one deliberately shared key bright red as a
-	 * four-way clash, which is the exact opposite of what the chart is for.
+	 * Who has taken each key, across every seat — the input to the keyboard map. Only the actions
+	 * this panel lists.
 	 */
 	private usage(seats: number[]): KeyUsage {
 		const cw = ControlWrap.getInstance();
 		const usage: KeyUsage = new Map();
-		const listed = new Set(cw.getMappableKeys(seats[0]!).buttons);
+		const listed = new Set(this.actions(seats[0]!));
 		seats.forEach((index, i) => {
 			const mapping = cw.getAllMapping(index) ?? {};
 			for (const button of Object.keys(mapping)) {
@@ -129,7 +131,7 @@ export class KeyboardPanel extends AnimPanel {
 				<p class="opacity-80">${t('No keyboard is connected.')}</p>`;
 		}
 
-		const buttons = cw.getMappableKeys(seats[0]).buttons;
+		const buttons = this.actions(seats[0]!);
 		const mappings = seats.map((index) => cw.getAllMapping(index) ?? {});
 		const players = settings.get().controls.keyboardPlayers;
 

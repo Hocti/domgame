@@ -20,9 +20,20 @@
 //    joining client before `joinRoom()`, which is what a real Steam game does too. That keeps
 //    honest strangers out and nothing else, the line `CreateRoomPanel` shows the player.
 //
-// Membership is binary — present in `room.members` or gone via `memberLeave` — so every present
-// member maps to `'connected'`; there is no "connecting but not yet in the room" state to show.
-import { PingMeter, type INetLobby, type MemberInfo, type Off, type RoomBrief, type RoomDetail } from '@domgame-netkit/netlobby';
+// A present member maps to `'connected'`, or to `'unstable'` while the transport holds the place of one
+// who dropped off the network; there is no "connecting but not yet in the room" state to show.
+import {
+	P2pLobby,
+	PingMeter,
+	type INetLobby,
+	type LeaveReason,
+	type PathReport,
+	type MemberInfo,
+	type Off,
+	type RoomBrief,
+	type RoomDetail,
+} from '@domgame-netkit/netlobby';
+import type { Departure } from 'roompanel';
 import { t2 } from '../i18n';
 import { logLabel } from '../identity';
 import { atPatch } from './roster';
@@ -59,6 +70,7 @@ function toRow(brief: RoomBrief): RoomRow {
 		lock,
 		state,
 		joinable: brief.joinable,
+		private: d.private === '1',
 		createdAt: Number(d.createdAt) || 0,
 		data: d,
 	};
@@ -79,7 +91,7 @@ function toRowFromDetail(detail: RoomDetail): RoomRow {
 	};
 }
 
-function toMember(m: MemberInfo, selfId: string, pingMs?: number): MemberRow {
+function toMember(m: MemberInfo, selfId: string, away?: ReadonlySet<string>, pingMs?: number): MemberRow {
 	return {
 		id: m.id,
 		name: m.name,
@@ -87,13 +99,14 @@ function toMember(m: MemberInfo, selfId: string, pingMs?: number): MemberRow {
 		isHost: m.isHost,
 		ready: m.data.ready === 'true',
 		pingMs,
-		link: 'connected',
+		link: away?.has(m.id) ? 'unstable' : 'connected',
 		isSelf: m.id === selfId,
 		data: m.data,
 	};
 }
 
 function asNetError(err: unknown): NetError {
+	if (err instanceof NetError) return err;
 	if (err instanceof Error) {
 		const code = (err as { code?: string }).code ?? 'error';
 		// The two refusals a joiner can act on get the game's own wording and codes, so
@@ -101,7 +114,7 @@ function asNetError(err: unknown): NetError {
 		if (code === 'wrong_password') return new NetError(t2('Wrong password.'), 'wrongPassword');
 		if (code === 'banned')
 			return new NetError(t2('You were removed from this room and cannot rejoin it.'), 'banned');
-		return new NetError(err.message, code);
+		return new NetError(err.message, code, (err as { path?: PathReport }).path);
 	}
 	return new NetError(String(err));
 }
@@ -111,6 +124,9 @@ export class LobbySource implements NetSource {
 	private offs: Off[] = [];
 	private readonly pings: PingMeter;
 	private readonly listeners = new Map<NetEvent, Set<NetListener>>();
+	/** The members out of contact, their place kept. */
+	private readonly away = new Set<string>();
+	private readonly departures = new Map<string, Departure>();
 	/** When this client last sent anything — see the `'error'` wiring below for what it diagnoses. */
 	private lastSentAt = Date.now();
 
@@ -124,9 +140,28 @@ export class LobbySource implements NetSource {
 				this.emit('members');
 			})
 		);
-		this.offs.push(lobby.on('memberLeave', () => this.emit('members')));
+		this.offs.push(
+			lobby.on('memberLeave', ({ id, reason }) => {
+				this.away.delete(id);
+				this.departures.set(id, reason === 'timeout' || reason === 'kicked' ? reason : 'left');
+				this.emit('members');
+			})
+		);
+		this.offs.push(
+			lobby.on('peerState', ({ id, state }) => {
+				if (state === 'unstable') this.away.add(id);
+				else this.away.delete(id);
+				this.emit('members');
+			})
+		);
 		this.offs.push(lobby.on('memberDataChanged', () => this.emit('members')));
-		this.offs.push(lobby.on('roomClosed', ({ reason }) => this.emit('closed', reason === 'kicked' ? reason : undefined)));
+		this.offs.push(
+			lobby.on('roomClosed', ({ reason }) => {
+				this.away.clear();
+				this.departures.clear();
+				this.emit('closed', reason);
+			})
+		);
 		this.offs.push(
 			lobby.on('hostChanged', ({ id }) => {
 				// Only the new host may write room data — and only the new host's own machine knows
@@ -173,6 +208,7 @@ export class LobbySource implements NetSource {
 			// Any lobby server can be asked for a room; only a directory (`dirSource.ts`) cannot.
 			createRoom: true,
 			invite: c.invite,
+			roomCodes: c.listRooms && this.lobby instanceof P2pLobby,
 			kick: c.kick,
 			transferHost: c.transferHost,
 			topology: c.topology,
@@ -219,6 +255,7 @@ export class LobbySource implements NetSource {
 			state: 'lobby',
 			createdAt: String(Date.now()),
 		};
+		if (opts.visibility === 'private') data.private = '1';
 		// Where the transport holds the password, room data carries neither it nor a `lock` key
 		// that could disagree with `RoomBrief.locked`. Only the fallback writes either.
 		if (!held) {
@@ -241,26 +278,23 @@ export class LobbySource implements NetSource {
 
 	async joinRoom(id: string, password?: string): Promise<void> {
 		this.sent();
-		let detail: RoomDetail;
-		try {
-			detail = await this.lobby.getRoomDetail(id);
-		} catch (err) {
-			throw asNetError(err);
-		}
-		const lock = (detail.data.lock as RoomLock | undefined) ?? 'none';
-		if (lock === 'friend' || lock === 'pw+friend')
-			throw new NetError('Only the host’s friends can join this room.', 'needFriend');
-		// The fallback only: where the transport holds the password there is nothing here to
-		// compare against, and the server's `wrong_password` comes back through `asNetError`.
 		const held = this.lobby.caps.passwords;
-		if (!held && lock === 'pw' && password !== detail.data.pw)
-			throw new NetError(t2('Wrong password.'), 'wrongPassword');
 		try {
+			// Where the transport holds the password there is nothing here to compare against, and a
+			// private room answers nobody's question about it.
+			if (!held) this.checkLock(await this.lobby.getRoomDetail(id), password);
 			await this.lobby.joinRoom(id, held && password ? { password } : undefined);
 		} catch (err) {
 			throw asNetError(err);
 		}
 		await this.lobby.setSelfData({ ready: 'false', ...atPatch('room') });
+	}
+
+	private checkLock(detail: RoomDetail, password?: string): void {
+		const lock = (detail.data.lock as RoomLock | undefined) ?? 'none';
+		if (lock === 'friend' || lock === 'pw+friend')
+			throw new NetError('Only the host’s friends can join this room.', 'needFriend');
+		if (lock === 'pw' && password !== detail.data.pw) throw new NetError(t2('Wrong password.'), 'wrongPassword');
 	}
 
 	async leaveRoom(): Promise<void> {
@@ -377,7 +411,10 @@ export class LobbySource implements NetSource {
 		const r = this.lobby.room;
 		if (!r) return null;
 		const selfId = this.lobby.self?.id ?? '';
-		return { room: toRowFromDetail(r), members: r.members.map((m) => toMember(m, selfId, this.pings.of(m.id))) };
+		return {
+			room: toRowFromDetail(r),
+			members: r.members.map((m) => toMember(m, selfId, this.away, this.pings.of(m.id))),
+		};
 	}
 
 	async setReady(v: boolean): Promise<void> {
@@ -472,6 +509,15 @@ export class LobbySource implements NetSource {
 		}
 	}
 
+	async viaTurn(id: string): Promise<boolean> {
+		if (!(this.lobby instanceof P2pLobby)) return false;
+		return (await this.lobby.pathTo(id).catch(() => null))?.relayed === true;
+	}
+
+	departure(id: string): Departure | undefined {
+		return this.departures.get(id);
+	}
+
 	on(ev: NetEvent, cb: NetListener): () => void {
 		let set = this.listeners.get(ev);
 		if (!set) {
@@ -486,7 +532,7 @@ export class LobbySource implements NetSource {
 		this.lastSentAt = Date.now();
 	}
 
-	private emit(ev: NetEvent, why?: 'kicked'): void {
+	private emit(ev: NetEvent, why?: LeaveReason): void {
 		for (const cb of this.listeners.get(ev) ?? []) cb(why);
 	}
 

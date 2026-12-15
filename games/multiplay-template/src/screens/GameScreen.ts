@@ -107,9 +107,12 @@ export class GameScreen extends AnimScreen {
 	private get frameHistory(): FrameHistory<PongState, PongInput> | undefined {
 		return this.runner.history as FrameHistory<PongState, PongInput> | undefined;
 	}
-	/** "Bob lost connection" — set by the session's own timeout, cleared after {@link LOST_NOTE_MS}. */
+	/** What just happened to the match ("Bob lost connection"), cleared after {@link LOST_NOTE_MS}. */
 	private lostNote = '';
 	private lostTimer = 0;
+	/** The machines the match is waiting for: out of contact, not given up on. */
+	private readonly missing = new Set<string>();
+	private missingTimer = 0;
 	private off: (() => void)[] = [];
 	/** Members present when the match began, so a disappearance can be spotted — see `dropPeer`. */
 	private knownPeers: string[] = [];
@@ -339,6 +342,7 @@ export class GameScreen extends AnimScreen {
 		this.unwatch = undefined;
 		if (this.lostTimer) clearTimeout(this.lostTimer);
 		this.lostTimer = 0;
+		clearInterval(this.missingTimer);
 		for (const f of this.off) f();
 		this.off = [];
 		// The session is this screen's, and it holds a transport subscription and (on the host) a
@@ -690,7 +694,11 @@ export class GameScreen extends AnimScreen {
 			// Everybody says goodbye at once when the host ends the match; none of that is news to a
 			// screen already on its way out.
 			if (this.endingMatch) return;
-			if (wasHost) {
+			this.setMissing(id, false);
+			if (id === netSource()?.self()?.id) {
+				roomNotice(t('You were out of contact for too long. The match went on without you.'));
+				this.leaveMatch();
+			} else if (wasHost) {
 				const host = netSource()
 					?.currentRoom()
 					?.members.find((member) => member.isHost)?.id;
@@ -698,16 +706,18 @@ export class GameScreen extends AnimScreen {
 				else if (host === id && why === 'left') this.matchEnded();
 				else this.hostLeft();
 			} else {
-				this.runner.dropPeer(id);
+				this.dropPeer(id);
 				this.noteGone(id, why);
 			}
 		});
+		session.onConnection((id, what) => {
+			const back = what === 'resumed' && this.missing.has(id);
+			this.setMissing(id, what === 'interrupted');
+			if (back) this.say(t('{{who}} is back.', { who: this.peerName(id) }));
+		});
 		// A desync used to be silent, and silence is what made it an argument rather than a bug
 		// report. Said out loud, with the frame — see `MatchSession.checkHash`.
-		session.onDesync((frame) => {
-			this.lostNote = t('Out of sync at frame {{n}}.', { n: frame });
-			this.requestUpdate();
-		});
+		session.onDesync((frame) => this.say(t('Out of sync at frame {{n}}.', { n: frame })));
 		session.onPauseChange((info) => {
 			if (!info) {
 				this.setPaused(false);
@@ -746,7 +756,36 @@ export class GameScreen extends AnimScreen {
 
 	/** Both input gates — the session's lockstep one and the rollback driver's — via the runner. */
 	private dropPeer(id: string): void {
+		this.setMissing(id, false);
 		this.runner.dropPeer(id);
+	}
+
+	/** A machine that only watches holds nobody up, unless it is the host. */
+	private setMissing(id: string, missing: boolean): void {
+		const holdsUp = (): boolean => id === this.hostPeerId || !!this.session?.seatsForPeer(id).length;
+		if (missing && holdsUp()) this.missing.add(id);
+		else if (!this.missing.delete(id)) return;
+		clearInterval(this.missingTimer);
+		if (this.missing.size) this.missingTimer = window.setInterval(() => this.requestUpdate(), 250);
+		this.requestUpdate();
+	}
+
+	private renderMissing() {
+		const ids = [...this.missing];
+		if (!ids.length || this.finished || this.endingMatch) return '';
+		const left = ids.map((id) => this.session?.peerStats(id)).map((s) => (s ? s.timeoutMs - s.silentMs : 0));
+		const seconds = Math.max(0, Math.ceil(Math.max(...left) / 1000));
+		return html`<div
+			class="missing pointer-events-none absolute left-1/2 top-[30%] flex -translate-x-1/2 items-center gap-5 rounded-xl bg-black/80 px-7 py-3 text-amber-300"
+		>
+			<div>
+				<div class="text-[1.4rem] font-black">
+					${t('No contact with {{who}}', { who: ids.map((id) => this.peerName(id)).join(' · ') })}
+				</div>
+				<div class="text-[1.1rem] font-bold text-white/80">${t('Reconnecting…')}</div>
+			</div>
+			<div class="text-[2.8rem] font-black tabular-nums leading-none">${seconds}</div>
+		</div>`;
 	}
 
 	/**
@@ -756,8 +795,11 @@ export class GameScreen extends AnimScreen {
 	 */
 	private noteGone(id: string, reason: 'left' | 'timeout'): void {
 		const who = this.peerName(id);
-		this.lostNote =
-			reason === 'left' ? t('{{who}} left the match.', { who }) : t('{{who}} lost connection.', { who });
+		this.say(reason === 'left' ? t('{{who}} left the match.', { who }) : t('{{who}} lost connection.', { who }));
+	}
+
+	private say(note: string): void {
+		this.lostNote = note;
 		this.requestUpdate();
 		if (this.lostTimer) clearTimeout(this.lostTimer);
 		this.lostTimer = window.setTimeout(() => {
@@ -855,6 +897,7 @@ export class GameScreen extends AnimScreen {
 		const historyFrame = this.frameHistory?.currentFrame;
 		const historyLatest = this.frameHistory?.latestFrame;
 		return html`<div class="canvas-host absolute inset-0"></div>
+			${this.renderMissing()}
 			${
 				waiting
 					? html`<div class="pointer-events-none absolute inset-0 grid place-items-center bg-black/60">

@@ -11,6 +11,8 @@
 // to be read as a keyboard, and `ControlLeft` / `BracketRight` are ids that look nothing like
 // what is on the key in front of you. The cells, not the glyphs, keep the proportions of a real
 // row: a cap is only as wide as its label. See AGENTS.md, "Buttons are glyphs".
+import { ControlWrap } from 'controlwrap';
+import { t } from '../i18n';
 import { html, renderKeyName, resolveKeyName, type TemplateResult } from 'domgameui';
 
 /** One key on the chart: its `KeyboardEvent.code` and how wide it is in key units. */
@@ -175,14 +177,20 @@ export type KeyUsage = Map<string, string[]>;
 function cell(cap: Cap, usage: KeyUsage): TemplateResult {
 	const flex = cap.w ?? 1;
 	if (!cap.code) return html`<div style=${`flex:${flex} 1 0;min-width:0`}></div>`;
-	const users = usage.get(cap.code) ?? [];
+	const reserved = ControlWrap.getInstance().reservedKeys.includes(cap.code);
+	const users = reserved ? [t('Reserved')] : (usage.get(cap.code) ?? []);
 	// Two owners for one key is the warning the chart exists to raise: both actions fire on
 	// the same press, so one of the two players silently loses a control.
 	//
 	// The wash is all this cell draws now — the key's own outline comes from the glyph, so a
 	// free key is the cap alone and a taken one is that cap on colour.
-	const tone =
-		users.length > 1 ? 'background:rgba(220,38,38,.55)' : users.length === 1 ? 'background:rgba(37,99,235,.5)' : '';
+	const tone = reserved
+		? 'background:rgba(255,255,255,.14);opacity:.6'
+		: users.length > 1
+			? 'background:rgba(220,38,38,.55)'
+			: users.length === 1
+				? 'background:rgba(37,99,235,.5)'
+				: '';
 	// data-key: the cap is a glyph now, so the code is the only way left to name a cell — for a
 	// test, and for anything that later wants to point at one.
 	return html`<div

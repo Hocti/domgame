@@ -2,9 +2,9 @@
 // the invites they pass along by hand, and why one could not be made. The panels are `connectpanel`'s.
 import { AlertPanel, html } from 'domgameui';
 import { openDetails, openGuestInvite, openHostInvite, openManual, type ManualPort } from 'connectpanel';
-import { inviteLink, probeTurn, turnIceServer } from '@domgame-netkit/netlobby';
+import { decodeInvite, inviteLink, probeTurn, turnIceServer, type PathReport } from '@domgame-netkit/netlobby';
 import { signalBaseUrl } from '@domgame-netkit/netsignal';
-import { detectTarget } from 'platform_env';
+import { isElectron } from 'platform_env';
 import { t, t2 } from '../i18n';
 import { nav } from '../app';
 import { SIGNAL_SERVER } from '../identity';
@@ -15,9 +15,10 @@ import { settings } from '../store/settings';
 /** Untranslated, by `NetError` code. */
 const FAILURES: Record<string, string> = {
 	room_full: t2('That room is full.'),
-	room_locked: t2('That room is in a match. Try again when it is over.'),
-	room_gone: t2('That room has closed.'),
+	room_locked: t2('That room is changing hands. Try again in a moment.'),
+	room_gone: t2('There is no such room. It may have closed.'),
 	no_answer: t2('That room’s host did not answer. They may have just left.'),
+	too_many_tries: t2('Too many wrong passwords. Wait ten minutes, then try again.'),
 	banned: t2('You were removed from that room.'),
 	bad_invite: t2('That is not a complete code. Copy the whole of it and try again.'),
 	wrong_game: t2(
@@ -26,18 +27,31 @@ const FAILURES: Record<string, string> = {
 	invite_used: t2('That reply does not match any open invite. Send a new invite and use the reply to that one.'),
 };
 
+/** Why no way between the two machines was found, and what to try. Translated; it ends in a question. */
+export function pathProblem(path: PathReport | undefined, turn: boolean): string {
+	if (turn && path && !path.local.includes('relay'))
+		return t('Your TURN server did not answer, or refused your username and password. Check its settings now?');
+	if (turn) return t('Could not connect, even with your TURN server. Check its settings now?');
+	if (path && !path.local.includes('srflx'))
+		return t(
+			'Your network seems to block connections between players. Try another network, or a TURN server. Set one now?'
+		);
+	if (path?.remote.length && !path.remote.includes('srflx'))
+		return t(
+			'The other player’s network seems to block connections between players. They can try another network, or one of you can set a TURN server. Set one now?'
+		);
+	return t('A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?');
+}
+
 export function explainFailure(err: unknown): void {
-	const { code = '', message = '' } = err as { code?: string; message?: string };
+	const { code = '', message = '', path } = err as { code?: string; message?: string; path?: PathReport };
 	// Called off by the player, or overtaken by something else they asked for.
 	if (err instanceof ConnectCancelled || code === 'cancelled') return;
 	if (code !== 'peer_unreachable') {
 		void AlertPanel.alert(html`${t(FAILURES[code] ?? message)}`);
 		return;
 	}
-	const ask = hasTurn()
-		? t('Could not connect, even with your TURN server. Check its settings now?')
-		: t('A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?');
-	void AlertPanel.confirm(html`${ask}`).then((yes) => {
+	void AlertPanel.confirm(html`${pathProblem(path, hasTurn())}`).then((yes) => {
 		if (yes) openConnectionDetails();
 	});
 }
@@ -72,14 +86,23 @@ export function openManualConnection(port: ManualPort): void {
 	openManual(port, t);
 }
 
-/** Host: an invite for one friend, by link, QR code or text. */
+function isInvite(text: string, kind: 'invite' | 'reply'): boolean {
+	try {
+		return decodeInvite(text).kind === kind;
+	} catch {
+		return false;
+	}
+}
+
+/** Host of a room no server lists: an invite for one friend, by link, QR code or text. */
 export function inviteFriend(): void {
 	openHostInvite(
 		{
 			createInvite: async () => {
 				const { code } = await p2pLobby()!.createInvite();
-				return { code, link: detectTarget() === 'steam' ? null : inviteLink(location.href, code) };
+				return { code, link: isElectron() ? null : inviteLink(location.href, code) };
 			},
+			fits: (text) => isInvite(text, 'reply'),
 			acceptReply: (text) => p2pLobby()!.acceptReply(text),
 			failed: explainFailure,
 		},
@@ -87,21 +110,26 @@ export function inviteFriend(): void {
 	);
 }
 
+/** The page's address leads nowhere any more: a reload must not go there again. */
+export function forgetLink(): void {
+	history.replaceState(null, '', location.pathname + location.search);
+}
+
 /** Guest: into somebody's room by their invite. `invite`: the code this page was opened with, or '' to ask. */
 export function joinByInvite(invite = ''): void {
-	const forget = (): void => history.replaceState(null, '', location.pathname + location.search);
 	openGuestInvite(
 		{
+			fits: (text) => isInvite(text, 'invite'),
 			answer: async (text) => {
 				await connectManually(playerName());
 				return p2pLobby()!.answerInvite(text);
 			},
 			cancel: () => {
-				forget();
+				forgetLink();
 				disconnect();
 			},
 			joined: () => {
-				forget();
+				forgetLink();
 				void netSource()!.setReady(false);
 				nav.toWaitingRoom();
 			},

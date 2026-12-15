@@ -34,23 +34,22 @@ describe('initInput', () => {
 		initInput();
 		const ups = KEYBOARD_CLUSTERS.map((m) => m.up);
 		expect(ups).toEqual(['KeyW', 'KeyI', 'ArrowUp', 'Numpad8']);
-		// no *play* key may appear in two seats, or two players would fight over it
-		const all = KEYBOARD_CLUSTERS.flatMap(
-			(m) =>
-				Object.entries(m)
-					.filter(([button]) => button !== 'nextTab')
-					.map(([, key]) => key) as string[]
-		);
+		// no key may appear in two seats, or two players would fight over it
+		const all = KEYBOARD_CLUSTERS.flatMap((m) => Object.values(m) as string[]);
 		expect(new Set(all).size).toBe(all.length);
 	});
 
-	it('gives every seat Tab, because a menu key is shared and a play key is not', () => {
-		// `nextTab` is a pad's LB/RB. Character select runs in `UIInputMode.multi`, where
-		// controlwrap's fixed menu keys are switched off, so a keyboard reaches the CPU and empty
-		// columns only through a *mapped* one — see the KEYBOARD_CLUSTERS comment in src/input.ts.
+	it('keeps Tab for the player panel: no seat is on it, and none can be moved to it', () => {
 		initInput();
-		expect(KEYBOARD_CLUSTERS.map((m) => m.nextTab)).toEqual(['Tab', 'Tab', 'Tab', 'Tab']);
-		expect(KeyboardMaster.getInstance().getAllMapping(0).nextTab).toBe('Tab');
+		expect(KEYBOARD_CLUSTERS.flatMap((m) => Object.values(m))).not.toContain('Tab');
+		for (const button of ['flap', 'nextTab'])
+			expect(KeyboardMaster.getInstance().checkMapping(0, button, 'Tab')).toBe(false);
+	});
+
+	it('gives every seat its own pair of keys to walk the seat row with', () => {
+		// Character select runs in `UIInputMode.multi`, where controlwrap's fixed menu keys are off.
+		initInput();
+		expect(KEYBOARD_CLUSTERS.every((m) => m.prevTab && m.nextTab)).toBe(true);
 	});
 
 	it('ships the four clusters as profiles that cannot be deleted', () => {

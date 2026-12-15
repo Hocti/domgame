@@ -6,20 +6,21 @@
 import { html, AlertPanel } from 'domgameui';
 import { t } from '../i18n';
 import { nav } from '../app';
+import type { LeaveReason } from '@domgame-netkit/netlobby';
 import { disconnect } from '../net/transport';
 import type { NetSource } from '../net/viewModel';
+
+function roomOverText(why?: LeaveReason): string {
+	if (why === 'kicked') return t('You were removed from the room.');
+	if (why === 'timeout') return t('The connection to the host was lost, and you are out of the room.');
+	return t('The host closed the room.');
+}
 
 /** Wire both into `src`, returning the `Off` handles to push onto the screen's own cleanup list
  *  (`disconnectedCallback`) alongside its `'members'`/`'room'` listeners. */
 export function wireNetLifecycle(src: NetSource): (() => void)[] {
 	return [
-		src.on('closed', (why) =>
-			alertOnce(
-				why === 'kicked' ? t('You were removed from the room.') : t('The host closed the room.'),
-				() => nav.toRoomList(),
-				AlertRank.room
-			)
-		),
+		src.on('closed', (why) => alertOnce(roomOverText(why), () => nav.toRoomList(), AlertRank.room)),
 		src.on('disconnected', () =>
 			alertOnce(
 				t('Lost connection to the server.'),

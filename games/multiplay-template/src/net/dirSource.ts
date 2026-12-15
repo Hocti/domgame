@@ -50,6 +50,7 @@ function toRow(room: DirRoom): RoomRow {
 		// A listed room is joinable as far as the directory knows; the host has the final say, and
 		// that is the one that counts. Same division as every other source.
 		joinable: room.players < room.maxPlayers,
+		private: false,
 		createdAt: room.since,
 		// `hostUrl` is this source's own room-data convention and the only key it invents. Nothing
 		// outside this file reads it, and nothing outside this file should.
@@ -99,6 +100,7 @@ export class DirSource implements NetSource {
 			// nowhere to put a room. Opening one means hosting one, which is a different screen.
 			createRoom: false,
 			invite: false,
+			roomCodes: false,
 			kick: false,
 			transferHost: false,
 			topology: 'relay',

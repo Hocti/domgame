@@ -38,7 +38,7 @@
 //
 // **Every column is somewhere a cursor can go.** The seat row is one `app-hori` whose children
 // are exactly the columns this participant may enter — their own seat, every CPU seat, every
-// empty slot — and LB/RB (`prevTab`/`nextTab`, which is also the keyboard's Tab) walk between
+// empty slot — and LB/RB (`prevTab`/`nextTab`, two keys of each keyboard seat) walk between
 // them, wrapping. That is what makes the CPU roster reachable with nothing but a pad: adding a
 // CPU is confirm on an empty column and removing one is cancel on its column, both of them
 // ordinary cursor targets rather than hidden shoulder-button shortcuts. The shortcuts are gone —
@@ -211,6 +211,11 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		return r ? roomSeats(inMatch(r.members), (m) => (m.isSelf ? mySeats.peek() : undefined)) : [];
 	}
 
+	/** Its machine dropped off the network and is being waited for. */
+	private isAway(seat: SeatRow): boolean {
+		return this.room?.members.find((m) => m.id === seat.memberId)?.link === 'unstable';
+	}
+
 	private get localSeats(): SeatRow[] {
 		return this.seats.filter((s) => s.isLocal);
 	}
@@ -277,7 +282,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 					: ''
 			}
 			${button(
-				roomPanelLabel(false),
+				roomPanelLabel(),
 				t('Who is here and how far away, voice chat, and leaving the room.'),
 				openRoomPanel
 			)}
@@ -604,7 +609,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		if (!this.teamsFilled()) return false;
 		// CPU against CPU: there is no Ready anywhere to count, so it is sent off by hand.
 		if (this.seats.length === 0) return !isLocalSource() || this.cpuOnlyArmed;
-		return this.seats.every((s) => s.ready && s.color !== undefined);
+		return this.seats.every((s) => s.ready && s.color !== undefined && !this.isAway(s));
 	}
 
 	//the host's start (online)==================================================
@@ -616,7 +621,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	private startProblem(): string {
 		const seats = this.seats;
 		if (seats.length === 0) return this.teamsFilled() ? '' : t('Nobody has joined yet.');
-		const busy = seats.filter((s) => !s.ready || s.color === undefined);
+		const busy = seats.filter((s) => !s.ready || s.color === undefined || this.isAway(s));
 		if (busy.length > 0) return t('Waiting for {{who}}…', { who: busy.map((s) => s.name).join(', ') });
 		return this.teamsFilled() || this.needsOpponent() ? '' : t('Both sides need a player or a CPU.');
 	}
@@ -864,7 +869,7 @@ export class OnlineCharSelectScreen extends AnimScreen {
 	}
 
 	/**
-	 * LB/RB (and Tab) walk the row — the only way a pad reaches a CPU or empty column.
+	 * LB/RB walk the row — the only way a pad or a keyboard reaches a CPU or empty column.
 	 *
 	 * Wraps, deliberately: four columns on a line have no "end", and a walk that stopped dead at
 	 * the last one would make the far side of the row a two-press journey in one direction and a
@@ -1323,7 +1328,9 @@ export class OnlineCharSelectScreen extends AnimScreen {
 		const playing = new Set(this.seats.map((s) => s.memberId));
 		const watchers = inMatch(members).filter((m) => !playing.has(m.id));
 		const problem = this.startProblem();
-		const next = this.isHost ? t('Everyone is ready: start whenever you like.') : t('Waiting for the host to start…');
+		const next = this.isHost
+			? t('Everyone is ready: start whenever you like.')
+			: t('Waiting for the host to start…');
 		return html`<p name="startline" class="text-[1rem] ${problem ? 'text-amber-300' : 'text-accent'}">
 			${problem || next}
 			${
@@ -1453,7 +1460,9 @@ export class OnlineCharSelectScreen extends AnimScreen {
 			}
 			${
 				online && !this.isHost
-					? html`<div class="text-center text-[0.8rem] text-white/40">${t('Stay out, and you watch the match.')}</div>`
+					? html`<div class="text-center text-[0.8rem] text-white/40">
+							${t('Stay out, and you watch the match.')}
+						</div>`
 					: ''
 			}
 		</app-partition>`;
@@ -1589,9 +1598,15 @@ export class OnlineCharSelectScreen extends AnimScreen {
 			<div class="text-[0.9rem] text-white/60">
 				${t('Edge')}: ${s.edge === undefined ? t(EDGE_NONE) : t(PALETTE_NAMES[s.edge]!)}
 			</div>
-			<div class="mt-auto text-center text-[0.9rem] ${s.ready ? 'text-accent' : 'text-white/40'}">
-				${s.ready ? t('✓ Ready') : t('Not ready')}
-			</div>
+			${
+				this.isAway(s)
+					? html`<div class="mt-auto animate-pulse text-center text-[0.9rem] text-amber-300">
+							${t('Reconnecting…')}
+						</div>`
+					: html`<div class="mt-auto text-center text-[0.9rem] ${s.ready ? 'text-accent' : 'text-white/40'}">
+							${s.ready ? t('✓ Ready') : t('Not ready')}
+						</div>`
+			}
 		</div>`;
 	}
 

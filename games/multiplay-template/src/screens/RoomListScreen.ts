@@ -32,6 +32,7 @@ import { modeLabel, levelLabel, regionLabel, MODES, REGIONS } from '../net/catal
 import type { FakeNetSource, Scenario } from '../net/fakeSource';
 import type { MemberRow, RoomRow } from '../net/viewModel';
 import { BLOCK_TEXT, joinRoom } from './joinRoom';
+import { enterFromLink, joinByCode } from './roomLink';
 import { ROOM_COLS, type RoomTable, type SortKey } from '../components/RoomTable';
 import { AnimScreen } from './transitions';
 import '../components';
@@ -54,7 +55,12 @@ export class RoomListScreen extends AnimScreen {
 	static readonly tag = 'app-roomlist';
 	static suspendOnExit = false; // the list is stale the moment we leave; rebuild on return
 
+	/** The room this page's link leads to: entered as soon as the list is up. */
+	room = '';
+
 	private rooms: RoomRow[] = [];
+	/** On the way into a room: one at a time. */
+	private joining = false;
 	private detail: { room: RoomRow; members: MemberRow[] } | null = null;
 	/** The room the detail pane is showing (or loading) — set only by an explicit row press,
 	 *  never by the cursor passing over a row. Also the staleness guard: a slow answer for a
@@ -83,6 +89,14 @@ export class RoomListScreen extends AnimScreen {
 		this.offRooms = netSource()?.on('rooms', () => this.requestUpdate());
 	}
 
+	async enterAni(): Promise<void> {
+		await super.enterAni();
+		const id = this.room;
+		this.room = '';
+		const src = netSource();
+		if (id && src && this.isConnected) await this.enter(() => enterFromLink(src, id));
+	}
+
 	disconnectedCallback(): void {
 		if (this.timer) clearInterval(this.timer);
 		this.timer = undefined;
@@ -104,7 +118,6 @@ export class RoomListScreen extends AnimScreen {
 			this.rooms = await src.listRooms();
 			this.error = '';
 		} catch (err) {
-			this.rooms = [];
 			this.error = (err as Error).message;
 		}
 		this.loading = false;
@@ -176,6 +189,12 @@ export class RoomListScreen extends AnimScreen {
 
 	//actions==================================================================
 
+	/** The room in the detail pane, as the latest list has it: the list is asked for again, a detail once. */
+	private get shown(): typeof this.detail {
+		const d = this.detail;
+		return d && { ...d, room: this.rooms.find((r) => r.id === d.room.id) ?? d.room };
+	}
+
 	/**
 	 * Press [Join]. The password prompt, the retries and every refusal message live in
 	 * `screens/joinRoom.ts` — shared with the two paths that have no room list to press a row on
@@ -187,15 +206,26 @@ export class RoomListScreen extends AnimScreen {
 	 */
 	private join = async (): Promise<void> => {
 		const src = netSource();
-		const room = this.detail?.room;
+		const room = this.shown?.room;
 		if (!src || !room) return;
-		if (!(await joinRoom(src, room))) return;
+		await this.enter(() => joinRoom(src, room));
+	};
+
+	private async enter(go: () => Promise<boolean>): Promise<void> {
+		if (this.joining) return;
+		this.joining = true;
+		this.requestUpdate();
+		const inside = await go();
+		this.joining = false;
+		if (!this.isConnected) return;
+		this.requestUpdate();
+		if (!inside) return;
 		// A directory row can name a whole server rather than a room (a host running in `server`
 		// mode). That join connects without entering anything, and the right next screen is the
 		// list again — the *new* server's, so it is rebuilt rather than kept.
 		if (netSource()?.currentRoom()) nav.toWaitingRoom();
-		else nav.toRoomList(true);
-	};
+		else nav.toRoomList({ fresh: true });
+	}
 
 	private back = (): void => {
 		AlertPanel.confirm(html`${t('Disconnect and return to the main menu?')}`).then(
@@ -282,18 +312,31 @@ export class RoomListScreen extends AnimScreen {
 					   expects it and says why (§5, "lock, don't hide"). */ ''
 				}
 				<app-btn
+					name="create"
 					?lock=${!src?.caps().createRoom}
 					help=${t2('Open a room of your own and wait for others.')}
 					lockhelp=${t2('This is a directory of rooms hosted elsewhere — use Host a game to open one.')}
 					@callback=${() => nav.toCreateRoom()}
 					>${t('Create room')}</app-btn
 				>
+				${
+					src?.caps().roomCodes
+						? html`<app-btn
+								name="code"
+								?lock=${this.joining}
+								lockhelp=${t2('Connecting to the room…')}
+								help=${t2('Into a friend’s room, by the room code or the link they sent you.')}
+								@callback=${() => !this.joining && joinByCode()}
+								>${t('Join by room code')}</app-btn
+							>`
+						: ''
+				}
 				<app-btn help=${t2('Disconnect and return to the main menu.')} @callback=${this.back}
 					>${t('Back')}</app-btn
 				>
 			</app-hori>
 
-			${this.renderFilters()}
+			${this.renderFilters()} ${this.renderStatus()}
 
 			<div class="flex min-h-0 flex-1 gap-4">
 				<div class="flex min-h-0 flex-1 flex-col rounded-xl border border-white/10 bg-black/25">
@@ -407,7 +450,7 @@ export class RoomListScreen extends AnimScreen {
 
 	private renderBody(rows: RoomRow[]) {
 		if (this.loading) return this.placeholder(t('Loading…'));
-		if (this.error) return this.placeholder(t(this.error), true);
+		if (this.error && this.rooms.length === 0) return this.placeholder(t(this.error), true);
 		if (rows.length === 0)
 			return this.placeholder(
 				this.rooms.length === 0 ? t('No rooms yet — create one.') : t('No rooms match these filters.')
@@ -431,6 +474,15 @@ export class RoomListScreen extends AnimScreen {
 		</app-roomtable>`;
 	}
 
+	/** What the list itself cannot say: that a room is being entered, or that the list is an old one. */
+	private renderStatus() {
+		if (this.joining)
+			return html`<p class="shrink-0 animate-pulse text-[1rem] text-accent">${t('Connecting to the room…')}</p>`;
+		if (this.error && this.rooms.length)
+			return html`<p class="shrink-0 text-[1rem] text-amber-300">${t(this.error)}</p>`;
+		return '';
+	}
+
 	private placeholder(text: string, bad = false) {
 		return html`<div
 			class="grid h-full place-items-center px-6 text-center text-[1.1rem] ${
@@ -442,13 +494,14 @@ export class RoomListScreen extends AnimScreen {
 	}
 
 	private renderDetail() {
-		const d = this.detail;
+		const d = this.shown;
 		const src = netSource();
 		const check = d && src ? src.canJoin(d.room) : null;
 		const blocked = check && !check.ok ? check.reason : null;
 		// A password is not really a block — it is a question we can ask — so [Join] stays live
 		// for it and locks for everything else.
-		const canPress = !!d && (!blocked || blocked === 'needPassword');
+		const lockhelp = this.joining ? t2('Connecting to the room…') : blocked ? BLOCK_TEXT[blocked] : '';
+		const canPress = !this.joining && (!blocked || blocked === 'needPassword');
 
 		return html`<div
 			class="flex w-[24rem] shrink-0 flex-col gap-3 rounded-xl border border-white/10 bg-black/25 p-4"
@@ -471,7 +524,7 @@ export class RoomListScreen extends AnimScreen {
 									/* No ping here — a round trip needs a connection, and browsing a room's
 								  detail is not one. It appears in the waiting room once you have joined. */ ''
 								}
-								<div class="mb-1 text-white/40">${t('In this room')}</div>
+								${d.members.length ? html`<div class="mb-1 text-white/40">${t('In this room')}</div>` : ''}
 								${d.members.map(
 									(m) => html`<div class="truncate py-0.5">${m.isHost ? '👑 ' : ''}${m.name}</div>`
 								)}
@@ -482,20 +535,20 @@ export class RoomListScreen extends AnimScreen {
 						`
 					: html`<div class="grid flex-1 place-items-center text-white/35">${t('Select a room.')}</div>`
 			}
-			<app-hori name="detail" .loopCursor=${false} class="block shrink-0">
-				<app-btn
-					name="join"
-					?lock=${!canPress}
-					help=${t2('Enter this room and wait for the host to start.')}
-					${
-						/* BLOCK_TEXT is already marked with t2 where it is defined — marking it again
-						  here would only put the *variable* in front of the extractor. */ ''
-					}
-					lockhelp=${blocked ? BLOCK_TEXT[blocked] : t2('Select a room first.')}
-					@callback=${this.join}
-					>${t('Join')}</app-btn
-				>
-			</app-hori>
+			${
+				d
+					? html`<app-hori name="detail" .loopCursor=${false} class="block shrink-0">
+							<app-btn
+								name="join"
+								?lock=${!canPress}
+								help=${t2('Enter this room and wait for the host to start.')}
+								lockhelp=${lockhelp}
+								@callback=${this.join}
+								>${t('Join')}</app-btn
+							>
+						</app-hori>`
+					: ''
+			}
 		</div>`;
 	}
 }

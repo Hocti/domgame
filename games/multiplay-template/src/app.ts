@@ -4,6 +4,7 @@
 import { AlertPanel, UICommandCenter, UIMaster, html } from 'domgameui';
 import { ControlWrap, ControllerId, UIInputMode } from 'controlwrap';
 import { inviteInLink } from '@domgame-netkit/netlobby';
+import { roomInLink } from '@domgame-netkit/netsignal';
 import { detectTarget, isDevMode } from 'platform_env';
 import { audio } from './audio/AudioBus';
 import { t, t2 } from './i18n';
@@ -88,7 +89,8 @@ function applyMain(tag: string, props: Record<string, unknown>, repeatable: bool
 	if (!repeatable && mainTag === tag) return Promise.resolve();
 	mainTag = tag;
 	const el = makeScreen(tag, props);
-	if (tag === 'app-game') controlHints.hide(); // the field is kept clean
+	if (tag === 'app-game')
+		controlHints.hide(); // the field is kept clean
 	else controlHints.show();
 	// Panels belong to the screen that opened them. Changing the main screen — especially when
 	// something *else* forced the change, like a lost connection dropping everyone back to the
@@ -149,16 +151,26 @@ export function boot(master: UIMaster): void {
 	uim.showFG(createHud() as never); // help hints + control legend, both in the fg layer
 	// A link opened while the game is already on this page changes the address and nothing else.
 	addEventListener('hashchange', () => {
-		if (inviteInLink(location.href)) location.reload();
+		if (wayInLink()) location.reload();
 	});
-	const invite = inviteInLink(location.href);
-	if (!invite) {
+	const way = wayInLink();
+	if (!way) {
 		setMain('app-title');
 		return;
 	}
-	// The title screen's first press is what says who plays here; an invite skips it.
+	// The title screen's first press is what says who plays here; a link skips it.
 	ControlWrap.getInstance().mainControllerIndex = ControllerId.KEYBOARD_1;
-	nav.toMenu(invite);
+	nav.toMenu(way);
+}
+
+/** A link into somebody's room: a listed one by its code, or an invite carried by hand. */
+export type WayIn = { room?: string; invite?: string };
+
+function wayInLink(): WayIn | null {
+	const room = roomInLink(location.href);
+	if (room) return { room };
+	const invite = inviteInLink(location.href);
+	return invite ? { invite } : null;
 }
 
 export const nav = {
@@ -168,11 +180,11 @@ export const nav = {
 		ControlWrap.getInstance().mainControllerIndex = -1;
 		setMain('app-title');
 	},
-	/** `invite`: the code this page was opened with. */
-	toMenu(invite = ''): void {
+	/** `way`: where this page's link leads. */
+	toMenu(way: WayIn = {}): void {
 		uiMode(UIInputMode.single);
 		audio.playBgm('menu');
-		setMain('app-mainmenu', { invite });
+		setMain('app-mainmenu', { way });
 	},
 	openSettings(): void {
 		showPanel('app-settings', { returnBgm: 'menu' });
@@ -205,8 +217,8 @@ export const nav = {
 		showPanel('app-directory-panel');
 	},
 	/** `fresh` rebuilds the list even when it is already showing — needed when the source under
-	 *  it has just changed (a directory handing over to a server). */
-	toRoomList(fresh = false): void {
+	 *  it has just changed (a directory handing over to a server). `room`: one to go straight into. */
+	toRoomList({ fresh = false, room = '' } = {}): void {
 		// A room that was listed nowhere leaves nothing to browse.
 		if (netSource()?.caps().listRooms === false) {
 			disconnect();
@@ -214,7 +226,7 @@ export const nav = {
 			return;
 		}
 		uiMode(UIInputMode.single); // one person browses; the multi-cursor screens come at M4
-		setMain('app-roomlist', {}, fresh);
+		setMain('app-roomlist', { room }, fresh);
 	},
 	toCreateRoom(): void {
 		showPanel('app-createroom-panel');

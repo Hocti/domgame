@@ -23,9 +23,12 @@ import {
 	type ReachabilityOptions,
 } from 'domgameui';
 import { ControlWrap, InputSource, UIButton, type Input, type InputGroup } from 'controlwrap';
+import { P2pLobby } from '@domgame-netkit/netlobby';
 import { disconnect, setNetSourceForTest } from '../src/net/transport';
 import { FakeNetSource } from '../src/net/fakeSource';
+import { LobbySource } from '../src/net/lobbySource';
 import { LocalSource } from '../src/net/localSource';
+import { joinByCode } from '../src/screens/roomLink';
 import { encodeSeats } from '../src/net/seats';
 import type { MemberRow } from '../src/net/viewModel';
 import { initGameI18n, changeLanguage } from '../src/i18n';
@@ -107,6 +110,32 @@ async function onlineRoom(): Promise<FakeNetSource> {
 		level: 'neon',
 		region: 'hk',
 	});
+	return src;
+}
+
+/** The list server with no rooms on it, and nobody to connect to. */
+async function p2pRoomList(): Promise<LobbySource> {
+	const hosting = {
+		id: 'abcdefgh23',
+		update() {},
+		close: async () => {},
+		release: () => ({ id: 'abcdefgh23', secret: '' }),
+	};
+	const lobby = new P2pLobby({
+		name: 'ann',
+		rendezvous: {
+			list: async () => [],
+			host: async () => hosting,
+			adopt: () => hosting,
+			join: () => Promise.reject(new Error('nobody to join')),
+		},
+		factory: () => {
+			throw new Error('no peer connection in this test');
+		},
+	});
+	await lobby.init();
+	const src = new LobbySource(lobby);
+	setNetSourceForTest(src);
 	return src;
 }
 
@@ -335,6 +364,42 @@ describe('every control is reachable on a pad', () => {
 		const missing = r.unreachable.filter((e) => !e.closest('app-grid[name=colours]'));
 		expect(missing.map(describeElement), formatReachability(r)).toEqual([]);
 		expect(r.reachable.map((e) => e.getAttribute('name'))).toContain('ready');
+	});
+
+	it('online: the rooms of the list server, a new private one, and the panel that takes a code', async () => {
+		await p2pRoomList();
+		const list = await expectNoIslands(await showMain('app-roomlist'));
+		expect(list.reachable.some((e) => e.matches('[name=code]'))).toBe(true);
+
+		const create = await showPanel('app-createroom-panel');
+		const r = await expectNoIslands(create);
+		for (const name of ['visibility', 'usePw'])
+			expect(r.reachable.some((e) => e.matches(`[name=${name}]`))).toBe(true);
+		const visibility = create.querySelector('app-radio[name=visibility]') as HTMLElement & { value: string };
+		visibility.value = 'Private';
+		visibility.dispatchEvent(new Event('callback'));
+		await settle();
+		await expectNoIslands(create);
+		await UIMaster.instance.closeAllPanel();
+
+		joinByCode();
+		await settle();
+		await expectNoIslands(document.querySelector('cp-join-code')!);
+	});
+
+	it('online: a private room as its host', async () => {
+		const src = await p2pRoomList();
+		await src.createRoom({
+			name: 'den',
+			maxMembers: 4,
+			visibility: 'private',
+			password: '',
+			mode: 'classic',
+			level: 'neon',
+			region: 'hk',
+		});
+		const r = await expectNoIslands(await showMain('app-waitingroom'));
+		expect(r.reachable.some((e) => e.matches('[name=invite]'))).toBe(true);
 	});
 
 	it('online: transport list, directory, host detail', async () => {

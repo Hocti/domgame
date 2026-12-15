@@ -23,7 +23,7 @@
 import { AlertPanel, register, html, UIMaster } from 'domgameui';
 import { ControlWrap, NO, type Input } from 'controlwrap';
 import { AnimPanel } from './transitions';
-import { profiles, rememberProfile, saveMapping } from '../input';
+import { loadProfile, profiles, rememberProfile, saveMapping } from '../input';
 import { TextPrompt } from '../components/TextPrompt';
 import { t, t2 } from '../i18n';
 import '../components';
@@ -127,7 +127,7 @@ export class ProfilePanel extends AnimPanel {
 	private loadProfile = () => {
 		if (this.isNew) return;
 		const name = this.pick;
-		if (!profiles.applyTo(ControlWrap.getInstance(), this.controllerIndex, name)) {
+		if (!loadProfile(this.controllerIndex, name)) {
 			// The only way here is a profile that stopped being applicable to this controller
 			// while the panel was open (its device unplugged and another plugged in).
 			void AlertPanel.alert(html`${t('"{{slot}}" cannot be used on this controller.', { slot: name })}`);
@@ -217,9 +217,11 @@ export class ProfilePanel extends AnimPanel {
 					<app-btn
 						name="save"
 						?lock=${isDefault}
-						help=${isNew
-							? t2('Store the current mapping under a new name.')
-							: t2('Store the current mapping in the chosen profile.')}
+						help=${
+							isNew
+								? t2('Store the current mapping under a new name.')
+								: t2('Store the current mapping in the chosen profile.')
+						}
 						lockhelp=${t2('A default profile cannot be changed. Choose "New profile…" to keep this mapping.')}
 						@callback=${this.saveProfile}
 						>${t('Save')}</app-btn
@@ -236,9 +238,11 @@ export class ProfilePanel extends AnimPanel {
 						name="delete"
 						?lock=${isNew || isDefault}
 						help=${t2('Delete the chosen profile.')}
-						lockhelp=${isDefault
-							? t2('A default profile cannot be deleted.')
-							: t2('Choose a saved profile to delete first.')}
+						lockhelp=${
+							isDefault
+								? t2('A default profile cannot be deleted.')
+								: t2('Choose a saved profile to delete first.')
+						}
 						@callback=${this.deleteProfile}
 						>${t('Delete')}</app-btn
 					>

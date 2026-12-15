@@ -184,6 +184,18 @@ function match(links: Record<string, MatchLink>, clock?: SessionClock) {
 	return { owners, games, sessions, step, kept };
 }
 
+/**
+ * `ms` pass in which `alive` runs no frame but still answers: the fault the watchdog is for. A
+ * machine that says nothing at all is an outage, which a resync cannot repair.
+ */
+function passTime(clock: { advance(ms: number): void }, alive: { tick(): void }, pump: () => void, ms: number) {
+	for (let left = ms; left > 0; left -= 200) {
+		clock.advance(Math.min(left, 200));
+		alive.tick();
+		pump();
+	}
+}
+
 /** The reasons on every non-routine checkpoint the wire carried, in order. */
 function reasons(sent: { ch: number; text: string }[]): string[] {
 	return sent
@@ -252,7 +264,7 @@ describe('a match that has stopped moving gets itself going again', () => {
 		const runToStuck = () => {
 			for (let i = 0; i < 40 && step('A'); i++);
 			step('A'); // the frame the stall is recorded on
-			clock.advance(STALL_STUCK_MS + 1);
+			passTime(clock, sessions.B, pump, STALL_STUCK_MS + 1);
 			step('A');
 		};
 		try {
@@ -261,14 +273,14 @@ describe('a match that has stopped moving gets itself going again', () => {
 				step('B');
 				pump();
 			}
-			// B's machine freezes: it stops simulating and stops sending, but never disconnects — the
-			// one failure the input channel cannot tell apart from a peer that is merely waiting. A
-			// runs out the input it had already buffered (the delay) and then stops.
+			// B stops simulating and sends no more input, but is still there — the one failure the
+			// input channel cannot tell apart from a peer that is merely waiting. A runs out the
+			// input it had already buffered (the delay) and then stops.
 			for (let i = 0; i < 20 && step('A'); i++);
 			expect(step('A')).toBe(false); // stopped, with nothing in the protocol saying so
 			expect(reasons(sent)).toEqual([]); // …and nothing has been done about it yet
 
-			clock.advance(STALL_STUCK_MS + 1);
+			passTime(clock, sessions.B, pump, STALL_STUCK_MS + 1);
 			step('A');
 
 			expect(reasons(sent)).toEqual(['resync']);
@@ -290,7 +302,7 @@ describe('a match that has stopped moving gets itself going again', () => {
 
 			// Once the cooldown is up it may try again — a repair that did not work has to be visible
 			// as a repeating line rather than as one line and then silence.
-			clock.advance(RESYNC_COOLDOWN_MS);
+			passTime(clock, sessions.B, pump, RESYNC_COOLDOWN_MS);
 			runToStuck();
 			expect(said().some((line) => line.includes('RESYNC'))).toBe(true);
 		} finally {
@@ -315,7 +327,7 @@ describe('a match that has stopped moving gets itself going again', () => {
 			step('B');
 			expect(games.B.fullState!.tick).toBe(stuckAt);
 
-			clock.advance(STALL_STUCK_MS + 1);
+			passTime(clock, sessions.A, pump, STALL_STUCK_MS + 1);
 			step('B');
 
 			expect(

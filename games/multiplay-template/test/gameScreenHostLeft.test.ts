@@ -7,8 +7,8 @@
 // the same alert-dismissal recipe as `onlineCharSelectScreens.test.ts`'s "connection lifecycle"
 // block, which exercises the very same `alertOnce` this file's new caller reuses.
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { UIMaster } from 'domgameui';
-import { initGameI18n } from '../src/i18n';
+import { DguScreen, UIMaster, register } from 'domgameui';
+import { changeLanguage, initGameI18n } from '../src/i18n';
 import { disconnect, setNetSourceForTest } from '../src/net/transport';
 import { FakeNetSource } from '../src/net/fakeSource';
 import { GameScreen } from '../src/screens/GameScreen';
@@ -42,6 +42,8 @@ function stubSession(onPeerLost: (cb: (id: string, wasHost: boolean) => void) =>
 		onStepMode: () => {},
 		onStep: () => {},
 		onPeerLost,
+		onConnection: () => {},
+		seatsForPeer: () => [],
 		onDesync: () => {},
 		onPauseChange: () => {},
 		migrateHost: () => false,
@@ -52,6 +54,7 @@ let src: FakeNetSource;
 
 beforeAll(() => {
 	initGameI18n();
+	changeLanguage('en');
 	UIMaster._resetForTest();
 	const div = document.createElement('div');
 	document.body.appendChild(div);
@@ -191,6 +194,69 @@ describe('GameScreen: the host vanishing mid-match ends the match', () => {
 		await answerAlert();
 		expect(document.querySelectorAll('app-alert')).toHaveLength(0); // already answered — no second one queued
 		expect(nav.toWaitingRoom).toHaveBeenCalledOnce();
+	});
+});
+
+/** Shows one piece of a screen that is never put on the page itself. */
+class Probe extends DguScreen {
+	static readonly tag = 'test-probe';
+	piece: () => unknown = () => '';
+	render() {
+		return this.piece() as ReturnType<DguScreen['render']>;
+	}
+}
+register(Probe);
+
+describe('GameScreen: a player out of contact', () => {
+	type Wired = { wirePause(s: PongMatchSession): void; renderMissing(): unknown };
+	const wired = async () => {
+		const game = makeScreen();
+		let connection!: (id: string, state: 'interrupted' | 'resumed') => void;
+		let lost!: (id: string, wasHost: boolean, why: string) => void;
+		const session = {
+			...stubSession((cb) => (lost = cb as typeof lost)),
+			onConnection: (cb: typeof connection) => (connection = cb),
+			seatsForPeer: (id: string) => (id === 'watcher' ? [] : [1]),
+			peerStats: () => ({ timeoutMs: 12_000, silentMs: 4_500 }),
+			declareLeaving: vi.fn(),
+			dropPeer: vi.fn(),
+			dispose: () => {},
+		} as unknown as PongMatchSession;
+		(game as unknown as { session: PongMatchSession }).session = session;
+		(game as unknown as Wired).wirePause(session);
+		const probe = document.createElement(Probe.tag) as Probe;
+		probe.piece = () => (game as unknown as Wired).renderMissing();
+		await UIMaster.instance.showMain(probe);
+		const box = async (): Promise<string> => {
+			probe.requestUpdate();
+			await settle();
+			return probe.textContent!.replace(/\s+/g, ' ').trim();
+		};
+		return { game, connection, lost, session, box };
+	};
+
+	it('is counted down for, and said to be back', async () => {
+		const { game, connection, box } = await wired();
+		connection('host-1', 'interrupted');
+		expect(await box()).toBe('No contact with Host Reconnecting… 8');
+		connection('host-1', 'resumed');
+		expect(await box()).toBe('');
+		expect((game as unknown as { lostNote: string }).lostNote).toBe('Host is back.');
+		game.disconnectedCallback();
+	});
+
+	it('holds nobody up when it only watches', async () => {
+		const { connection, box } = await wired();
+		connection('watcher', 'interrupted');
+		expect(await box()).toBe('');
+	});
+
+	it('goes to the waiting room when it is this machine the match gave up on', async () => {
+		const { nav } = await import('../src/app');
+		const { lost, session } = await wired();
+		lost(src.self()!.id, false, 'timeout');
+		expect(nav.toWaitingRoom).toHaveBeenCalledOnce();
+		expect(session.declareLeaving).toHaveBeenCalled();
 	});
 });
 

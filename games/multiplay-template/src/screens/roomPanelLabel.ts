@@ -2,10 +2,10 @@ import { ControllerId } from 'controlwrap';
 import { hintGlyphCtx, hintPlayerIndex, renderKeyText } from 'domgameui';
 import { t } from '../i18n';
 
-/** "Players", with the key that opens the room panel. `tab` where the keyboard's Tab does. */
-export function roomPanelLabel(tab = true): unknown[] {
+/** "Players", with the button that opens the room panel on the device in use. */
+export function roomPanelLabel(): unknown[] {
 	const index = hintPlayerIndex();
 	if (ControllerId.isVirtual(index)) return [t('Players')];
-	const key = tab && !ControllerId.isGamepad(index) ? '%nextTab%' : '%info%';
+	const key = ControllerId.isGamepad(index) ? '%info%' : '%Tab%';
 	return renderKeyText(`${key} ${t('Players')}`, hintGlyphCtx(index));
 }

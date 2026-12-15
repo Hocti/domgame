@@ -46,6 +46,7 @@ import { createSteamLobby } from '@domgame-netkit/netlobby-steam';
 import { ONLINE_ROOM_GAME, SIGNAL_SERVER, STEAM_LOBBY_PROTOCOL } from '../identity';
 import { mySeats } from './seats';
 import { guessRegion } from './catalog';
+import { roomWait } from './roomTuning';
 import { announceRoom, SERVER_LISTING, stopAnnouncing } from './roomDirectory';
 import { settings } from '../store/settings';
 import type { CreateOpts, NetSource } from './viewModel';
@@ -324,6 +325,7 @@ async function connectP2p(userName: string, rendezvous?: Rendezvous): Promise<Ne
 			game: ONLINE_ROOM_GAME,
 			rendezvous,
 			iceServers,
+			resumeMs: () => roomWait(live?.currentRoom()?.room) * 1000,
 		})
 	);
 	p2p = lobby;

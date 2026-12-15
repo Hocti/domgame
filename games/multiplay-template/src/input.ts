@@ -35,24 +35,35 @@ export type PlayButton = (typeof PLAY_BUTTONS)[number];
  * is the same for every seat: `boost` speeds the ball up, `brake` slows it down (see
  * PLAY_BUTTONS), and the pair doubles as the menu's confirm / cancel.
  *
- * **Tab is in every cluster, and is the one key they share.** It is a pad's LB/RB — `nextTab`,
- * which walks the settings tabs and the character-select seat row — and it has to be *mapped*
- * rather than left to controlwrap's fixed menu keys, because those are only live while one person
- * is driving the UI (`UIInputMode.single`). Character select is deliberately `multi`, so the fixed
- * table is switched off there and a keyboard had no way at all to reach the CPU and empty columns
- * a pad reaches with LB/RB — which is precisely what was reported. Mapped per seat, the key
- * arrives on that seat's own channel and the screen's existing `L1R1` handling does the rest.
- *
- * Shared across the four seats on purpose, and the only entry here that is: there is one Tab key
- * on the board, so one press walks every keyboard cursor. `prevTab` is left unbound — Shift+Tab is
- * not a thing a mapping can express, and the row wraps, so forward alone reaches every column.
+ * `prevTab` / `nextTab` are a pad's LB/RB: they walk the character-select seat row. They have to be
+ * *mapped*, because controlwrap's fixed menu keys are only live while one person is driving the UI
+ * (`UIInputMode.single`), and character select is `multi`. Not Tab: that key belongs to nobody, it
+ * opens the list of players in an online room (`reservedKeys` below).
  *
  * These are also the factory profiles (see registerDefaults below), which is why the table is
  * up here rather than inline in wrappedInit.
  */
 export const KEYBOARD_CLUSTERS: mappingGroup[] = [
-	{ up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', boost: 'KeyF', brake: 'KeyG', nextTab: 'Tab' },
-	{ up: 'KeyI', down: 'KeyK', left: 'KeyJ', right: 'KeyL', boost: 'Semicolon', brake: 'Quote', nextTab: 'Tab' },
+	{
+		up: 'KeyW',
+		down: 'KeyS',
+		left: 'KeyA',
+		right: 'KeyD',
+		boost: 'KeyF',
+		brake: 'KeyG',
+		prevTab: 'KeyQ',
+		nextTab: 'KeyE',
+	},
+	{
+		up: 'KeyI',
+		down: 'KeyK',
+		left: 'KeyJ',
+		right: 'KeyL',
+		boost: 'Semicolon',
+		brake: 'Quote',
+		prevTab: 'KeyU',
+		nextTab: 'KeyO',
+	},
 	{
 		up: 'ArrowUp',
 		down: 'ArrowDown',
@@ -60,7 +71,8 @@ export const KEYBOARD_CLUSTERS: mappingGroup[] = [
 		right: 'ArrowRight',
 		boost: 'Slash',
 		brake: 'Period',
-		nextTab: 'Tab',
+		prevTab: 'Comma',
+		nextTab: 'ShiftRight',
 	},
 	{
 		up: 'Numpad8',
@@ -69,9 +81,12 @@ export const KEYBOARD_CLUSTERS: mappingGroup[] = [
 		right: 'Numpad6',
 		boost: 'Numpad0',
 		brake: 'NumpadDecimal',
-		nextTab: 'Tab',
+		prevTab: 'Numpad7',
+		nextTab: 'Numpad9',
 	},
 ];
+
+const GAMEPAD_MAPPING: mappingGroup = { boost: 'a', brake: 'b' };
 
 /** controlwrap reports one device string for every keyboard seat — they are one keyboard. */
 export const KEYBOARD_DEVICE = 'keyboard';
@@ -108,10 +123,11 @@ export function initInput(): void {
 			ui_pair: { confirm: 'boost', cancel: 'brake' },
 		},
 		// A/B are already the pad's confirm/cancel, so boost/brake land there too.
-		defaultGamePadmapping: { boost: 'a', brake: 'b' },
+		defaultGamePadmapping: GAMEPAD_MAPPING,
 		// Free the arrow keys + Enter from their default "keyboard-0 global UI-nav" reservation
 		// so we can give a player the arrow cluster on keyboard 2. (Escape stays reserved always.)
 		preserveNavKeys: false,
+		reservedKeys: ['Tab'],
 		defaultKeyboardmappings: KEYBOARD_CLUSTERS,
 		mouse: false,
 		virtual: true, // VirtualPad UI decides whether it actually shows
@@ -276,8 +292,44 @@ export function applyLastProfiles(): void {
 	const last = settings.get().controls.lastProfileByDevice;
 	for (const idx of cw.getIndexs()) {
 		const name = last[profileKey(idx)];
-		if (name) profiles.applyTo(cw, idx, name);
+		if (name) loadProfile(idx, name);
 	}
+}
+
+/** Put a named profile on a controller. False when there is none, or it is for another kind of device. */
+export function loadProfile(controllerIndex: number, name: string): boolean {
+	const cw = ControlWrap.getInstance();
+	return profiles.applyTo(
+		{
+			getDeviceInfo: (index) => cw.getDeviceInfo(index),
+			getAllMapping: (index) => cw.getAllMapping(index),
+			setAllMapping: (index, mapping) => cw.setAllMapping(index, fitted(index, mapping)),
+		},
+		controllerIndex,
+		name
+	);
+}
+
+/** The shipped mapping of a controller: its keyboard cluster, or the gamepad's. */
+function shippedMapping(controllerIndex: number): mappingGroup {
+	if (ControllerId.isGamepad(controllerIndex)) return GAMEPAD_MAPPING;
+	return KEYBOARD_CLUSTERS[controllerIndex - ControllerId.KEYBOARD_1] ?? {};
+}
+
+/**
+ * A stored mapping, made to fit this build. A key that is reserved by now is dropped from it, and an
+ * action it has no key for gets its shipped one, unless the player has put that key to another use.
+ */
+function fitted(controllerIndex: number, stored: mappingGroup): mappingGroup {
+	const cw = ControlWrap.getInstance();
+	const kept = Object.entries(stored).filter(([action, keys]) =>
+		[keys].flat().every((key) => cw.checkMapping(controllerIndex, action, key))
+	);
+	const used = new Set(kept.flatMap(([, keys]) => keys));
+	const missing = Object.entries(shippedMapping(controllerIndex)).filter(
+		([action, keys]) => !kept.some(([name]) => name === action) && [keys].flat().every((key) => !used.has(key))
+	);
+	return Object.fromEntries([...kept, ...missing]);
 }
 
 /**
@@ -327,9 +379,8 @@ export function forgetMapping(controllerIndex: number): void {
 }
 
 /**
- * Put every saved mapping back on its controller. Tolerant on purpose: a stored mapping naming a
- * key controlwrap now refuses (a reserved key, a renamed button) makes `setAllMapping` throw, and
- * one stale entry must not take the boot down with it — that seat simply keeps its defaults.
+ * Put every saved mapping back on its controller. Tolerant on purpose: one that still does not fit
+ * must not take the boot down with it — that seat simply keeps its defaults.
  */
 export function applySavedMappings(): void {
 	const cw = ControlWrap.getInstance();
@@ -339,7 +390,7 @@ export function applySavedMappings(): void {
 		const entry = saved.find((m) => m.key === profileKey(idx));
 		if (!entry) continue;
 		try {
-			cw.setAllMapping(idx, entry.mapping);
+			cw.setAllMapping(idx, fitted(idx, entry.mapping));
 		} catch (e) {
 			console.warn(`[${logLabel()}] a saved mapping no longer fits its controller; keeping the defaults`, e);
 		}

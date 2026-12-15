@@ -13,8 +13,8 @@ const ACTION_LABELS: Record<string, string> = {
 	right: t2('Right'),
 	boost: t2('Speed up (Confirm)'),
 	brake: t2('Speed down (Cancel)'),
-	nextTab: t2('Next tab'),
-	prevTab: t2('Previous tab'),
+	nextTab: t2('Next seat'),
+	prevTab: t2('Previous seat'),
 };
 
 /** Translated name of `button`, falling back to the id for anything not in the table. */

@@ -152,7 +152,7 @@ export class PausePanel extends DguPanel {
 								name="players"
 								help=${t2('Who is here and how far away, voice chat, and leaving the room.')}
 								@callback=${openRoomPanel}
-								>${roomPanelLabel(false)}</app-btn
+								>${roomPanelLabel()}</app-btn
 							>`
 						: ''
 				}
