@@ -209,12 +209,12 @@ domvirtualpad 5177.
 
 ## Git, in one paragraph
 
-Several independent repos, all in the **domgame** family, so every GitHub name says which part it
-belongs to. Root is [Hocti/domgame](https://github.com/Hocti/domgame). Gitlinks in its index:
+Several independent repos. Those born inside the **domgame** family carry its name; the three older
+standalone libraries (controlwrap, gamepad_standardizer, Webdirlist) keep theirs. Root is [Hocti/domgame](https://github.com/Hocti/domgame). Gitlinks in its index:
 `libs/domgameui` (domgameui), `libs/domgameui-kit` (domgameui-kit: roompanel + domvirtualpad),
-`libs/controlwrap` (domgameui-controlwrap), `libs/gamepad_standardizer`
-(domgameui-gamepad-standardizer), `libs/gamepad_fonts` (domgameui-gamepad-fonts), `libs/netkit`
-(domgame-netkit, every netcode package one level down), `libs/webdirlist` (domgame-webdirlist),
+`libs/controlwrap` (controlwrap), `libs/gamepad_standardizer`
+(gamepad_standardizer), `libs/gamepad_fonts` (domgameui-gamepad-fonts), `libs/netkit`
+(domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist),
 `libs/steam_api` (domgame-steam-api). Not recorded by root at all, each gitignored: every game
 in `games/<name>/` that has its own repo, `experiments/` (private, unfinished work) and `notes/`
 (private: PROGRESS, plans, status reports). `games/` is **private by default**: the root

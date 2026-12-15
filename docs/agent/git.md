@@ -4,26 +4,28 @@ There are **several independent git repositories** in this workspace. The nested
 `libs/` or under `games/<private-game>/` — `packages/` and `apps/` are always plain root-repo
 directories, so a `git status` surprise can only ever come from those two places.
 
-Every GitHub name carries the family it belongs to: `domgame` (the workspace), `domgameui-*` (the
-UI stack), `domgame-netkit` (netcode), `domgame-*` (other standalone libraries).
+A GitHub name carries its family only when the repo was born inside it: `domgame` (the workspace),
+`domgameui`, `domgameui-kit`, `domgameui-gamepad-fonts` (the UI stack), `domgame-netkit` (netcode),
+`domgame-steam-api`, `domgame-example-*` (example games). `controlwrap`, `gamepad_standardizer`
+and `Webdirlist` predate domgameui, work on their own, and keep their original names.
 
-| Repo                           | Path                         | Remote                                                  | Visibility  |
-| ------------------------------ | ---------------------------- | ------------------------------------------------------- | ----------- |
-| domgame (root)                 | `/`                          | https://github.com/Hocti/domgame                        | public      |
-| domgameui                      | `libs/domgameui/`            | https://github.com/Hocti/domgameui                      | public      |
-| domgameui-kit                  | `libs/domgameui-kit/`        | https://github.com/Hocti/domgameui-kit                  | public      |
-| domgameui-controlwrap          | `libs/controlwrap/`          | https://github.com/Hocti/domgameui-controlwrap          | public      |
-| domgameui-gamepad-standardizer | `libs/gamepad_standardizer/` | https://github.com/Hocti/domgameui-gamepad-standardizer | public      |
-| domgameui-gamepad-fonts        | `libs/gamepad_fonts/`        | https://github.com/Hocti/domgameui-gamepad-fonts        | public      |
-| domgame-netkit                 | `libs/netkit/`               | https://github.com/Hocti/domgame-netkit                 | public      |
-| domgame-webdirlist             | `libs/webdirlist/`           | https://github.com/Hocti/domgame-webdirlist             | public      |
-| domgame-steam-api              | `libs/steam_api/`            | https://github.com/Hocti/domgame-steam-api              | public      |
-| a game with own repo           | `games/<game>/`              | its own                                                 | its own     |
-| experiments                    | `experiments/`               | https://github.com/Hocti/experiments                    | **private** |
-| domgame-notes                  | `notes/`                     | https://github.com/Hocti/domgame-notes                  | **private** |
+| Repo                    | Path                         | Remote                                           | Visibility  |
+| ----------------------- | ---------------------------- | ------------------------------------------------ | ----------- |
+| domgame (root)          | `/`                          | https://github.com/Hocti/domgame                 | public      |
+| domgameui               | `libs/domgameui/`            | https://github.com/Hocti/domgameui               | public      |
+| domgameui-kit           | `libs/domgameui-kit/`        | https://github.com/Hocti/domgameui-kit           | public      |
+| controlwrap             | `libs/controlwrap/`          | https://github.com/Hocti/controlwrap             | public      |
+| gamepad_standardizer    | `libs/gamepad_standardizer/` | https://github.com/Hocti/gamepad_standardizer    | public      |
+| domgameui-gamepad-fonts | `libs/gamepad_fonts/`        | https://github.com/Hocti/domgameui-gamepad-fonts | public      |
+| domgame-netkit          | `libs/netkit/`               | https://github.com/Hocti/domgame-netkit          | public      |
+| Webdirlist              | `libs/webdirlist/`           | https://github.com/Hocti/Webdirlist              | public      |
+| domgame-steam-api       | `libs/steam_api/`            | https://github.com/Hocti/domgame-steam-api       | public      |
+| a game with own repo    | `games/<game>/`              | its own                                          | its own     |
+| experiments             | `experiments/`               | https://github.com/Hocti/experiments             | **private** |
+| domgame-notes           | `notes/`                     | https://github.com/Hocti/domgame-notes           | **private** |
 
-The local folder keeps the package's short name; only the repository is prefixed. The netkit
-packages are published under the `@domgame-netkit/` npm scope; the UI libraries keep the npm
+The local folder keeps the package's short name; a game's folder (`games/tanks/`) likewise differs from its repository (`domgame-example-tank`).
+The netkit packages are published under the `@domgame-netkit/` npm scope; the UI libraries keep the npm
 names they already have.
 
 The history of the workspace before the public `domgame` snapshot lives in
@@ -129,8 +131,8 @@ cd ../..
 mv libs/gamepad_standardizer /tmp/gps_backup
 mv libs/controlwrap /tmp/cw_backup
 mv libs/domgameui /tmp/dgu_backup
-git submodule add https://github.com/Hocti/domgameui-gamepad-standardizer.git libs/gamepad_standardizer
-git submodule add https://github.com/Hocti/domgameui-controlwrap.git libs/controlwrap
+git submodule add https://github.com/Hocti/gamepad_standardizer.git libs/gamepad_standardizer
+git submodule add https://github.com/Hocti/controlwrap.git libs/controlwrap
 git submodule add https://github.com/Hocti/domgameui.git libs/domgameui
 git commit -m "chore: promote packages to submodules"
 ```

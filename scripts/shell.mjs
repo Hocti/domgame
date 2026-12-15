@@ -15,7 +15,8 @@
 // Defaults: game = DEFAULT_GAME (multiplay-template), mode = dev.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import { DEFAULT_GAME, listGames, resolveGame } from '../packages/configs/gameResolve.mjs';
+import path from 'node:path';
+import { DEFAULT_GAME, listGames, listWorkspacePackages, resolveGame } from '../packages/configs/gameResolve.mjs';
 import { gameEnvFiles, loadGameEnv } from '../packages/configs/gameEnv.mjs';
 
 const argv = process.argv.slice(2);
@@ -58,6 +59,35 @@ try {
 }
 
 const mode = build ? 'build' : 'dev';
+
+// Vite refuses a second dev server per project. The usual holder is one an agent session started
+// and never stopped, still running days later, so name it with its age and how to stop it.
+function runningDevServer(shellName) {
+	const dir = listWorkspacePackages().find((p) => p.name === shellName)?.dir;
+	const lockDir = dir && path.join(dir, 'node_modules', '.vite', 'lock');
+	if (!lockDir || !fs.existsSync(lockDir)) return undefined;
+	for (const file of fs.readdirSync(lockDir).filter((f) => f.endsWith('.json'))) {
+		const lockPath = path.join(lockDir, file);
+		let record;
+		try {
+			record = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+			process.kill(record.pid, 0);
+		} catch {
+			continue;
+		}
+		if (record.command === 'dev') return { ...record, since: fs.statSync(lockPath).mtime };
+	}
+	return undefined;
+}
+
+const running = mode === 'dev' && runningDevServer(shell);
+if (running) {
+	console.error(
+		`[shell] ${shell} dev is already running at ${running.urls?.local?.[0] ?? '?'} (PID ${running.pid}, since ${running.since.toLocaleString()}).\n` +
+			`[shell] Use that one, or stop it first: kill ${running.pid}`
+	);
+	process.exit(1);
+}
 // A production build resolves every workspace library to its `dist/` (the "development"
 // export condition only applies under a dev server), so the libraries have to be built first
 // — `<pkg>...` is pnpm for "this package and everything it depends on", in dependency order,

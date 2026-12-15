@@ -50,6 +50,12 @@ Both also have cross-package HMR — editing `gamepad_standardizer/src/` while r
 
 **Note:** All dev servers use self-signed HTTPS (required for Gamepad API). Accept the browser cert warning once per port.
 
+**One dev server per shell.** Vite locks `apps/<shell>/node_modules/.vite/lock`, and
+`pnpm shell` refuses to start while that lock's process lives, naming its PID and age. An agent
+that starts a dev server stops it by PID before its turn ends: a leftover one holds the lock for
+days and the owner's `pnpm shell` fails. An agent that needs a page while the owner's server runs
+builds to a scratch folder instead of passing `--bypass-lock` (the two would share one dep cache).
+
 ---
 
 ## Building

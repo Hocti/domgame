@@ -9,7 +9,7 @@
 - **`ui-template`** — a single-player UI/theming demo. **Parked**, not under active development;
   it will be rebuilt on the multiplayer template's internals once those are stable, rather than
   maintained as a drifting copy.
-- **`tanks`** — the second example game, public at github.com/Hocti/tanks: `games/tanks/` is its
+- **`tanks`** — the second example game, public at github.com/Hocti/domgame-example-tank: `games/tanks/` is its
   own git repo (gitignored here, not a gitlink), holds no package.json, and its packages sit one
   level deeper (`game/`, `test_repo/`). → [tanks/AGENTS.md](tanks/AGENTS.md)
 

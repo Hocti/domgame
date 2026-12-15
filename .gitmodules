@@ -1,6 +1,6 @@
 [submodule "libs/controlwrap"]
 	path = libs/controlwrap
-	url = https://github.com/Hocti/domgameui-controlwrap.git
+	url = https://github.com/Hocti/controlwrap.git
 	branch = main
 [submodule "libs/domgameui"]
 	path = libs/domgameui
@@ -8,11 +8,11 @@
 	branch = claude-rewrite
 [submodule "libs/gamepad_standardizer"]
 	path = libs/gamepad_standardizer
-	url = https://github.com/Hocti/domgameui-gamepad-standardizer.git
+	url = https://github.com/Hocti/gamepad_standardizer.git
 	branch = dev
 [submodule "libs/webdirlist"]
 	path = libs/webdirlist
-	url = https://github.com/Hocti/domgame-webdirlist.git
+	url = https://github.com/Hocti/Webdirlist.git
 	branch = master
 [submodule "libs/netkit"]
 	path = libs/netkit
