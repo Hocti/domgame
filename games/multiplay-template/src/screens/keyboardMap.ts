@@ -9,8 +9,8 @@
 //
 // Every cap is a glyph from the `KeyboardKeys` webfont, not a printed name — the chart is meant
 // to be read as a keyboard, and `ControlLeft` / `BracketRight` are ids that look nothing like
-// what is on the key in front of you. Wide keys are wide glyphs (Space is 6.25em), so the caps
-// keep the proportions of the row they sit in. See AGENTS.md, "Buttons are glyphs".
+// what is on the key in front of you. The cells, not the glyphs, keep the proportions of a real
+// row: a cap is only as wide as its label. See AGENTS.md, "Buttons are glyphs".
 import { html, renderKeyName, resolveKeyName, type TemplateResult } from 'domgameui';
 
 /** One key on the chart: its `KeyboardEvent.code` and how wide it is in key units. */

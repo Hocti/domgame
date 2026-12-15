@@ -177,9 +177,9 @@ These hold everywhere. Everything else is detail in the files above.
     (`isMobileDevice()`): it has no P2+, so it offers one seat that every controller on it drives,
     on the same screen as everyone else. Its Controls settings start with the keyboard and every
     gamepad after the first folded away. **Online, a player is shown as `<machine>-<player>`**:
-    the machine's online name, a dash, then the name the player chose or P1, P2… by that
-    machine's own join order ("PCA-P1", "PCA-Peter", "PCB-P1"). Pong: `net/seats.ts`; tanks:
-    `net/online.ts` + `JoinScreen` + Settings › Player names.
+    the machine's online name, a dash, then that player's seat name (rule 28) — "PCA-Keyboard1",
+    "PCA-Peter", "PCB-Gamepad1". Pong: `net/seats.ts`; tanks: `net/online.ts` + `JoinScreen` +
+    Settings › Player names.
 27. **Rollback and UDP are two independent switches; the delay is automatic unless the host sets
     it.** (owner, 2026-12-14) A game's online room offers both to the host. Under any setting, every
     input row also travels the **reliable** channel (`MatchSession.sendReliable`): datagrams are
@@ -187,6 +187,15 @@ These hold everywhere. Everything else is detail in the files above.
     replaces the prediction, and rollback re-simulates from it. `MatchSession` turns the auto
     delay on by default (`autoTuning`); with prediction off, the auto delay covers the whole
     link by itself. → [libs/netkit/netplay/AGENTS.md](libs/netkit/netplay/AGENTS.md)
+28. **A local player's name belongs to their controller seat, not to a join position.** (owner,
+    2026-12-15) A machine has up to eight seats: **K1–K4**, the keyboard seats in use (as many as
+    the keyboard player count), and **G1–G4**, the pads connected, in connection order. Each seat
+    is called `Keyboard1`… / `Gamepad1`… until its player renames it. A Player names setting lists
+    only the seats that exist right now — two keyboard seats and one pad show K1, K2, G1 — and
+    stores each name under its seat. There is no fixed P1–P4 to name: P1, P2… is only *who pressed
+    confirm first in this match* (rule 26). This is the domgameui local-multiplayer convention for
+    every game; the code is controlwrap's `localSeats()` / `localSeatOf()` (`code`, `defaultName`,
+    and a fixed storage `slot`). Tanks: `screens/labels.ts` + `PlayerNamesPanel`.
 
 ---
 
