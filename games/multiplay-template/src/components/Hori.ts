@@ -27,7 +27,7 @@ export class Hori extends DguHoriContainer {
 
 	render() {
 		if (this.template) {
-			return html`<div class="grid items-center gap-2" style=${`grid-template-columns:${this.template}`}>
+			return html`<div class="grid w-full items-center gap-2" style=${`grid-template-columns:${this.template}`}>
 				${this.content}
 			</div>`;
 		}

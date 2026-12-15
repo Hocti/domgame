@@ -63,8 +63,8 @@ async function showMain(tag: string): Promise<HTMLElement> {
 	return el;
 }
 
-async function showPanel(tag: string): Promise<HTMLElement> {
-	const el = document.createElement(tag);
+async function showPanel(tag: string, props: Record<string, unknown> = {}): Promise<HTMLElement> {
+	const el = Object.assign(document.createElement(tag), props);
 	await UIMaster.instance.showPanel(el as never);
 	await settle();
 	return el;
@@ -284,6 +284,15 @@ describe('every control is reachable on a pad', () => {
 		await UIMaster.instance.closeLastPanel();
 		await settle();
 		await expectNoIslands(await showPanel('app-hostdetail-panel'));
+	});
+
+	it('online rooms: the connect form with its details and manual connection', async () => {
+		await showMain('app-mainmenu');
+		const panel = await showPanel('app-connect-panel', { transport: 'online' });
+		const r = await expectNoIslands(panel);
+		for (const name of ['details', 'manual'])
+			expect(r.reachable.some((e) => e.matches(`[name=${name}]`))).toBe(true);
+		expect(panel.querySelector('[name=serverUrl]')).toBeNull();
 	});
 
 	it('forms with their optional rows opened: create room, host detail', async () => {

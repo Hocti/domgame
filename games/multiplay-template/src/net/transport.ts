@@ -32,7 +32,7 @@
 //     host's page runs the room, every other player holds a WebRTC channel to it, and a small
 //     HTTP service (`libs/netkit/netsignal`) lists the rooms and passes the two descriptions a WebRTC
 //     connection needs. The one arrangement a browser build can host.
-import { P2pLobby, WsLobby } from '@domgame-netkit/netlobby';
+import { P2pLobby, WsLobby, turnIceServer, type Rendezvous } from '@domgame-netkit/netlobby';
 import { SignalClient, signalBaseUrl } from '@domgame-netkit/netsignal';
 import { directoryBaseUrl } from '@domgame-netkit/netdir';
 import { canHostLobby, detectTarget, hostLobby, hostedLobby, isDevMode, stopHostingLobby } from 'platform_env';
@@ -203,13 +203,22 @@ export function transports(): TransportEntry[] {
  * STUN lets two players behind home routers find each other's public address. Google's is the
  * usual free one and is what a small game ships with.
  *
- * There is no TURN server here, and that is a deliberate, visible limit: the pairs that need one —
- * symmetric NAT, some mobile networks, some corporate firewalls — cannot go direct, and they fall
- * back to the relay instead. They still play. Adding TURN later is a matter of putting credentials
- * in this array and nothing else, because everything above the transport already copes with a
- * relayed peer.
+ * The game ships no TURN server: one carries every match that uses it, and somebody pays for that.
+ * On a lobby server the pairs that need one — symmetric NAT, some mobile networks, some corporate
+ * firewalls — fall back to the server's relay. In an `online` room there is no server to fall back
+ * on, so a player may set a TURN relay of their own (`settings.online.turn`).
  */
-const ICE_SERVERS: RTCIceServer[] = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+const STUN: RTCIceServer = { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] };
+
+function iceServers(): RTCIceServer[] {
+	const turn = turnIceServer(settings.get().online.turn);
+	return turn ? [STUN, turn] : [STUN];
+}
+
+/** This player has set a TURN relay of their own. */
+export function hasTurn(): boolean {
+	return turnIceServer(settings.get().online.turn) !== null;
+}
 
 /**
  * The one live source, or null. A module-level singleton because "am I online" is a property of
@@ -217,6 +226,12 @@ const ICE_SERVERS: RTCIceServer[] = [{ urls: ['stun:stun.l.google.com:19302', 's
  * the match all read the same connection, and none of them owns it.
  */
 let live: NetSource | null = null;
+/** The lobby under {@link live} when a player's page is the server: the one kind with invites to pass by hand. */
+let p2p: P2pLobby | null = null;
+
+export function p2pLobby(): P2pLobby | null {
+	return p2p;
+}
 
 export function netSource(): NetSource | null {
 	return live;
@@ -300,6 +315,28 @@ function identityToken(): string {
 	return key;
 }
 
+/** Stand on a lobby whose server is a player's page; without a `rendezvous`, one that is listed nowhere. */
+async function connectP2p(userName: string, rendezvous?: Rendezvous): Promise<NetSource> {
+	const lobby = await open(
+		new P2pLobby({
+			name: userName,
+			identityToken: identityToken(),
+			game: ONLINE_ROOM_GAME,
+			rendezvous,
+			iceServers,
+		})
+	);
+	p2p = lobby;
+	live = new LobbySource(lobby);
+	return live;
+}
+
+/** `online` with no signalling server: rooms are listed nowhere, and players pass invites by hand. */
+export async function connectManually(userName: string): Promise<NetSource> {
+	disconnect();
+	return connectP2p(userName);
+}
+
 export async function connect(id: TransportId, opts: { userName: string; serverUrl: string }): Promise<NetSource> {
 	disconnect();
 	if (id === 'steam') {
@@ -317,7 +354,7 @@ export async function connect(id: TransportId, opts: { userName: string; serverU
 		const lobby = new WsLobby(opts.serverUrl, {
 			name: opts.userName,
 			identityToken: identityToken(),
-			rtc: id === 'mocksteam' ? undefined : { iceServers: ICE_SERVERS },
+			rtc: id === 'mocksteam' ? undefined : { iceServers: iceServers() },
 		});
 		live = new LobbySource(await open(lobby));
 		return live;
@@ -335,14 +372,7 @@ export async function connect(id: TransportId, opts: { userName: string; serverU
 		const health = await rendezvous.health();
 		if (gen !== connectGen) throw new ConnectCancelled();
 		if (!health.ok) throw new Error(t('That server is not set up to list rooms.'));
-		const lobby = new P2pLobby({
-			name: opts.userName,
-			identityToken: identityToken(),
-			rendezvous,
-			iceServers: ICE_SERVERS,
-		});
-		live = new LobbySource(await open(lobby));
-		return live;
+		return connectP2p(opts.userName, rendezvous);
 	}
 	live = new FakeNetSource(opts.userName);
 	return live;
@@ -403,7 +433,7 @@ export function browseDirectory(opts: { address: string; userName: string }): Ne
 			const lobby = new WsLobby(hostUrl, {
 				name: opts.userName,
 				identityToken: identityToken(),
-				rtc: { iceServers: ICE_SERVERS },
+				rtc: { iceServers: iceServers() },
 			});
 			try {
 				await lobby.init();
@@ -617,6 +647,7 @@ export async function stopHosting(): Promise<void> {
  */
 export function disconnect(): void {
 	cancelConnect();
+	p2p = null;
 	live?.dispose();
 	live = null;
 	// A `play` server exists for this player's own room, so it goes when they do. A `server` one is

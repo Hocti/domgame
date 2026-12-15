@@ -29,6 +29,7 @@ domgame/                       # root git
 │   ├── domgameui/             domgameui            — npm library (depends on controlwrap)
 │   ├── domgameui-kit/         ONE repo, no package.json of its own; ready-made domgameui pieces:
 │   │   ├── roompanel/         roompanel            — in-room panel + voice chat; ports, no transport
+│   │   ├── connectpanel/      connectpanel         — TURN / server settings, invites by link, QR or text
 │   │   └── domvirtualpad/     domvirtualpad        — touch pad UI
 │   ├── netkit/                ONE repo (domgame-netkit), every netcode package one level down, npm scope @domgame-netkit/:
 │   │   ├── framesync/         framesync            — input packets, start barrier, pulse, checkpoints

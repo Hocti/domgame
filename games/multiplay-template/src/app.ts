@@ -2,14 +2,15 @@
 // nav creates screens by tag (no direct class import) so there is no import cycle.
 // Game-specific nav methods (toRules/toLocalMatch/toGame/toResult) are wired as those screens land.
 import { AlertPanel, UICommandCenter, UIMaster, html } from 'domgameui';
-import { ControlWrap, UIInputMode } from 'controlwrap';
+import { ControlWrap, ControllerId, UIInputMode } from 'controlwrap';
+import { inviteInLink } from '@domgame-netkit/netlobby';
 import { detectTarget, isDevMode } from 'platform_env';
 import { audio } from './audio/AudioBus';
 import { t, t2 } from './i18n';
 import { settings } from './store/settings';
 import { controlHints } from './components/ControlHintBar';
 import { createHud } from './components/Hud';
-import { connect, connectLocal, isLocalSource, ConnectCancelled } from './net/transport';
+import { connect, connectLocal, disconnect, isLocalSource, netSource, ConnectCancelled } from './net/transport';
 import { rulesToRoom } from './net/matchSetup';
 import type { PongMatchSession } from './game/matchGame';
 import type { MatchConfig, MatchResult, MatchRules } from './game/types';
@@ -144,7 +145,18 @@ function uiMode(mode: UIInputMode): void {
 export function boot(master: UIMaster): void {
 	uim = master;
 	uim.showFG(createHud() as never); // help hints + control legend, both in the fg layer
-	setMain('app-title');
+	// A link opened while the game is already on this page changes the address and nothing else.
+	addEventListener('hashchange', () => {
+		if (inviteInLink(location.href)) location.reload();
+	});
+	const invite = inviteInLink(location.href);
+	if (!invite) {
+		setMain('app-title');
+		return;
+	}
+	// The title screen's first press is what says who plays here; an invite skips it.
+	ControlWrap.getInstance().mainControllerIndex = ControllerId.KEYBOARD_1;
+	nav.toMenu(invite);
 }
 
 export const nav = {
@@ -154,10 +166,11 @@ export const nav = {
 		ControlWrap.getInstance().mainControllerIndex = -1;
 		setMain('app-title');
 	},
-	toMenu(): void {
+	/** `invite`: the code this page was opened with. */
+	toMenu(invite = ''): void {
 		uiMode(UIInputMode.single);
 		audio.playBgm('menu');
-		setMain('app-mainmenu');
+		setMain('app-mainmenu', { invite });
 	},
 	openSettings(): void {
 		showPanel('app-settings', { returnBgm: 'menu' });
@@ -192,6 +205,12 @@ export const nav = {
 	/** `fresh` rebuilds the list even when it is already showing — needed when the source under
 	 *  it has just changed (a directory handing over to a server). */
 	toRoomList(fresh = false): void {
+		// A room that was listed nowhere leaves nothing to browse.
+		if (netSource()?.caps().listRooms === false) {
+			disconnect();
+			nav.toMenu();
+			return;
+		}
 		uiMode(UIInputMode.single); // one person browses; the multi-cursor screens come at M4
 		setMain('app-roomlist', {}, fresh);
 	},

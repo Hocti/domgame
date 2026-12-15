@@ -27,6 +27,7 @@
   "dependencies": {
     "@domgame-netkit/netplay": "workspace:*",
     "ani-lib": "^1.4.0",
+    "connectpanel": "workspace:*",
     "controlwrap": "workspace:*",
     "domgameui": "workspace:*",
     "domvirtualpad": "workspace:*",

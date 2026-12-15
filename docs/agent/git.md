@@ -41,7 +41,7 @@ itself (`pnpm install --ignore-workspace` inside its folder). When one is ready 
 into `libs/`, a game, or a repo of its own.
 
 `libs/domgameui-kit/` has the same shape for ready-made domgameui pieces (`roompanel`,
-`domvirtualpad`).
+`connectpanel`, `domvirtualpad`).
 
 `notes/` is the owner's private notes: `PROGRESS.md`, plans, status reports, screenshots. Like
 `experiments/` it is gitignored by root, so nothing in it is ever part of a public commit. A public

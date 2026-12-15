@@ -129,6 +129,8 @@ export type GameSettings = {
 		serverUrl: string; // '' = use the dev-server default
 		/** The `online` connection's signalling server. '' = the game's own (`identity.ts`). */
 		signalUrl: string;
+		/** A TURN relay of the player's own, for `online`. Used once all three are filled in. */
+		turn: { url: string; username: string; credential: string };
 		/** Last room directory browsed or announced to (`host:port`). '' = never used one. */
 		directoryUrl: string;
 		lastTransport: string; // '' = never chosen
@@ -161,6 +163,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
 		userName: '',
 		serverUrl: '',
 		signalUrl: '',
+		turn: { url: '', username: '', credential: '' },
 		directoryUrl: '',
 		lastTransport: '',
 		lastMode: '',

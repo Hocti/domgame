@@ -4,11 +4,21 @@ import { canQuitApp, openExternal, quitApp } from 'platform_env';
 import { t, t2 } from '../i18n';
 import { nav } from '../app';
 import { GAME_TITLE } from '../identity';
+import { joinByInvite } from './manualConnect';
 import { AnimScreen } from './transitions';
 import '../components';
 
 export class MainMenu extends AnimScreen {
 	static readonly tag = 'app-mainmenu';
+
+	/** The invite this page was opened with: answered as soon as the menu is up. */
+	invite = '';
+
+	async enterAni(): Promise<void> {
+		await super.enterAni();
+		if (this.invite && this.isConnected) joinByInvite(this.invite);
+		this.invite = '';
+	}
 
 	/**
 	 * The lower-left menu *is* this array — app-menulist generates one button per entry and re-renders

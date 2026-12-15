@@ -31,7 +31,7 @@ Load only what the task needs. Each file is self-contained.
 | tsconfig / prettier / eslint / `global.d.ts`                                                             | [docs/agent/configs.md](docs/agent/configs.md)                                                    |
 | "why is it like this?"                                                                                   | [docs/agent/decisions.md](docs/agent/decisions.md)                                                |
 | **`libs/netkit`** — every netcode package (netplay, framesync, rollback, netlobby, netsignal, netdir, …) | [libs/netkit/AGENTS.md](libs/netkit/AGENTS.md), then that package's own `AGENTS.md`               |
-| **`libs/domgameui-kit`** — ready-made domgameui panels (roompanel, domvirtualpad)                        | [libs/domgameui-kit/AGENTS.md](libs/domgameui-kit/AGENTS.md), then that package's own docs        |
+| **`libs/domgameui-kit`** — ready-made domgameui panels (roompanel, connectpanel, domvirtualpad)          | [libs/domgameui-kit/AGENTS.md](libs/domgameui-kit/AGENTS.md), then that package's own docs        |
 | hosting your own game, joining by address, browsing a directory                                          | [games/multiplay-template/docs/self-hosting.md](games/multiplay-template/docs/self-hosting.md)    |
 | **online rooms from a browser build** — WebRTC between players, no game server                           | [games/multiplay-template/docs/online-rooms.md](games/multiplay-template/docs/online-rooms.md)    |
 | `libs/webdirlist` specifically                                                                           | [libs/webdirlist/AGENTS.md](libs/webdirlist/AGENTS.md)                                            |
@@ -220,7 +220,7 @@ domvirtualpad 5177.
 
 Several independent repos. Those born inside the **domgame** family carry its name; the three older
 standalone libraries (controlwrap, gamepad_standardizer, Webdirlist) keep theirs. Root is [Hocti/domgame](https://github.com/Hocti/domgame). Gitlinks in its index:
-`libs/domgameui` (domgameui), `libs/domgameui-kit` (domgameui-kit: roompanel + domvirtualpad),
+`libs/domgameui` (domgameui), `libs/domgameui-kit` (domgameui-kit: roompanel + connectpanel + domvirtualpad),
 `libs/controlwrap` (controlwrap), `libs/gamepad_standardizer`
 (gamepad_standardizer), `libs/gamepad_fonts` (domgameui-gamepad-fonts), `libs/netkit`
 (domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist),

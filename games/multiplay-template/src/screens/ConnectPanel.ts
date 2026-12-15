@@ -13,6 +13,7 @@ import { settings } from '../store/settings';
 import {
 	cancelConnect,
 	connect,
+	connectManually,
 	ConnectCancelled,
 	disconnect,
 	addressRule,
@@ -20,24 +21,12 @@ import {
 	transports,
 	type TransportId,
 } from '../net/transport';
+import { SESSION_NAME, playerName } from '../net/playerName';
 import { AnimPanel } from './transitions';
+import { explainFailure, joinByInvite, openConnectionDetails, openManualConnection } from './manualConnect';
 import { joinRoom, onlyRoom } from './joinRoom';
 import type { TextField } from '../components/TextField';
 import '../components';
-
-/** Four digits, so two people on one machine are not both "Player". */
-const randomName = () => `Player-${Math.floor(1000 + Math.random() * 9000)}`;
-
-/**
- * This page load's provisional name — rolled **once per page**, not once per install.
- *
- * Two tabs of the same build are the standard way to test online play on one machine, and they
- * share one `localStorage`: a generated name written back into settings meant both tabs connected
- * as "Player-4271", which is indistinguishable in a member list and in every log. So a generated
- * name is deliberately *not* persisted (see `go`) — refreshing gives you a new one, and only a
- * name the player actually typed is remembered.
- */
-const SESSION_NAME = randomName();
 
 export class ConnectPanel extends AnimPanel {
 	static readonly tag = 'app-connect-panel';
@@ -85,23 +74,45 @@ export class ConnectPanel extends AnimPanel {
 		return this.querySelector(`app-textfield[name=${name}]`) as TextField | null;
 	}
 
+	/** Remember the name in the field, unless it is empty or one nobody chose — see SESSION_NAME. */
+	private keepName(): boolean {
+		const typed = (this.field('userName')?.value ?? '').trim();
+		if (!typed) {
+			void AlertPanel.alert(html`${t('Enter a name to play under.')}`);
+			return false;
+		}
+		settings.set({ online: { userName: typed === SESSION_NAME ? '' : typed } });
+		return true;
+	}
+
+	private manual = (): void => {
+		if (this.busy || !this.keepName()) return;
+		openManualConnection({
+			host: () => {
+				void connectManually(playerName()).then(async () => {
+					await this.close();
+					nav.toCreateRoom();
+				}, explainFailure);
+			},
+			join: () => joinByInvite(),
+		});
+	};
+
 	private go = async (): Promise<void> => {
 		if (this.busy) return;
 		const userName = (this.field('userName')?.value ?? '').trim();
 		const rule = addressRule(this.transport);
-		const serverUrl = (this.field('serverUrl')?.value ?? '').trim() || rule.fallback;
+		// An online room's server is not a field here: it lives in the connection details.
+		const serverUrl = (this.field('serverUrl')?.value ?? settings.get().online[rule.saved]).trim() || rule.fallback;
 
-		if (!userName) {
-			void AlertPanel.alert(html`${t('Enter a name to play under.')}`);
-			return;
-		}
+		if (!this.keepName()) return;
 		if (!rule.valid(serverUrl)) {
 			void AlertPanel.alert(html`${t(rule.invalid)}`);
 			return;
 		}
 
-		// The server address is worth remembering; a name nobody chose is not — see SESSION_NAME.
-		settings.set({ online: { userName: userName === SESSION_NAME ? '' : userName, [rule.saved]: serverUrl } });
+		// An address nobody typed is not a choice: the game's own server may change.
+		settings.set({ online: { [rule.saved]: serverUrl === rule.fallback ? '' : serverUrl } });
 		this.busy = true;
 		this.requestUpdate();
 		try {
@@ -111,7 +122,8 @@ export class ConnectPanel extends AnimPanel {
 			// The player cancelled: the panel is already gone and there is nothing to tell them.
 			if (err instanceof ConnectCancelled) return;
 			this.requestUpdate();
-			void AlertPanel.alert(html`${t((err as Error).message)}`);
+			const way = this.transport === 'online' ? html`<br />${t('Manual connection works without it.')}` : '';
+			void AlertPanel.alert(html`${t((err as Error).message)}${way}`);
 			return;
 		}
 		// Closed before the room list appears. `close` already cancelled the connect, so this is
@@ -162,6 +174,7 @@ export class ConnectPanel extends AnimPanel {
 	render() {
 		const saved = settings.get().online;
 		const busy = this.busy;
+		const online = this.transport === 'online';
 		const entry = transports().find((x) => x.id === this.transport);
 		const rule = addressRule(this.transport);
 		return html`<dgu-mouse-close
@@ -192,15 +205,34 @@ export class ConnectPanel extends AnimPanel {
 					help=${t2('The name other players see. Press %confirm% to type.')}
 					lockhelp=${t2('Connecting — please wait.')}
 				></app-textfield>
-				<app-textfield
-					name="serverUrl"
-					label=${t('Server')}
-					value=${saved[rule.saved] || rule.fallback}
-					maxlength="80"
-					?lock=${busy}
-					help=${rule.help}
-					lockhelp=${t2('Connecting — please wait.')}
-				></app-textfield>
+				${
+					online
+						? html`<app-btn
+									name="details"
+									?lock=${busy}
+									help=${t2('The server that lists rooms, and a TURN server for networks that block direct connections.')}
+									lockhelp=${t2('Connecting — please wait.')}
+									@callback=${() => openConnectionDetails()}
+									>${t('Connection details')}</app-btn
+								>
+								<app-btn
+									name="manual"
+									?lock=${busy}
+									help=${t2('Play without the room list server: send a friend a link or a code yourself.')}
+									lockhelp=${t2('Connecting — please wait.')}
+									@callback=${this.manual}
+									>${t('Manual connection')}</app-btn
+								>`
+						: html`<app-textfield
+								name="serverUrl"
+								label=${t('Server')}
+								value=${saved[rule.saved] || rule.fallback}
+								maxlength="80"
+								?lock=${busy}
+								help=${rule.help}
+								lockhelp=${t2('Connecting — please wait.')}
+							></app-textfield>`
+				}
 			</app-list>
 
 			<div class="mt-6 flex gap-3">

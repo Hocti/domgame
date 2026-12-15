@@ -16,6 +16,7 @@
 import { AlertPanel, html } from 'domgameui';
 import { t, t2 } from '../i18n';
 import { TextPrompt } from '../components/TextPrompt';
+import { explainFailure } from './manualConnect';
 import type { JoinBlock, NetSource, RoomRow } from '../net/viewModel';
 
 /** Why the local pre-check says this room cannot be entered — one line, already an answer. */
@@ -76,7 +77,7 @@ export async function joinRoom(src: NetSource, room: RoomRow): Promise<boolean> 
 			// while we were typing, the host vanished — is a different room now, and re-prompting
 			// for a password would be asking the player to solve the wrong problem.
 			if (check.ok || code !== 'wrongPassword') {
-				void AlertPanel.alert(html`${t((err as Error).message)}`);
+				explainFailure(err);
 				return false;
 			}
 		}

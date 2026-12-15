@@ -20,11 +20,12 @@ import { NO, type Input } from 'controlwrap';
 import { t, t2 } from '../i18n';
 import { nav, routeRoomPhase } from '../app';
 import { settings } from '../store/settings';
-import { netSource, shareableServerUrl } from '../net/transport';
+import { netSource, p2pLobby, shareableServerUrl } from '../net/transport';
 import { listedRoom, listingError } from '../net/roomDirectory';
 import { rulesToRoom } from '../net/matchSetup';
 import { modeLabel, levelLabel, regionLabel } from '../net/catalog';
 import type { MemberRow } from '../net/viewModel';
+import { inviteFriend } from './manualConnect';
 import { AnimScreen } from './transitions';
 import { wireNetLifecycle, safeLeaveRoom } from './netLifecycle';
 import '../components';
@@ -62,6 +63,13 @@ export class WaitingRoomScreen extends AnimScreen {
 		);
 		this.off.push(...wireNetLifecycle(src));
 		this.checkPhase();
+	}
+
+	async enterAni(): Promise<void> {
+		await super.enterAni();
+		if (!this.isConnected || !this.isHost || !p2pLobby()) return;
+		// Listed nowhere: an invite is the only way anyone can come.
+		if (!netSource()?.caps().listRooms && this.room!.members.length < 2) inviteFriend();
 	}
 
 	/**
@@ -222,6 +230,18 @@ export class WaitingRoomScreen extends AnimScreen {
 							: html`<div class="px-4 text-[0.95rem] text-white/50">
 									${waitingForMatch ? t('Waiting for the current match to end…') : t('Waiting for the host to start…')}
 								</div>`
+					}
+					${
+						this.isHost && p2pLobby()
+							? html`<app-btn
+									name="invite"
+									?lock=${empties === 0 || !r.room.joinable}
+									lockhelp=${t2('The room is full, or in a match.')}
+									help=${t2('A link, QR code or text to send to a friend. It works even when the room list server is down.')}
+									@callback=${inviteFriend}
+									>${t('Invite a friend')}</app-btn
+								>`
+							: ''
 					}
 					<app-btn name="leave" help=${t2('Leave this room.')} @callback=${this.leave}>${t('Leave')}</app-btn>
 				</app-hori>
