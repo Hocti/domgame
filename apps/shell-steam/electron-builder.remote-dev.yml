@@ -1,0 +1,20 @@
+# A deliberately separate test artefact. The marker enables the URL prompt, DevTools, the dev
+# menu, and the game's developer shortcuts without changing the normal packaged Steam build.
+extends: ./electron-builder.yml
+
+# Fallbacks only. When the mounted game ships an electron-builder.json, scripts/dist.mjs
+# overrides these with the game's own identity plus the same remote-dev suffixes.
+appId: com.example.game.steam.remote-dev
+productName: Game Remote Dev
+
+directories:
+    output: release/remote-dev
+
+# Arrays in an inherited electron-builder config are replaced, so repeat the Steam resources
+# from the base config as well as adding the Remote Dev marker.
+extraResources:
+    - from: .env.generated
+      to: .env
+    - steamworks_sdk/**/*
+    - from: remote-dev-shell.json
+      to: remote-dev-shell.json

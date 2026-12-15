@@ -1,0 +1,61 @@
+{
+  "name": "multiplay-template",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "game": {
+    "title": "Pong",
+    "shortName": "Pong",
+    "description": "A domgameui / controlwrap game template — 2–4 player Pong.",
+    "themeColor": "#000000",
+    "backgroundColor": "#000000",
+    "icons": [
+      { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    ]
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "gen-audio": "tsx scripts/gen-audio.mts",
+    "clean": "rm -rf .turbo"
+  },
+  "dependencies": {
+    "@domgame-netkit/netplay": "workspace:*",
+    "ani-lib": "^1.4.0",
+    "controlwrap": "workspace:*",
+    "domgameui": "workspace:*",
+    "domvirtualpad": "workspace:*",
+    "@domgame-netkit/framesync": "workspace:*",
+    "gamepad_fonts": "workspace:*",
+    "gamepad_standardizer": "workspace:*",
+    "howler": "^2.2.4",
+    "i18n": "workspace:*",
+    "@domgame-netkit/modelstategame": "workspace:*",
+    "@domgame-netkit/netdir": "workspace:*",
+    "@domgame-netkit/netlobby": "workspace:*",
+    "@domgame-netkit/netsignal": "workspace:*",
+		"@domgame-netkit/netlobby-steam": "workspace:*",
+    "pixi.js": "^8.5.0",
+    "platform_env": "workspace:*",
+    "@domgame-netkit/rollback": "workspace:*",
+    "roompanel": "workspace:*",
+    "settings_store": "workspace:*",
+    "steam_api": "workspace:*",
+		"@domgame-netkit/state-presenter": "workspace:*",
+    "utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@mono/configs": "workspace:*",
+    "@types/howler": "^2.2.11",
+    "happy-dom": "^20.11.1",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "latest",
+    "vitest": "^4.1.10"
+  }
+}

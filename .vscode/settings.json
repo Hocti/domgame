@@ -1,0 +1,12 @@
+{
+  "git.repositoryScanMaxDepth": 4,
+  "git.scanRepositories": [
+    "libs/*",
+    "packages/*",
+    "apps/*",
+    "games/*",
+    "games/*/*",
+    "experiments"
+  ],
+  "liveServer.settings.port": 5501
+}

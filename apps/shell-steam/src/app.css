@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+/* The mounted game is a separate workspace package outside this shell's root, so Tailwind's
+   automatic content detection — rooted here, skipping node_modules and anything gitignored —
+   never sees its class names. Which game is mounted is a build-time choice (the GAME env var)
+   that CSS cannot know, so the marker below is replaced with an `@source` for the resolved
+   game's src/ by @mono/configs/gameTailwind, wired up in this shell's vite.config.ts.
+
+   A wildcard @source over every game folder would be simpler, and is what used to be here, but
+   Tailwind applies .gitignore to wildcard sources — so it matched the public templates and
+   silently dropped a private game, whose folder the public repo ignores on purpose. Every class
+   in that game came out missing, with a clean build log. An explicit directory is exempt, hence
+   the plugin. It scans one game rather than all of them, which is also what the shells want.
+
+   (Do not paste a glob into this comment: a CSS comment ends at the first star-slash, and every
+   such path contains one.) */
+/* @mono:game-source */
+
+/* App-wide design tokens (owned by the shell; the game references them via Tailwind
+   arbitrary values, e.g. text-[var(--accent)] and the .dgu-* helpers below). */
+@theme {
+	--color-accent: #fbbf24; /* amber-400 — the selection / focus colour */
+	--color-accent-soft: #fbbf2433;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: #05060a;
+	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	color: #fff;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: none;
+	overflow: hidden;
+}
+
+#app {
+	position: relative;
+}
+
+/* Keyboard/controller selection must be unmistakable. These helpers are used by the
+   owned components in apps/game so the accent treatment stays consistent everywhere. */
+@keyframes dgu-selpulse {
+	0%,
+	100% {
+		box-shadow:
+			0 0 0 2px var(--color-accent),
+			0 0 18px 2px var(--color-accent-soft);
+	}
+	50% {
+		box-shadow:
+			0 0 0 2px var(--color-accent),
+			0 0 26px 6px var(--color-accent-soft);
+	}
+}
+@keyframes dgu-caret {
+	0%,
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+	50% {
+		opacity: 0.4;
+		transform: translateX(-3px);
+	}
+}
+.dgu-selected {
+	animation: dgu-selpulse 1.2s ease-in-out infinite;
+}
+.dgu-caret {
+	display: inline-block;
+	animation: dgu-caret 1s ease-in-out infinite;
+}
+
+/* Hint-bar keys are real mouse buttons (domgameui marks them .dgu-hint-key): clicking one
+   sends the input it names, so they need to look pressable when the pointer is over them. */
+.dgu-hint-key {
+	border-radius: 0.25rem;
+	padding: 0 0.15em;
+	transition: background-color 0.12s ease;
+}
+.dgu-hint-key:hover {
+	background: var(--color-accent-soft);
+}

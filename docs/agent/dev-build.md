@@ -1,0 +1,162 @@
+# Dev, build, publish
+
+## Development
+
+### Install
+
+```bash
+pnpm install            # from root — links all workspace packages
+```
+
+### Dev (game template via shell-web, with cross-package HMR)
+
+```bash
+pnpm --filter shell-web dev              # → https://localhost:5173 (web/PWA, default game)
+pnpm --filter shell-steam dev            # electron + steam (fallback if no Steam)
+
+pnpm shell -F shell-web -Game ui-template   # a different game (see scripts/shell.mjs)
+pnpm shell -F shell-web -Game <your-game>   # a private game in games/<your-game>/
+pnpm shell -F shell-web -Game nope          # fails fast, listing what is available
+```
+
+Each shell reads a `GAME` env var (`scripts/shell.mjs` sets it from `-Game`; defaults to
+`multiplay-template` if unset) and hands it to `resolveGame()` to pick which package's entry the
+bare `game` import resolves to. Edits to any file under a library's `src/` (or the selected
+game's `src/`) trigger instant HMR in the web shell — no page reload.
+
+`scripts/shell.mjs` also merges the chosen game's own `.env` into the child process
+(`@mono/configs/gameEnv`), which is where `STEAM_APP_ID` and anything else per-game lives — beside
+the game, travelling with its repo, never in the shell. Going through `pnpm shell` / `pnpm play`
+rather than `pnpm --filter shell-steam dev` is what applies it; a bare filter run falls back to
+`apps/shell-steam/.env` and the default game. A real environment variable still wins:
+`STEAM_APP_ID=480 pnpm play steam -G <your-game>`.
+
+**How it works:** Each library's `package.json` has a `"development"` export condition pointing to `src/index.ts`. Vite dev server activates this condition and watches the source files directly.
+
+**Electron shells** are `vite build --watch` + `electron .` (loaded from disk via `file://`, so
+`vite base: './'`). The renderer is intentionally identical to shell-web; only the preload differs
+(it exposes `window.__SHELL__`, and for steam also `window.__STEAM__`).
+
+### Library standalone demos
+
+```bash
+cd libs/gamepad_standardizer && pnpm dev   # → https://localhost:5174
+cd libs/controlwrap && pnpm dev            # → https://localhost:5175
+cd libs/domgameui && pnpm dev              # → https://localhost:5176
+cd libs/domgameui-kit/domvirtualpad && pnpm dev          # → https://localhost:5177
+```
+
+Both also have cross-package HMR — editing `gamepad_standardizer/src/` while running controlwrap's demo will update it too.
+
+**Note:** All dev servers use self-signed HTTPS (required for Gamepad API). Accept the browser cert warning once per port.
+
+---
+
+## Building
+
+```bash
+pnpm build              # builds gamepad_standardizer then controlwrap (turbo handles dep order)
+```
+
+`domgameui` also builds through the same `pnpm build` because its package is workspace-linked; turbo handles the `gamepad_standardizer` → `controlwrap` → `domgameui` order automatically.
+
+### The turbo cache, and the two ways it used to lie
+
+`typecheck` and `test` are cached. A cached result is only honest if its hash changes whenever
+anything it read changes, and until 2026-11-07 that failed in two ways:
+
+- **A library change did not invalidate its dependents.** With `dependsOn: []`, a package's hash
+  covered its own files only, so editing `libs/netkit/framesync` and re-running `pnpm typecheck` replayed
+  the game's old green result. The root `turbo.json` now has a `transit` task (no package defines a
+  script by that name, so it never runs) that `typecheck` and `test` depend on: `transit` depends on
+  `^transit`, which threads every dependency's file hash into the dependent's.
+- **A private game's tasks hashed zero files.** Turbo hashes through the _root_ git index, and the
+  root `.gitignore` excludes every private game — so their source never reached the hash and turbo
+  replayed whatever it cached first, indefinitely. **Every package of a private game needs a
+  `turbo.json`** that `extends: ["//"]` and lists inputs by glob (`"**"`, minus `dist/**`,
+  `node_modules/**`, `.turbo/**`) for `transit`, `build`, `test` and `typecheck`; turbo then reads
+  those files from disk. It lives in the private game's own repository, so the public repo records
+  nothing about it. Check with `npx turbo run test --filter=<pkg> --dry=json`: an `inputs` count of
+  0 means the package is not being hashed.
+
+### A package script never builds another package
+
+`typecheck` and `test` depend on `ready`, a script-less task that is nothing but `^build` ("every
+package this one imports is built"): several packages are resolved through their built
+`dist/` types (`@domgame-netkit/netlobby/server`, `steam_api`, `electron_shell`, `webdirlist/node` have no source
+entry a consumer may use), so a dependency is built before anything that reads it, and turbo's
+cache makes that free the second time. What a package script must not do is build a dependency
+itself. `shell-steam` and `electron_shell` used to (`pnpm deps` inside `build` and `typecheck`),
+which emptied a `dist/` while another task was reading it and surfaced as an intermittent
+`TS5097 … allowImportingTsExtensions` from a file nobody had touched.
+
+The `deps` scripts that remain are for the entry points a person runs by hand — a shell's `dev`
+and `dist` — and go through turbo (`pnpm -w exec turbo run build --filter=…`), so they are ordered
+and cached like everything else. Never add one to a `build`, `test` or `typecheck` script.
+
+A shell compiles a game it does not depend on (the bare `game` import is an alias), so its own
+dependency list says nothing about what that game imports. `apps/*/turbo.json` therefore adds the
+default game's `ready` and `transit` to the shell's `build` and `typecheck`: the game's libraries
+are built first, and a change to them invalidates the shell's cached result. A shell pointed at
+another game with `GAME=` is outside that graph — build that game's dependencies first
+(`pnpm turbo run ready --filter=<game>`).
+
+Each library outputs to its own `dist/`:
+
+- `dist/gamepadStandardizer.mjs` / `dist/controlwrap.mjs` / `dist/domgameui.mjs` — ESM
+- `dist/gamepadStandardizer.js` / `dist/controlwrap.js` / `dist/domgameui.js` — IIFE (for `<script>` CDN usage)
+
+**`.d.ts` emission now works** across the workspace (was disabled in v2):
+
+- `gamepad_standardizer` / `controlwrap` — `vite-plugin-dts` with `rollupTypes: true`; controlwrap
+  also sets `bundledPackages: ['gamepad_standardizer']` so the external re-export bundles instead of
+  producing an empty `.d.ts`.
+- `domgameui` v3 — no more anonymous factory classes (TS4094 gone), so it emits types with plain
+  `tsc -p tsconfig.build.json` → `dist/types/index.d.ts`; `build` runs `vite build && tsc …`.
+
+In dev, downstream TypeScript still resolves types from `src/` via the `development` export condition
+(`customConditions: ["development"]` in `tsconfig.base.json`).
+
+`dist/` is excluded from each sub-repo's `.gitignore` — don't commit built artifacts.
+
+---
+
+## Publishing a web build to Cloudflare R2
+
+```bash
+GAME=multiplay-template pnpm exec turbo run build --filter=shell-web
+node apps/shell-web/scripts/r2-upload.mjs pong-web    # needs `npx wrangler login` once
+```
+
+The script puts every file of `apps/shell-web/dist/` into the bucket with its content type;
+`chunks/` is cached for a year, everything else `no-cache`. Pong lives in bucket `pong-web`, public at
+<https://pub-0f82845c3bf445329b7531874a03c8e6.r2.dev/index.html>; the private game tanks in `tank-web`
+(`GAME=tanks`). A new bucket: `npx wrangler r2 bucket create <name>`, then
+`npx wrangler r2 bucket dev-url enable <name>` for its public `r2.dev` address. An `r2.dev` URL serves no index
+for `/` and is rate-limited: a custom domain on the bucket fixes both. Bump the game's
+package.json `version` before each deploy — online rooms are listed per version
+([online-rooms.md](../../games/multiplay-template/docs/online-rooms.md)).
+
+## npm Publishing
+
+**Do not publish from root.** Publish each library individually:
+
+```bash
+cd libs/gamepad_standardizer
+pnpm publish --no-git-checks
+
+cd libs/controlwrap
+pnpm publish --no-git-checks
+```
+
+Each package's `files` field whitelists only `dist/` (plus `package.json`, `README.md`, `LICENSE`). Source code and demo files are never included.
+
+`controlwrap`'s `workspace:^` dependency on `gamepad_standardizer` is **automatically rewritten** to the real semver (`^x.y.z`) by pnpm on publish.
+
+`@mono/configs` is `private: true` and is never published.
+
+---
+
+---
+
+[↑ root AGENTS.md](../../AGENTS.md)

@@ -1,0 +1,30 @@
+{
+  "name": "@mono/configs",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./prettier.json": "./prettier.json",
+    "./eslint.js": "./eslint.js",
+    "./vitest.base": "./vitest.base.ts",
+    "./vitest-assets-setup": "./vitestAssetsSetup.ts",
+    "./gameResolve": { "types": "./gameResolve.d.mts", "default": "./gameResolve.mjs" },
+    "./gameEnv": { "types": "./gameEnv.d.mts", "default": "./gameEnv.mjs" },
+    "./gamePublic": { "types": "./gamePublic.d.mts", "default": "./gamePublic.mjs" },
+    "./gameTailwind": { "types": "./gameTailwind.d.mts", "default": "./gameTailwind.mjs" },
+    "./gameIdentity": { "types": "./gameIdentity.d.mts", "default": "./gameIdentity.mjs" },
+    "./assetsDir": { "types": "./assetsDir.d.mts", "default": "./assetsDir.mjs" }
+  },
+  "devDependencies": {
+    "eslint-plugin-unicorn": "^72.0.0"
+  },
+  "dependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.65.0",
+    "@typescript-eslint/parser": "^8.65.0",
+    "eslint": "^10.8.0",
+    "eslint-config-prettier": "^10.1.8",
+    "webdirlist": "workspace:*"
+  }
+}

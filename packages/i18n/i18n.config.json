@@ -1,0 +1,11 @@
+{
+	"locales": ["en", "tc"],
+	"defaultLang": "en",
+	"localeNames": {
+		"en": "English",
+		"tc": "繁體中文"
+	},
+	"languageNamesForPrompt": {
+		"tc": "Traditional Chinese (繁體中文, Hong Kong / Taiwan usage)"
+	}
+}

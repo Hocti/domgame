@@ -1,0 +1,38 @@
+{
+	"name": "electron_shell",
+	"version": "0.0.0",
+	"private": true,
+	"type": "commonjs",
+	"description": "Shared electron main-process + preload code for every electron shell",
+	"exports": {
+		".": {
+			"types": "./dist-node/index.d.ts",
+			"default": "./dist-node/index.js"
+		},
+		"./preload": {
+			"types": "./dist-node/preload.d.ts",
+			"default": "./dist-node/preload.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.node.json",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit -p tsconfig.node.json",
+		"clean": "rm -rf dist-node .turbo"
+	},
+	"peerDependencies": {
+		"electron": "*"
+	},
+	"//dependencies": "netlobby is required lazily, only when the player asks to host (src/lobbyServer.ts). It is a real dependency all the same — electron-builder has to pack it — and the `deps` script below builds it first so its types exist before shell-steam typechecks against it. webdirlist is the same story for src/fileBridge.ts, and its `./node` entry is built JS by design (it has no `development` condition), so it must be built before anything imports it.",
+	"dependencies": {
+		"@domgame-netkit/netlobby": "workspace:*",
+		"webdirlist": "workspace:*"
+	},
+	"devDependencies": {
+		"@mono/configs": "workspace:*",
+		"@types/node": "latest",
+		"electron": "^43",
+		"typescript": "latest",
+		"vitest": "^4.1.10"
+	}
+}

@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // No rootDir: the `game` alias below points outside this folder, and with noEmit there is
+    // no output layout to constrain — setting it only produces TS6059 for the game's own files.
+    // Lives here, NOT in tsconfig.base.json: that file is overwritten by `pnpm sync-configs`
+    // from packages/configs/, which has no paths block — it used to silently delete this.
+    // Typecheck only; the real resolution is vite's `game` alias. TS takes the first path
+    // that exists, and either template proves mountGame's shape. The private game is
+    // typechecked by its own package, so it is deliberately absent here.
+    "paths": {
+      "game": [
+        "../../games/multiplay-template/src/index.ts",
+        "../../games/ui-template/src/index.ts"
+      ]
+    }
+  },
+  "include": ["src", "vite.config.ts", "global.d.ts"]
+}

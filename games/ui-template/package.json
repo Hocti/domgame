@@ -1,0 +1,36 @@
+{
+  "name": "ui-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "game": {
+    "title": "UI Template",
+    "description": "A single-player domgameui / controlwrap UI demo.",
+    "themeColor": "#000000"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "rm -rf .turbo"
+  },
+  "dependencies": {
+    "controlwrap": "workspace:*",
+    "domgameui": "workspace:*",
+    "gamepad_fonts": "workspace:*",
+    "gamepad_standardizer": "workspace:*",
+    "i18n": "workspace:*",
+    "platform_env": "workspace:*",
+    "ani-lib": "^1.4.0",
+    "settings_store": "workspace:*"
+  },
+  "devDependencies": {
+    "@mono/configs": "workspace:*",
+    "happy-dom": "^20.11.1",
+    "tailwindcss": "^4",
+    "typescript": "latest",
+    "vitest": "^4.1.10"
+  }
+}

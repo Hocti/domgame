@@ -1,0 +1,68 @@
+import { defineConfig } from 'vite';
+import basicSsl from '@vitejs/plugin-basic-ssl';
+import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { listWorkspacePackages, repoRoot, resolveGame } from '@mono/configs/gameResolve';
+import { gamePublic } from '@mono/configs/gamePublic';
+import { gameTailwind } from '@mono/configs/gameTailwind';
+import { assetsDir } from '@mono/configs/assetsDir';
+import { gameIdentity } from '@mono/configs/gameIdentity';
+
+// Which game this shell mounts. Set by scripts/shell.mjs (`-Game ui-template`) or `GAME=…`.
+// main.ts always imports the bare specifier 'game'; the alias below points it at the choice.
+// The game may live anywhere the workspace can see it, including a private game that is its
+// own mono repo (games/<game>/<package>) and gitignored by this repo.
+const game = resolveGame();
+console.log(`[shell-web] GAME=${game.name}`);
+
+// The game's own name, colours and icons — this shell names no game (@mono/configs/gameResolve
+// → readGameIdentity). A game that declares no icons gets this shell's neutral ones (public/).
+const { identity } = game;
+const icons = identity.icons ?? [
+	{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+	{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+	{ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+];
+
+export default defineConfig({
+	resolve: { alias: { game: game.entry } },
+	// Vite's own hashed output moves out of `assets/`, which belongs entirely to the game's
+	// runtime asset tree below. Otherwise the two share a directory and the generated files.txt
+	// lists every JS chunk as though it were a game asset.
+	build: { assetsDir: 'chunks' },
+	// fs.allow: the game entry is outside this shell's root.
+	server: { host: true, https: {}, port: 5173, fs: { allow: [repoRoot] } },
+	plugins: [
+		basicSsl(),
+		gameIdentity(identity),
+		// Before tailwindcss(): rewrites app.css's game-source marker into an @source for the
+		// resolved game, which a wildcard cannot do for a gitignored private game.
+		gameTailwind(game.dir),
+		tailwindcss(),
+		gamePublic(game.publicDir),
+		// The mounted game's own assets/ tree + its generated files.txt. The game reads that
+		// manifest through platform_env's openAssetDir() — see docs/agent/assets.md.
+		assetsDir(game.assetsDir),
+		VitePWA({
+			registerType: 'autoUpdate',
+			manifest: {
+				name: identity.title,
+				short_name: identity.shortName,
+				description: identity.description,
+				theme_color: identity.themeColor,
+				background_color: identity.backgroundColor,
+				display: 'fullscreen',
+				orientation: 'any',
+				icons,
+			},
+		}),
+	],
+	optimizeDeps: {
+		// Every workspace package, so vite serves each from its own src/ rather than pre-bundling
+		// a copy of it. gamepad_fonts is the reason this matters most: it *installs* a
+		// `<style id="gamepad-fonts-face">` and only the first copy to run wins, so it must never
+		// exist twice. Derived rather than hand-listed — a new workspace package used to get
+		// silently pre-bundled because nobody remembered to add it here.
+		exclude: listWorkspacePackages().map((p) => p.name),
+	},
+});

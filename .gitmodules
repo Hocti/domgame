@@ -1,0 +1,32 @@
+[submodule "libs/controlwrap"]
+	path = libs/controlwrap
+	url = https://github.com/Hocti/domgameui-controlwrap.git
+	branch = main
+[submodule "libs/domgameui"]
+	path = libs/domgameui
+	url = https://github.com/Hocti/domgameui.git
+	branch = claude-rewrite
+[submodule "libs/gamepad_standardizer"]
+	path = libs/gamepad_standardizer
+	url = https://github.com/Hocti/domgameui-gamepad-standardizer.git
+	branch = dev
+[submodule "libs/webdirlist"]
+	path = libs/webdirlist
+	url = https://github.com/Hocti/domgame-webdirlist.git
+	branch = master
+[submodule "libs/netkit"]
+	path = libs/netkit
+	url = https://github.com/Hocti/domgame-netkit.git
+	branch = main
+[submodule "libs/gamepad_fonts"]
+	path = libs/gamepad_fonts
+	url = https://github.com/Hocti/domgameui-gamepad-fonts.git
+	branch = main
+[submodule "libs/steam_api"]
+	path = libs/steam_api
+	url = https://github.com/Hocti/domgame-steam-api.git
+	branch = main
+[submodule "libs/domgameui-kit"]
+	path = libs/domgameui-kit
+	url = https://github.com/Hocti/domgameui-kit.git
+	branch = main

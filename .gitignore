@@ -1,0 +1,37 @@
+node_modules/
+dist/
+.play-state.json
+.turbo/
+*.log
+.DS_Store
+.claude/
+dist-electron/
+dist-node/
+
+# games/ is private by default. A real game lives in games/<name>/ with its own git repo
+# inside; this repo is public and must not even record a gitlink pointing at it. Written as a
+# whitelist on purpose: the public templates are listed one by one, so a new game is safe the
+# moment the folder exists. The old blacklist form was one deleted line away from publishing a
+# whole private game, and that line did get deleted. See AGENTS.md → Git Architecture.
+/games/*
+!/games/AGENTS.md
+!/games/*-template/
+
+# Unfinished work, its own private repo, outside the pnpm workspace — docs/agent/git.md.
+/experiments/
+
+# A game's .env carries its private ids (STEAM_APP_ID) and lives beside the game, not in the
+# shell — @mono/configs/gameEnv. The .example next to it is the tracked one. Listed after the
+# whitelist above on purpose: the last matching pattern wins, so this re-ignores .env inside a
+# re-included template.
+.env
+!.env.example
+
+# Valve's Steamworks SDK redistributables (steam_api64.dll and friends), which
+# steamworks-ffi-node loads at runtime. Downloading them needs a Steamworks account and
+# their licence forbids redistribution, so every developer supplies their own copy —
+# see apps/shell-steam/README.md.
+steamworks_sdk/
+
+# Owner-only notes and PROGRESS, a private repo of their own — docs/agent/git.md.
+/notes/

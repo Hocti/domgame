@@ -1,0 +1,50 @@
+{
+	"name": "shell-steam",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Electron + Steam shell — mounts whichever game GAME names",
+	"author": "Example Studio <dev@example.com>",
+	"type": "commonjs",
+	"main": "dist-electron/main.js",
+	"scripts": {
+		"deps": "pnpm -w exec turbo run build --filter=steam_api --filter=webdirlist --filter=electron_shell",
+		"prepare-env": "node scripts/prepare-shell-env.mjs",
+		"dev": "pnpm prepare-env && pnpm deps && rm -rf dist-electron && tsc -p tsconfig.electron.json && concurrently -k \"vite\" \"wait-on http-get://localhost:5179 && electron . --dev-server=http://localhost:5179\"",
+		"dev:file": "pnpm prepare-env && pnpm deps && vite build && rm -rf dist-electron && tsc -p tsconfig.electron.json && concurrently -k \"vite build --watch\" \"electron .\"",
+		"build": "pnpm prepare-env && vite build && rm -rf dist-electron && tsc -p tsconfig.electron.json",
+		"start": "pnpm prepare-env && electron .",
+		"dist": "pnpm deps && pnpm build && node scripts/dist.mjs",
+		"dist:win": "pnpm deps && pnpm build && node scripts/dist.mjs --win",
+		"dist:mac": "pnpm deps && pnpm build && node scripts/dist.mjs --mac",
+		"dist:linux": "pnpm deps && pnpm build && node scripts/dist.mjs --linux",
+		"dist:all": "pnpm deps && pnpm build && node scripts/dist.mjs -wml",
+		"dist:remote": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml",
+		"dist:remote:win": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml --win",
+		"dist:remote:mac": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml --mac",
+		"dist:remote:linux": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml --linux",
+		"dist:remote:all": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml -wml",
+		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
+		"clean": "rm -rf dist dist-electron release .turbo"
+	},
+	"_comment": "No dependency on any game: vite aliases the bare `game` import to an absolute path resolved by @mono/configs/gameResolve, so the shell stays game-agnostic (and never has to know about a private game under games/).",
+	"dependencies": {
+		"electron_shell": "workspace:*",
+		"steam_api": "workspace:*"
+	},
+	"optionalDependencies": {
+		"steamworks-ffi-node": "^0.12"
+	},
+	"devDependencies": {
+		"@mono/configs": "workspace:*",
+		"webdirlist": "workspace:*",
+		"@tailwindcss/vite": "^4",
+		"@types/node": "latest",
+		"concurrently": "^9",
+		"electron": "^43",
+		"electron-builder": "^26",
+		"tailwindcss": "^4",
+		"typescript": "latest",
+		"vite": "latest",
+		"wait-on": "^8"
+	}
+}

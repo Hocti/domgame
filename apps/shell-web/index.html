@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+		<!-- %GAME_…% placeholders are the mounted game's identity (@mono/configs/gameIdentity) -->
+		<meta name="theme-color" content="%GAME_THEME_COLOR%" />
+		<meta name="description" content="%GAME_DESCRIPTION%" />
+		<title>%GAME_TITLE%</title>
+	</head>
+	<body style="margin: 0; background: %GAME_BACKGROUND_COLOR%; overflow: hidden">
+		<!-- dvh, not vh: on a phone `100vh` is the height with the browser's bars hidden, so the
+		     bottom of the game sits under them and cannot be scrolled to. -->
+		<div id="app" style="width: 100vw; height: 100dvh"></div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
+</html>

@@ -1,0 +1,20 @@
+packages:
+  # libs/ = standalone published libraries, each with its own git repo (see AGENTS.md)
+  - "libs/*"
+  # A library repo may hold several packages one level down and no package.json of its own
+  # (libs/netkit/netplay, libs/netkit/netlobby, …), the same shape as a mono-repo game below.
+  - "libs/*/*"
+  # packages/ = workspace-only internal packages, versionless, never published
+  - "packages/*"
+  # apps/ = the shells only (web / electron+steam)
+  - "apps/*"
+  # games/ = the games a shell can mount
+  - "games/*"
+  # A game may itself be a mono repo: games/<game>/ is that game's own git root and holds no
+  # package.json, its real packages sit one level deeper (games/<game>/game, games/<game>/test_repo).
+  # Directories without a package.json are simply skipped, so this glob is free for flat games.
+  - "games/*/*"
+  # A sub-package that must stay standalone (its own deps, its own node_modules, no workspace
+  # links) is excluded by path, and installed with `pnpm install --ignore-workspace` from inside
+  # its folder, e.g.:
+  #- "!games/<game>/<standalone-package>"

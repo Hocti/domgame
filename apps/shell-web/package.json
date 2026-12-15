@@ -1,0 +1,27 @@
+{
+  "name": "shell-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deps": "pnpm -w exec turbo run build --filter=webdirlist",
+    "dev": "pnpm deps && vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "gen-icons": "tsx scripts/gen-icons.mts",
+    "clean": "rm -rf dist .turbo"
+  },
+  "_comment": "No dependency on any game: vite aliases the bare `game` import to an absolute path resolved by @mono/configs/gameResolve, so the shell stays game-agnostic",
+  "devDependencies": {
+    "@mono/configs": "workspace:*",
+    "webdirlist": "workspace:*",
+    "@tailwindcss/vite": "^4",
+    "@vitejs/plugin-basic-ssl": "latest",
+    "tailwindcss": "^4",
+    "tsx": "^4",
+    "typescript": "latest",
+    "vite": "latest",
+    "vite-plugin-pwa": "^1.3.0"
+  }
+}

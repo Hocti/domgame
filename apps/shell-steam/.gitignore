@@ -1,0 +1,5 @@
+release
+dist-electron
+.env
+.env.generated
+steam_appid.txt

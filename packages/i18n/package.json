@@ -1,0 +1,31 @@
+{
+	"name": "i18n",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"extract": "node ./scripts/extract.mjs",
+		"translate": "node ./scripts/translate.mjs",
+		"import": "node ./scripts/importCSV.mjs",
+		"sync": "node ./scripts/sync.mjs",
+		"test": "vitest run --passWithNoTests",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"clean": "rm -rf .turbo"
+	},
+	"dependencies": {
+		"i18next": "^25.7.2"
+	},
+	"devDependencies": {
+		"@mono/configs": "workspace:*",
+		"csv-parse": "^6.1.0",
+		"glob": "^11.0.0",
+		"happy-dom": "^20.11.1",
+		"i18next-parser": "^9.3.0",
+		"json-2-csv": "^5.5.10",
+		"typescript": "latest",
+		"vitest": "^4.1.10"
+	}
+}
