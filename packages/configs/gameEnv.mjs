@@ -19,7 +19,7 @@ import path from 'node:path';
 import { repoRoot, resolveGame } from './gameResolve.mjs';
 
 /** `games/` itself — a game directly under it has no private repo root to inherit from. */
-const GAMES_ROOT = path.join(repoRoot, 'games');
+const GAMES_ROOT = repoRoot && path.join(repoRoot, 'games');
 
 /**
  * Minimal KEY=VALUE `.env` parser: `#` comments, blank lines, optional surrounding quotes.
@@ -56,7 +56,7 @@ export function parseEnvFile(file) {
 export function gameConfigDirs(game = resolveGame()) {
 	const dirs = [];
 	const parent = path.dirname(game.dir);
-	if (parent !== GAMES_ROOT && parent.startsWith(repoRoot + path.sep)) dirs.push(parent);
+	if (!game.external && parent !== GAMES_ROOT && parent.startsWith(repoRoot + path.sep)) dirs.push(parent);
 	dirs.push(game.dir);
 	return dirs;
 }

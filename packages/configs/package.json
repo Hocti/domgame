@@ -13,6 +13,7 @@
     "./gameResolve": { "types": "./gameResolve.d.mts", "default": "./gameResolve.mjs" },
     "./gameEnv": { "types": "./gameEnv.d.mts", "default": "./gameEnv.mjs" },
     "./gamePublic": { "types": "./gamePublic.d.mts", "default": "./gamePublic.mjs" },
+    "./gameImports": { "types": "./gameImports.d.mts", "default": "./gameImports.mjs" },
     "./gameTailwind": { "types": "./gameTailwind.d.mts", "default": "./gameTailwind.mjs" },
     "./gameIdentity": { "types": "./gameIdentity.d.mts", "default": "./gameIdentity.mjs" },
     "./cdnModules": { "types": "./cdnModules.d.mts", "default": "./cdnModules.mjs" },

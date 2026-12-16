@@ -641,6 +641,110 @@ importers:
         specifier: ^72.0.0
         version: 72.0.0(eslint@10.8.0(jiti@2.6.1))
 
+  packages/domgame:
+    dependencies:
+      '@domgame-netkit/framesync':
+        specifier: workspace:^
+        version: link:../../libs/netkit/framesync
+      '@domgame-netkit/modelstategame':
+        specifier: workspace:^
+        version: link:../../libs/netkit/modelstategame
+      '@domgame-netkit/netdir':
+        specifier: workspace:^
+        version: link:../../libs/netkit/netdir
+      '@domgame-netkit/netlobby':
+        specifier: workspace:^
+        version: link:../../libs/netkit/netlobby
+      '@domgame-netkit/netplay':
+        specifier: workspace:^
+        version: link:../../libs/netkit/netplay
+      '@domgame-netkit/netsignal':
+        specifier: workspace:^
+        version: link:../../libs/netkit/netsignal
+      '@domgame-netkit/rollback':
+        specifier: workspace:^
+        version: link:../../libs/netkit/rollback
+      '@domgame-netkit/state-presenter':
+        specifier: workspace:^
+        version: link:../../libs/netkit/state-presenter
+      '@mono/configs':
+        specifier: workspace:*
+        version: link:../configs
+      '@tailwindcss/vite':
+        specifier: ^4
+        version: 4.2.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))
+      '@vitejs/plugin-basic-ssl':
+        specifier: latest
+        version: 2.3.0(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))
+      connectpanel:
+        specifier: workspace:*
+        version: link:../../libs/domgameui-kit/connectpanel
+      controlwrap:
+        specifier: workspace:^
+        version: link:../../libs/controlwrap
+      domgameui:
+        specifier: workspace:^
+        version: link:../../libs/domgameui
+      domvirtualpad:
+        specifier: workspace:*
+        version: link:../../libs/domgameui-kit/domvirtualpad
+      electron:
+        specifier: ^43
+        version: 43.2.0
+      electron_shell:
+        specifier: workspace:*
+        version: link:../electron_shell
+      gamepad_fonts:
+        specifier: workspace:^
+        version: link:../../libs/gamepad_fonts
+      gamepad_standardizer:
+        specifier: workspace:^
+        version: link:../../libs/gamepad_standardizer
+      i18n:
+        specifier: workspace:*
+        version: link:../i18n
+      netlobby_steam:
+        specifier: workspace:*
+        version: link:../netlobby_steam
+      platform_env:
+        specifier: workspace:*
+        version: link:../platform_env
+      rollup-plugin-visualizer:
+        specifier: ^7.3.0
+        version: 7.3.0(rolldown@1.5.0)(rollup@4.71.0)
+      roompanel:
+        specifier: workspace:*
+        version: link:../../libs/domgameui-kit/roompanel
+      settings_store:
+        specifier: workspace:*
+        version: link:../settings_store
+      steam_api:
+        specifier: workspace:*
+        version: link:../steam_api
+      tailwindcss:
+        specifier: ^4
+        version: 4.2.4
+      utils:
+        specifier: workspace:*
+        version: link:../utils
+      vite:
+        specifier: latest
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0)
+      vite-plugin-pwa:
+        specifier: ^1.3.0
+        version: 1.3.0(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))(workbox-build@7.4.1)(workbox-window@7.4.1)
+      webdirlist:
+        specifier: workspace:^
+        version: link:../../libs/webdirlist
+    devDependencies:
+      vitest:
+        specifier: ^4.1.10
+        version: 4.1.10(@types/node@26.6.12)(happy-dom@20.11.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(tsx@4.23.1)(yaml@2.9.0))
+    optionalDependencies:
+      steamworks-ffi-node:
+        specifier: ^0.12
+        version: 0.12.0
+
   packages/electron_shell:
     dependencies:
       '@domgame-netkit/netlobby':

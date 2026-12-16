@@ -4,7 +4,8 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { listWorkspacePackages, repoRoot, resolveGame } from '@mono/configs/gameResolve';
+import { resolveGame, sourcePackageNames } from '@mono/configs/gameResolve';
+import { gameImports } from '@mono/configs/gameImports';
 import { gamePublic } from '@mono/configs/gamePublic';
 import { gameTailwind } from '@mono/configs/gameTailwind';
 import { assetsDir } from '@mono/configs/assetsDir';
@@ -44,10 +45,11 @@ export default defineConfig({
 		sourcemap: sizeReport,
 	},
 	// fs.allow: the game entry is outside this shell's root.
-	server: { host: true, https: {}, port: 5173, fs: { allow: [repoRoot] } },
+	server: { host: true, https: {}, port: 5173, fs: { allow: game.serveRoots } },
 	plugins: [
 		basicSsl(),
 		gameIdentity(identity),
+		gameImports(game),
 		// Before tailwindcss(): rewrites app.css's game-source marker into an @source for the
 		// resolved game, which a wildcard cannot do for a gitignored private game.
 		gameTailwind(game.dir),
@@ -75,7 +77,7 @@ export default defineConfig({
 			visualizer({
 				filename: path.join(game.output.sizeReport, 'index.html'),
 				title: `${identity.title}: JS bundle size`,
-				projectRoot: repoRoot,
+				projectRoot: game.serveRoots[0],
 				sourcemap: true,
 			}),
 	],
@@ -85,6 +87,6 @@ export default defineConfig({
 		// `<style id="gamepad-fonts-face">` and only the first copy to run wins, so it must never
 		// exist twice. Derived rather than hand-listed — a new workspace package used to get
 		// silently pre-bundled because nobody remembered to add it here.
-		exclude: listWorkspacePackages().map((p) => p.name),
+		exclude: sourcePackageNames(),
 	},
 });

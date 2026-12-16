@@ -1,4 +1,7 @@
-export declare const repoRoot: string;
+/** The workspace root; null in an installed `@hocti/domgame` package. */
+export declare const repoRoot: string | null;
+/** The `@hocti/domgame` package directory: every framework module resolves from here. */
+export declare const frameworkRoot: string;
 export declare const DEFAULT_GAME: string;
 
 export interface WorkspacePackage {
@@ -67,9 +70,15 @@ export interface ResolvedGame {
 		/** `index.html` is the report, `build/` the build it measured */
 		sizeReport: string;
 	};
+	/** true for a game outside the workspace, named by `GAME_DIR` */
+	external: boolean;
+	/** every directory a dev server has to be allowed to serve files from */
+	serveRoots: string[];
 }
 
 export declare function listWorkspacePackages(): WorkspacePackage[];
+/** Packages a dev server serves from source: `optimizeDeps.exclude`. */
+export declare function sourcePackageNames(): string[];
 export declare function listGames(): WorkspacePackage[];
 export declare function isGameMarker(value: unknown): boolean;
 export declare function readGameIdentity(pkg: WorkspacePackage['pkg']): GameIdentity;

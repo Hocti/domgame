@@ -6,7 +6,7 @@ build/dev time; only one game is ever bundled.
 
 ```
 libs/       standalone npm libraries, each with its own git repo
-packages/   workspace-only, private, never published
+packages/   workspace-only, private, never published — except what `packages/domgame` carries to npm
 games/      the template games (multiplay-template ★, ui-template) — each with its own assets/
 apps/       the two shells — game-agnostic
 docs/       plans and this guide's detail files
@@ -35,6 +35,7 @@ Load only what the task needs. Each file is self-contained.
 | hosting your own game, joining by address, browsing a directory                                          | [games/multiplay-template/docs/self-hosting.md](games/multiplay-template/docs/self-hosting.md)    |
 | **online rooms from a browser build** — WebRTC between players, no game server                           | [games/multiplay-template/docs/online-rooms.md](games/multiplay-template/docs/online-rooms.md)    |
 | `libs/webdirlist` specifically                                                                           | [libs/webdirlist/AGENTS.md](libs/webdirlist/AGENTS.md)                                            |
+| **the `@hocti/domgame` npm package** — `domgame create`, a game outside the workspace, packing and publishing | [docs/agent/domgame-package.md](docs/agent/domgame-package.md) |
 | forking this repo into a real game                                                                       | [docs/template-guide.md](docs/template-guide.md)                                                  |
 
 Each `libs/*` package also has its own `AGENTS.md`.
@@ -196,6 +197,18 @@ These hold everywhere. Everything else is detail in the files above.
     confirm first in this match* (rule 26). This is the domgameui local-multiplayer convention for
     every game; the code is controlwrap's `localSeats()` / `localSeatOf()` (`code`, `defaultName`,
     and a fixed storage `slot`). Tanks: `screens/labels.ts` + `PlayerNamesPanel`.
+29. **Every doc written for the owner is Traditional Chinese HTML that an ADHD reader finishes.**
+    (owner, 2026-12-16) Assume the reader leaves the moment it gets dull. Conclusion first, cut
+    hard, one screen per section, and give every section its own hook: something to click, a
+    picture, a progress bar, a question before its answer. A hook must carry the content, never
+    decorate it. Agent-facing docs (`AGENTS.md`, `docs/agent/`, package READMEs,
+    `notes/PROGRESS.md`) stay short English Markdown.
+30. **One npm package for game makers: `@hocti/domgame`.** (owner, 2026-12-16) Everything a game needs
+    that is not already a library on npm goes out inside that one package, never as a new package
+    of its own. The libraries in `libs/` stay as they are, and so does developing a game under
+    `games/`: `@hocti/domgame` is an additional way in, not a migration. `domgame create` starts by
+    asking which versions to make (Web / PWA, Desktop / Steam), and more than one may be chosen.
+    → [docs/agent/domgame-package.md](docs/agent/domgame-package.md)
 
 ---
 

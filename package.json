@@ -12,6 +12,7 @@
     "check:paths": "node scripts/check-paths.mjs",
     "check:public": "node scripts/check-public.mjs",
     "publish:libs": "node scripts/publish-libs.mjs",
+    "pack:domgame": "node scripts/pack-domgame.mjs",
     "lockfile:public": "node scripts/lockfile-public.mjs",
     "typecheck": "turbo run typecheck",
     "sync-configs": "node scripts/sync-configs.mjs",

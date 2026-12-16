@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
-import { listWorkspacePackages, repoRoot, resolveGame } from '@mono/configs/gameResolve';
+import { resolveGame, sourcePackageNames } from '@mono/configs/gameResolve';
+import { gameImports } from '@mono/configs/gameImports';
 import { gamePublic } from '@mono/configs/gamePublic';
 import { gameTailwind } from '@mono/configs/gameTailwind';
 import { assetsDir } from '@mono/configs/assetsDir';
@@ -19,7 +20,7 @@ export default defineConfig({
 	// `pnpm dev` serves the renderer from here and electron loads the URL instead of a file.
 	// Plain http (not shell-web's self-signed https) so electron needs no cert exception.
 	// fs.allow: the game entry is outside this shell's root.
-	server: { port: 5179, strictPort: true, fs: { allow: [repoRoot] } },
+	server: { port: 5179, strictPort: true, fs: { allow: game.serveRoots } },
 	resolve: { alias: { game: game.entry } },
 	// assetsDir: vite's own hashed output moves out of `assets/`, which belongs entirely to the
 	// game's runtime asset tree that the `assetsDir()` plugin copies there.
@@ -32,6 +33,7 @@ export default defineConfig({
 	// background come from the game, never from this shell.
 	plugins: [
 		gameIdentity(game.identity),
+		gameImports(game),
 		gameTailwind(game.dir),
 		tailwindcss(),
 		gamePublic(game.publicDir),
@@ -43,6 +45,6 @@ export default defineConfig({
 		// `<style id="gamepad-fonts-face">` and only the first copy to run wins, so it must never
 		// exist twice. Derived rather than hand-listed — a new workspace package used to get
 		// silently pre-bundled because nobody remembered to add it here.
-		exclude: listWorkspacePackages().map((p) => p.name),
+		exclude: sourcePackageNames(),
 	},
 });

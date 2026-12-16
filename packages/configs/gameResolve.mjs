@@ -10,8 +10,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Repo root — this file lives at <root>/packages/configs/. */
-export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * The workspace root, or null in an installed `@hocti/domgame` package, where this file lives at
+ * `<@hocti/domgame>/node_modules/@mono/configs/` and there is no workspace.
+ */
+export const repoRoot = (() => {
+	const root = path.resolve(here, '..', '..');
+	return fs.existsSync(path.join(root, 'pnpm-workspace.yaml')) ? root : null;
+})();
+
+/**
+ * The directory every framework module can be resolved from: the `@hocti/domgame` package. A game
+ * outside the workspace declares one dependency, `@hocti/domgame`, so its imports of `controlwrap`,
+ * `platform_env` and the rest are resolved from here (see gameImports.mjs).
+ */
+export const frameworkRoot = repoRoot ? path.join(repoRoot, 'packages', 'domgame') : path.resolve(here, '..', '..', '..');
 
 /**
  * Where workspace packages live: the `packages:` globs of pnpm-workspace.yaml, read rather than
@@ -22,6 +37,7 @@ export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)
  * itself and its real packages are found one level down.
  */
 function readWorkspaceGlobs() {
+	if (!repoRoot) return { include: [], exclude: new Set() };
 	const text = fs.readFileSync(path.join(repoRoot, 'pnpm-workspace.yaml'), 'utf8');
 	const block = /^packages:\s*\n((?:[ \t]+.*\n?|\s*\n)*)/m.exec(text)?.[1] ?? '';
 	const globs = [...block.matchAll(/^\s*-\s*["']?([^"'\s#]+)["']?/gm)].map((m) => m[1]);
@@ -82,6 +98,26 @@ export function listWorkspacePackages() {
 	}
 	cache = out.sort((a, b) => a.name.localeCompare(b.name));
 	return cache;
+}
+
+/**
+ * Names of the packages a dev server must serve as they are rather than pre-bundle: the ones
+ * that ship TypeScript source. In the workspace that is every package; in an installed `@hocti/domgame`
+ * it is the source packages it carries. Everything else there is built JavaScript, and has to be
+ * pre-bundled with the rest so that one copy of `lit-html` and one of `gamepad_fonts` exists:
+ * `gamepad_fonts` installs a `<style id="gamepad-fonts-face">` and only the first copy to run
+ * wins, and a lit directive from a second `lit-html` throws on its first render.
+ */
+export function sourcePackageNames() {
+	if (repoRoot) return listWorkspacePackages().map((p) => p.name);
+	const carried = path.join(frameworkRoot, 'node_modules');
+	const shipsSource = (value) =>
+		typeof value === 'string' ? /(?<!\.d)\.m?ts$/.test(value) : Object.values(value ?? {}).some(shipsSource);
+	return dirsAtDepth(carried, 1)
+		.flatMap((dir) => (path.basename(dir).startsWith('@') ? dirsAtDepth(dir, 1) : [dir]))
+		.map((dir) => readJSON(path.join(dir, 'package.json')))
+		.filter((pkg) => pkg?.name && shipsSource(pkg.exports))
+		.map((pkg) => pkg.name);
 }
 
 /**
@@ -171,8 +207,19 @@ function gameOutput(dir) {
 }
 
 /**
- * Resolve a game by package name or directory name.
- * Returns `{ name, dir, entry, publicDir, assetsDir, identity }` — `entry` is absolute, so a shell can
+ * A game in a folder of its own, outside the workspace: `GAME_DIR` names it. That is how the
+ * `domgame` CLI mounts the project it is run in, and `pnpm shell -Game <path>` uses it too.
+ */
+function externalGame(dir) {
+	const pkg = readJSON(path.join(dir, 'package.json'));
+	if (!pkg?.name) throw new Error(`[gameResolve] GAME_DIR=${dir} holds no package.json with a name`);
+	return { name: pkg.name, dir, relDir: dir.split(path.sep).join('/'), pkg };
+}
+
+/**
+ * Resolve a game by package name or directory name; with no name, `GAME_DIR` (a game outside the
+ * workspace) wins over `GAME`.
+ * Returns `{ name, dir, entry, publicDir, assetsDir, identity, … }` — `entry` is absolute, so a shell can
  * alias to it without needing a node_modules symlink; `publicDir` is `<dir>/public` when it
  * exists (files that must not go through the JS module graph, served as-is), else null;
  * `assetsDir` is `<dir>/assets` when it exists — the game's own runtime asset tree, listed at
@@ -183,7 +230,9 @@ function gameOutput(dir) {
  * other game's audio into its build, and "what is in `characters/`?" would answer with somebody
  * else's characters.
  */
-export function resolveGame(name = process.env.GAME || DEFAULT_GAME) {
+export function resolveGame(name) {
+	if (name === undefined && process.env.GAME_DIR) return describeGame(externalGame(path.resolve(process.env.GAME_DIR)), true);
+	name ??= process.env.GAME || DEFAULT_GAME;
 	const games = listGames();
 	const hit =
 		games.find((p) => p.name === name) ??
@@ -196,6 +245,10 @@ export function resolveGame(name = process.env.GAME || DEFAULT_GAME) {
 		throw new Error(`[gameResolve] unknown game '${name}' — available: ${available}`);
 	}
 
+	return describeGame(hit, false);
+}
+
+function describeGame(hit, external) {
 	const entry = entryOf(hit);
 	if (!fs.existsSync(entry)) {
 		throw new Error(`[gameResolve] game '${hit.name}' has no entry at ${entry}`);
@@ -219,5 +272,9 @@ export function resolveGame(name = process.env.GAME || DEFAULT_GAME) {
 		assetsDir: fs.existsSync(assetsDir) ? assetsDir : null,
 		output: gameOutput(hit.dir),
 		identity,
+		external,
+		// The workspace when there is one; an external game's own folder holds its node_modules,
+		// and with them an installed `@hocti/domgame`.
+		serveRoots: [...new Set([repoRoot, hit.dir, fs.realpathSync(frameworkRoot)].filter(Boolean))],
 	};
 }

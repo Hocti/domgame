@@ -45,6 +45,7 @@ domgame/                       # root git
 │   └── webdirlist/            webdirlist           — npm library (directory listing: manifest or fs)
 ├── packages/                  # workspace-only, private, never published, root-git tracked
 │   ├── configs/               @mono/configs   — shared tsconfig, eslint, prettier
+│   ├── domgame/               @hocti/domgame  — the one npm package for game makers: CLI + what `pnpm pack:domgame` assembles → domgame-package.md
 │   ├── electron_shell/        electron_shell  — main-process + preload code every electron shell shares
 │   ├── steam_api/             steam_api       — Steamworks for Electron as plain JSON (main + renderer halves)
 │   ├── netlobby_steam/        netlobby_steam  — netlobby over Steam lobbies, through steam_api's bridge
@@ -139,6 +140,9 @@ optimizeDeps: {
 }
 ```
 
+A game in a folder outside the workspace is named by `GAME_DIR` instead, and its framework imports
+are resolved from the `@hocti/domgame` package → [domgame-package.md](domgame-package.md).
+
 Three consequences worth knowing:
 
 - **A shell declares no dependency on any game.** That is what lets the public repo mount a
@@ -147,7 +151,7 @@ Three consequences worth knowing:
   merges the game's own `.env` into the child's environment (`@mono/configs/gameEnv`) so the
   Steam appid and the installer identity travel with the game rather than with the shell.
 - **`optimizeDeps.exclude` is derived, not hand-listed.** Every workspace package must be served
-  from its own `src/`; `gamepad_fonts` in particular installs a `<style id="gamepad-fonts-face">`
+  from its own `src/` (`sourcePackageNames()`); `gamepad_fonts` in particular installs a `<style id="gamepad-fonts-face">`
   and only the first copy to run wins, so a second pre-bundled copy silently breaks glyphs.
 - **Files loaded by path at runtime live in `<game>/assets/`**, not in a package's `src/`, and are
   reached through `platform_env`'s `assets()` / `assetUrl()`. One tree per game;

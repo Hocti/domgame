@@ -9,6 +9,7 @@
 // Examples:
 //   pnpm shell -F shell-web -Game ui-template            # dev shell-web with the UI template
 //   pnpm shell -F shell-web -Game <your-game>            # dev shell-web with a private game
+//   pnpm shell -F shell-web -Game ../my-game             # a game in a folder outside the workspace
 //   pnpm shell -F shell-web --build                      # production build, default game
 //   pnpm shell -F shell-web -Game ui-template --report   # what the JS bundle's bytes are spent on
 //   pnpm shell --filter shell-steam --game ui-template
@@ -51,9 +52,14 @@ if (report && shell !== 'shell-web') {
 
 // Fail here rather than deep inside a vite build with an unresolvable import, and say what
 // the available games actually are.
+// A path rather than a name: a game outside the workspace (the kind `domgame create` makes),
+// mounted against this workspace's source instead of an installed `@hocti/domgame`.
+const outside = /^\.|[\\/]/.test(game) && fs.existsSync(path.join(path.resolve(game), 'package.json'));
+if (outside) process.env.GAME_DIR = path.resolve(game);
+
 let resolved;
 try {
-	resolved = resolveGame(game);
+	resolved = outside ? resolveGame() : resolveGame(game);
 } catch (err) {
 	console.error(String(err.message ?? err));
 	console.error(
@@ -107,7 +113,7 @@ if (running) {
 // what drags controlwrap/domgameui/… into the build for a game the shell has never heard of.
 //
 // Dev needs none of this: the dev server resolves those same packages to their src/.
-const filters = build ? ['--filter', `${shell}...`, '--filter', `${resolved.name}...`] : ['--filter', shell];
+const filters = build ? ['--filter', `${shell}...`, '--filter', `${outside ? '@hocti/domgame' : resolved.name}...`] : ['--filter', shell];
 
 // The game's own config, from its repo. Spread *under* process.env: a real environment
 // variable still wins, so `STEAM_APP_ID=480 pnpm play steam` overrides for one run — the same

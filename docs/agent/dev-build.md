@@ -182,7 +182,13 @@ which the tarball does not carry, and a consumer's vite dev server would follow 
 
 `@domgame-netkit` is an npm organisation; publishing a netkit package needs membership of it.
 
-`@mono/configs` is `private: true` and is never published.
+`@mono/configs` is `private: true` and is never published on its own.
+
+The `@hocti/domgame` package is packed and published differently: [domgame-package.md](domgame-package.md).
+
+A library's ES build must leave every sub-path of an external dependency external too (`/^lit-html(\/|$)/`,
+not `'lit-html'`). `domgameui@3.0.0` inlined lit's production `directives/repeat.js` beside an external
+`lit-html`; a consumer's vite dev server loads lit's development build, and the first menu render threw.
 
 ---
 
