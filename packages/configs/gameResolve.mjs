@@ -159,6 +159,17 @@ function entryOf({ dir, pkg }) {
 	return path.resolve(dir, rel);
 }
 
+/** Where a shell writes what it builds from a game: always inside that game's own folder. */
+function gameOutput(dir) {
+	const electron = path.join(dir, 'dist-electron');
+	return {
+		web: path.join(dir, 'dist'),
+		electronRenderer: path.join(electron, 'renderer'),
+		electronRelease: path.join(electron, 'release'),
+		sizeReport: path.join(dir, 'size-report'),
+	};
+}
+
 /**
  * Resolve a game by package name or directory name.
  * Returns `{ name, dir, entry, publicDir, assetsDir, identity }` — `entry` is absolute, so a shell can
@@ -206,6 +217,7 @@ export function resolveGame(name = process.env.GAME || DEFAULT_GAME) {
 		entry,
 		publicDir: fs.existsSync(publicDir) ? publicDir : null,
 		assetsDir: fs.existsSync(assetsDir) ? assetsDir : null,
+		output: gameOutput(hit.dir),
 		identity,
 	};
 }

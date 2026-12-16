@@ -15,6 +15,7 @@
     "./gamePublic": { "types": "./gamePublic.d.mts", "default": "./gamePublic.mjs" },
     "./gameTailwind": { "types": "./gameTailwind.d.mts", "default": "./gameTailwind.mjs" },
     "./gameIdentity": { "types": "./gameIdentity.d.mts", "default": "./gameIdentity.mjs" },
+    "./cdnModules": { "types": "./cdnModules.d.mts", "default": "./cdnModules.mjs" },
     "./assetsDir": { "types": "./assetsDir.d.mts", "default": "./assetsDir.mjs" }
   },
   "devDependencies": {

@@ -23,8 +23,8 @@ export default defineConfig({
 	resolve: { alias: { game: game.entry } },
 	// assetsDir: vite's own hashed output moves out of `assets/`, which belongs entirely to the
 	// game's runtime asset tree that the `assetsDir()` plugin copies there.
-	build: { outDir: 'dist', emptyOutDir: true, assetsDir: 'chunks' },
-	// The game's assets tree is copied into dist/assets so the packaged file:// page can load it;
+	build: { outDir: game.output.electronRenderer, emptyOutDir: true, assetsDir: 'chunks' },
+	// The game's assets tree is copied into the build so the packaged file:// page can load it;
 	// the listing itself comes from the main process reading the real directory, not files.txt.
 	// gameTailwind before tailwindcss(): it rewrites app.css's game-source marker into an
 	// @source for the resolved game, which a wildcard cannot do for a gitignored private game.

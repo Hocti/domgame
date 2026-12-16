@@ -6,7 +6,7 @@
 // the arrow cluster belongs to the system, never to a claimed player. (Escape is always
 // reserved regardless of the flag.)
 import { ControlWrap, GamepadMaster, ProfileMapping } from 'controlwrap';
-import { addLocalOverrides, configureDB, configureLocalOverrides } from 'gamepad_standardizer';
+import { addLocalOverrides, configureLocalOverrides } from 'gamepad_standardizer';
 import padOverrides from 'gamepad_standardizer/local_override.txt?raw';
 
 /**
@@ -17,13 +17,7 @@ import padOverrides from 'gamepad_standardizer/local_override.txt?raw';
 export const profiles = new ProfileMapping('game2:profiles:v1');
 
 export function initInput(): void {
-	// Bundled SDL controller DB, not the default runtime download from GitHub: a shipped game
-	// should not need the network to start, and file:// blocks the fetch outright. Only
-	// non-standard pads consult it. See games/multiplay-template/src/input.ts.
-	configureDB({ mode: 'bundled' });
-
-	// Same for the per-device overrides: their .txt is normally fetched at runtime, which
-	// file:// blocks — inline the shipped default instead. See games/multiplay-template/src/input.ts.
+	// See games/multiplay-template/src/input.ts.
 	configureLocalOverrides({ includeDefault: false });
 	addLocalOverrides(padOverrides);
 

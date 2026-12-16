@@ -1,17 +1,17 @@
-// Upload this shell's dist/ to a Cloudflare R2 bucket: `node scripts/r2-upload.mjs <bucket>`.
-// Build first (`GAME=<game> pnpm exec turbo run build --filter=shell-web`). Needs `wrangler login`.
+// Upload a game's web build to a Cloudflare R2 bucket: `node scripts/r2-upload.mjs <game> <bucket>`.
+// Build first (`pnpm shell -F shell-web -Game <game> --build`). Needs `wrangler login`.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolveGame } from '@mono/configs/gameResolve';
 
-const bucket = process.argv[2];
-if (!bucket) {
-	console.error('usage: node scripts/r2-upload.mjs <bucket>');
+const [game, bucket] = process.argv.slice(2);
+if (!game || !bucket) {
+	console.error('usage: node scripts/r2-upload.mjs <game> <bucket>');
 	process.exit(1);
 }
 
-const dist = fileURLToPath(new URL('../dist', import.meta.url));
+const dist = resolveGame(game).output.web;
 
 const TYPES = {
 	'.html': 'text/html; charset=utf-8',

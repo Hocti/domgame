@@ -7,9 +7,6 @@ extends: ./electron-builder.yml
 appId: com.example.game.steam.remote-dev
 productName: Game Remote Dev
 
-directories:
-    output: release/remote-dev
-
 # Arrays in an inherited electron-builder config are replaced, so repeat the Steam resources
 # from the base config as well as adding the Remote Dev marker.
 extraResources:

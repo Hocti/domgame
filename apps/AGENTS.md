@@ -71,7 +71,7 @@ packaged app's resources as `.env`. The electron **main** process reads it there
 renderer).
 
 The installer's identity is per-game too: `<game-repo>/electron-builder.json` (appId,
-productName, copyright, `directories.output`) is applied by `scripts/dist.mjs` as `-c.` overrides
+productName, copyright) is applied by `scripts/dist.mjs` as `-c.` overrides
 on top of the shell's `electron-builder.yml`, which keeps only shell-level packaging. With no
 `productName` there, the game's `"game".title` is used, so nothing ships under the shell's
 placeholder name.

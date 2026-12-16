@@ -125,19 +125,44 @@ In dev, downstream TypeScript still resolves types from `src/` via the `developm
 
 `dist/` is excluded from each sub-repo's `.gitignore` — don't commit built artifacts.
 
+### Where a game's build lands, and what its bytes are spent on
+
+Everything built from a game goes into that game's own folder (`resolveGame().output`), all gitignored:
+
+| Command | Writes |
+| --- | --- |
+| `pnpm shell -F shell-web -Game <game> --build` | `<game>/dist/` — the site to deploy |
+| `pnpm shell -F shell-web -Game <game> --report` | `<game>/size-report/index.html`, a treemap of the JS bundle; `build/` beside it is the build it measured |
+| `pnpm shell -F shell-steam -Game <game> --build` | `<game>/dist-electron/renderer/` — the page electron loads |
+| `GAME=<game> pnpm --filter shell-steam dist:linux` (`:win`, `:mac`) | `<game>/dist-electron/release/` — the packaged app |
+| `GAME=<game> pnpm --filter shell-steam dist:remote:linux` | `<game>/dist-electron/release-remote-dev/` |
+
+The report's sizes are after minification, before gzip. It covers bundled JS only: CSS,
+`assets/` and `public/` are plain files in `build/`, and the libraries below are not in it at all.
+
+### What a web build does not bundle
+
+- **`pixi.js` and `pixi-filters` come from jsDelivr**, at exactly the installed version and checked
+  against the installed file's hash (`@mono/configs/cdnModules`). Import them by bare name; a subpath
+  such as `pixi.js/…` fails the build, because it would bundle a second copy. A dev server and an
+  electron build use the installed package.
+- **The gamepad databases are downloaded from GitHub**, one file for the player's system, the first time
+  a *non-standard* pad appears. A game never calls `configureDB`. `shell-steam` ships the three desktop
+  files, so a desktop game needs no network. Importing one in a web build fails the build.
+
 ---
 
 ## Publishing a web build to Cloudflare R2
 
 ```bash
-GAME=multiplay-template pnpm exec turbo run build --filter=shell-web
-node apps/shell-web/scripts/r2-upload.mjs pong-web    # needs `npx wrangler login` once
+pnpm shell -F shell-web -Game multiplay-template --build
+node apps/shell-web/scripts/r2-upload.mjs multiplay-template pong-web   # needs `npx wrangler login` once
 ```
 
-The script puts every file of `apps/shell-web/dist/` into the bucket with its content type;
+The script puts every file of the game's `dist/` into the bucket with its content type;
 `chunks/` is cached for a year, everything else `no-cache`. Pong lives in bucket `pong-web`, public at
 <https://pub-0f82845c3bf445329b7531874a03c8e6.r2.dev/index.html>; the private game tanks in `tank-web`
-(`GAME=tanks`). A new bucket: `npx wrangler r2 bucket create <name>`, then
+(`r2-upload.mjs tanks tank-web`). A new bucket: `npx wrangler r2 bucket create <name>`, then
 `npx wrangler r2 bucket dev-url enable <name>` for its public `r2.dev` address. An `r2.dev` URL serves no index
 for `/` and is rate-limited: a custom domain on the bucket fixes both. Bump the game's
 package.json `version` before each deploy — online rooms are listed per version

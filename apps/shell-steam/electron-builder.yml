@@ -28,11 +28,14 @@ productName: Game
 copyright: © 2026 Example Studio
 
 directories:
-  output: release
+  output: ${env.GAME_RELEASE_DIR}
   buildResources: build # optional icons: build/icon.icns | icon.ico | icon.png (512×512+)
 
+# GAME_RENDERER_DIR and GAME_RELEASE_DIR are the mounted game's own dist-electron/ folders, set by
+# scripts/dist.mjs.
 files:
-  - dist/**
+  - from: ${env.GAME_RENDERER_DIR}
+    to: dist
   - dist-electron/**
   - package.json
   - node_modules/electron_shell/dist-node/**
@@ -49,7 +52,8 @@ asarUnpack:
   # fileBridge), and `fs.watch` cannot watch inside an asar archive. Unpacked, they are ordinary
   # files: the listing is live, and a player or a modder can replace one. The renderer still
   # loads them with the same relative `assets/…` URL — electron redirects that transparently.
-  - 'dist/assets/**'
+  # Matched against the source path, not the path inside the app.
+  - ${env.GAME_RENDERER_DIR}/assets/**
 
 extraFiles:
   - steam_appid.txt # beside the executable — the Steam client reads this one
@@ -65,6 +69,8 @@ extraResources:
   # glob on purpose: a plain path would fail the build on a machine that has not downloaded
   # the SDK, and a glob that matches nothing is simply skipped.
   - steamworks_sdk/**/*
+
+afterPack: scripts/check-packed.mjs
 
 # koffi and steamworks-ffi-node both ship prebuilt binaries; nothing to compile.
 npmRebuild: false

@@ -196,7 +196,7 @@ Writing to Steam (unlocking achievements, storing stats, saving to the cloud) is
 ## Building
 
 ```bash
-pnpm --filter shell-steam build           # steam_api → renderer (dist/) → main (dist-electron/)
+pnpm --filter shell-steam build           # renderer (<game>/dist-electron/renderer/) → main (dist-electron/)
 pnpm --filter shell-steam start           # run it unpackaged
 GAME=ui-template pnpm --filter shell-steam build
 ```
@@ -204,7 +204,7 @@ GAME=ui-template pnpm --filter shell-steam build
 ## Building installers for the three OSes
 
 electron-builder, configured in [electron-builder.yml](electron-builder.yml); output in
-`release/`.
+the game's own `dist-electron/release/`.
 
 ```bash
 pnpm --filter shell-steam dist            # for the OS you are on
@@ -241,7 +241,7 @@ DevTools, and enables the normal developer menu and game debug shortcuts. It sti
 Steam natively on the test machine, so Steam lobbies and P2P traffic are real.
 
 ```bash
-# Pick the target you need. The files land under release/remote-dev/.
+# Pick the target you need. The files land in the game's own dist-electron/release-remote-dev/.
 pnpm --filter shell-steam dist:remote:win
 pnpm --filter shell-steam dist:remote:mac
 pnpm --filter shell-steam dist:remote:linux
@@ -270,7 +270,7 @@ Already handled by `electron-builder.yml`:
 - `extraResources: .env.generated → .env` — the resolved per-game environment; `electron/env.ts`
   reads it from `process.resourcesPath` in a packaged app.
 - **Identity comes from the game**: `<game-repo>/electron-builder.json` supplies appId,
-  productName, copyright and `directories.output`, which
+  productName and copyright, which
   [`scripts/dist.mjs`](scripts/dist.mjs) applies as `-c.` overrides on top of this file. A game
   with no `productName` there ships under its package.json `"game".title`; the other values here
   are fallbacks for a game that says nothing. The window title is the page's `<title>`, which also
@@ -286,5 +286,5 @@ Before uploading a real build to a depot:
    `initSteam({ …, restartIfNecessary: true })`. When it returns `restarting: true` the process
    must exit immediately — Steam is starting a fresh copy through the client. It is off in this
    repo because in dev it would kill your vite session and launch the _installed_ game instead.
-3. Upload the contents of `release/<platform>-unpacked/` (or the extracted `.tar.gz`) with
+3. Upload the contents of `<game>/dist-electron/release/<platform>-unpacked/` (or the extracted `.tar.gz`) with
    `steamcmd` / the Steamworks SDK content builder — an installer is not what a depot wants.

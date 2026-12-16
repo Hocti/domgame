@@ -24,7 +24,7 @@ const EXTENSIONS = new Set([
 	'.html',
 	'.yaml',
 ]);
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', '.turbo', 'coverage']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'dist-electron', 'size-report', '.git', '.turbo', 'coverage']);
 
 /**
  * Typecheck-only fallbacks: a shell's tsconfig must name *some* game for `import 'game'` to have a

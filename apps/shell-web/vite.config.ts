@@ -1,11 +1,14 @@
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { listWorkspacePackages, repoRoot, resolveGame } from '@mono/configs/gameResolve';
 import { gamePublic } from '@mono/configs/gamePublic';
 import { gameTailwind } from '@mono/configs/gameTailwind';
 import { assetsDir } from '@mono/configs/assetsDir';
+import { cdnModules } from '@mono/configs/cdnModules';
 import { gameIdentity } from '@mono/configs/gameIdentity';
 
 // Which game this shell mounts. Set by scripts/shell.mjs (`-Game ui-template`) or `GAME=…`.
@@ -24,12 +27,22 @@ const icons = identity.icons ?? [
 	{ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
 ];
 
+// `pnpm shell … --report`. Its build needs source maps, which must never reach the dist/ that
+// gets deployed, so it has a folder of its own.
+const sizeReport = !!process.env.SIZE_REPORT;
+const cdn = cdnModules(game.dir);
+
 export default defineConfig({
 	resolve: { alias: { game: game.entry } },
 	// Vite's own hashed output moves out of `assets/`, which belongs entirely to the game's
 	// runtime asset tree below. Otherwise the two share a directory and the generated files.txt
 	// lists every JS chunk as though it were a game asset.
-	build: { assetsDir: 'chunks' },
+	build: {
+		outDir: sizeReport ? path.join(game.output.sizeReport, 'build') : game.output.web,
+		emptyOutDir: true,
+		assetsDir: 'chunks',
+		sourcemap: sizeReport,
+	},
 	// fs.allow: the game entry is outside this shell's root.
 	server: { host: true, https: {}, port: 5173, fs: { allow: [repoRoot] } },
 	plugins: [
@@ -40,11 +53,13 @@ export default defineConfig({
 		gameTailwind(game.dir),
 		tailwindcss(),
 		gamePublic(game.publicDir),
+		cdn.plugin,
 		// The mounted game's own assets/ tree + its generated files.txt. The game reads that
 		// manifest through platform_env's openAssetDir() — see docs/agent/assets.md.
 		assetsDir(game.assetsDir),
 		VitePWA({
 			registerType: 'autoUpdate',
+			workbox: { manifestTransforms: [cdn.precache] },
 			manifest: {
 				name: identity.title,
 				short_name: identity.shortName,
@@ -56,6 +71,13 @@ export default defineConfig({
 				icons,
 			},
 		}),
+		sizeReport &&
+			visualizer({
+				filename: path.join(game.output.sizeReport, 'index.html'),
+				title: `${identity.title}: JS bundle size`,
+				projectRoot: repoRoot,
+				sourcemap: true,
+			}),
 	],
 	optimizeDeps: {
 		// Every workspace package, so vite serves each from its own src/ rather than pre-bundling

@@ -11,6 +11,16 @@ import { initSteamShell } from './steam';
 
 const steam = initSteamShell();
 
+/** Unpackaged only: a packaged app carries one game inside itself and ships no `@mono/configs`. */
+const mountedGame = app.isPackaged
+	? undefined
+	: import('@mono/configs/gameResolve').then(({ resolveGame }) => resolveGame());
+
+/** electron-builder.yml puts the mounted game's renderer at `dist/` inside the packaged app. */
+const indexHtml = mountedGame
+	? mountedGame.then((game) => path.join(game.output.electronRenderer, 'index.html'))
+	: path.join(__dirname, '../dist/index.html');
+
 /**
  * The mounted game's own `assets/` directory, for an unpackaged run — so replacing a `.wav` is
  * live with no build step, and so the tree is *that game's*, never a shared one.
@@ -20,13 +30,12 @@ const steam = initSteamShell();
  * a private game under `games/`. Asynchronous because that module is ESM and this file is CommonJS;
  * `bootShell` accepts the promise and nothing needs it before the renderer's first scan.
  *
- * A packaged app never gets here — `resolveAssetsDir` reads its own `dist/assets`, and
- * `@mono/configs` is not shipped, so the import would fail and is caught.
+ * A packaged app never asks: `resolveAssetsDir` reads its own `dist/assets`.
  */
 function gameAssetsDir(): Promise<string | undefined> {
-	if (app.isPackaged) return Promise.resolve(undefined);
-	return import('@mono/configs/gameResolve')
-		.then(({ resolveGame }) => resolveGame().assetsDir ?? undefined)
+	if (!mountedGame) return Promise.resolve(undefined);
+	return mountedGame
+		.then((game) => game.assetsDir ?? undefined)
 		.catch((err) => {
 			console.warn('[files] cannot resolve the game assets dir:', err);
 			return undefined;
@@ -35,7 +44,7 @@ function gameAssetsDir(): Promise<string | undefined> {
 
 bootShell({
 	preload: path.join(__dirname, 'preload.js'),
-	indexHtml: path.join(__dirname, '../dist/index.html'),
+	indexHtml,
 	gameAssetsDir: gameAssetsDir(),
 	extraArguments: [
 		`--steam-available=${steam.available ? '1' : '0'}`,

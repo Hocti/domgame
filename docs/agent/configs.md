@@ -13,6 +13,8 @@ rather than copied:
 - `gameResolve.mjs` — where a game lives, and which one `GAME` selected.
 - `gameEnv.mjs` — that game's own `.env` and `electron-builder.json`, i.e. every setting that
   belongs to the game rather than to a shell (`STEAM_APP_ID`, appId, productName).
+- `cdnModules.mjs` — what a web build loads from a CDN instead of bundling, see
+  [dev-build.md](dev-build.md#what-a-web-build-does-not-bundle).
 - `gamePublic.mjs` — a game's own `public/`, served verbatim.
 - `assetsDir.mjs` — the mounted game's `assets/` tree and its generated `files.txt`, see
   [assets.md](assets.md). It imports `webdirlist/node`, which is built JS, so anything using it

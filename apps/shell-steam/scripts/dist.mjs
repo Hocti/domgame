@@ -2,7 +2,7 @@
 //
 // electron-builder.yml is the *shell's* packaging config — targets, asar rules, which native
 // modules to unpack. None of that changes per game. What does change is the identity of the
-// thing being shipped: appId, productName, copyright, icons, where the installer lands. Those
+// thing being shipped: appId, productName, copyright, icons. Those
 // belong to the game, so they come from `games/<game>/electron-builder.json` (see
 // @mono/configs/gameEnv → loadGameBuildConfig) and are applied as `-c.<dotted>=<value>` CLI
 // overrides, which beat any value in the yml.
@@ -33,7 +33,7 @@ function productNameOf(title) {
 }
 
 /**
- * `{ directories: { output: 'release/my-game' } }` → `[['directories.output', 'release/my-game']]`.
+ * `{ directories: { buildResources: 'icons' } }` → `[['directories.buildResources', 'icons']]`.
  * Arrays are refused: `win.target` and friends are lists of objects that do not survive a
  * `-c.` flag, and they are the shell's business anyway.
  */
@@ -53,6 +53,12 @@ function flatten(value, prefix = '') {
 }
 
 const entries = flatten(config);
+if (entries.some(([key]) => key === 'directories.output')) {
+	throw new Error(
+		`[dist] electron-builder.json for '${game.name}' sets directories.output; remove it. ` +
+			`Every game's installers land in its own dist-electron/release/.`
+	);
+}
 // buildResources holds the game's icons and electron-builder resolves it against the shell's
 // project dir, so a path written relative to the game (the only thing the game's author can
 // reasonably know) is rebased here.
@@ -68,9 +74,9 @@ for (const entry of entries) {
 const REMOTE_DEV = {
 	appId: (v) => `${v}.remote-dev`,
 	productName: (v) => `${v} Remote Dev`,
-	'directories.output': (v) => `${v}-remote-dev`,
 };
-if (process.argv.includes('electron-builder.remote-dev.yml')) {
+const remoteDev = process.argv.includes('electron-builder.remote-dev.yml');
+if (remoteDev) {
 	for (const entry of entries) entry[1] = REMOTE_DEV[entry[0]]?.(entry[1]) ?? entry[1];
 }
 
@@ -80,6 +86,13 @@ console.log(`[dist] ${game.name}: ${overrides.join(' ')}`);
 const child = spawn('electron-builder', [...overrides, ...process.argv.slice(2)], {
 	stdio: 'inherit',
 	cwd: shellDir,
+	env: {
+		...process.env,
+		// Relative on purpose: electron-builder joins a file set's `from` to the project folder before
+		// it expands the variable, and an absolute path would silently match nothing.
+		GAME_RENDERER_DIR: path.relative(shellDir, game.output.electronRenderer).split(path.sep).join('/'),
+		GAME_RELEASE_DIR: game.output.electronRelease + (remoteDev ? '-remote-dev' : ''),
+	},
 	shell: process.platform === 'win32', // let Windows resolve electron-builder.cmd
 });
 child.on('exit', (code) => process.exit(code ?? 0));

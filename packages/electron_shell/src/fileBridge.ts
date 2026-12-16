@@ -33,16 +33,15 @@ const lists = new Map<string, Promise<NodeDirList>>();
 const stopWatching: (() => void)[] = [];
 
 /**
- * Where the runtime assets tree actually is, which is three different places:
+ * Where the runtime assets tree actually is, which is two different places:
  *
- *  - `pnpm dev` — the **mounted game's** own `<game>/assets/`, so an edit is live with no build
+ *  - an unpackaged run — the **mounted game's** own `<game>/assets/`, so an edit is live with no build
  *    step at all. Each game has its own tree; there is no shared one;
  *  - a packaged app — `dist/assets` inside the asar (the one game this build shipped), redirected
  *    to `app.asar.unpacked` when electron-builder was told to unpack it (it must be, or
- *    `fs.watch` has nothing to watch);
- *  - `pnpm build && pnpm start` — `dist/assets` on disk.
+ *    `fs.watch` has nothing to watch).
  *
- * All three are the same files the renderer loads with a relative URL, which is what keeps the
+ * Both are the same files the renderer loads with a relative URL, which is what keeps the
  * listing and the loading honest about each other.
  */
 export async function resolveAssetsDir(gameAssetsDir?: string | Promise<string | undefined>): Promise<string> {

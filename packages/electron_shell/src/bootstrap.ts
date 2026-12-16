@@ -16,8 +16,11 @@ import { WINDOW_SHAPE } from './windowShape';
 export type ShellBootOptions = {
 	/** absolute path to this shell's compiled preload.js */
 	preload: string;
-	/** absolute path to the built renderer entry, loaded over file:// when there is no dev server */
-	indexHtml: string;
+	/**
+	 * Absolute path to the built renderer entry, loaded over file:// when there is no dev server.
+	 * A promise for the same reason as `gameAssetsDir`.
+	 */
+	indexHtml: string | Promise<string>;
 	/** extra argv the preload should see (shell-steam passes its Steam context this way) */
 	extraArguments?: string[];
 	/**
@@ -154,7 +157,7 @@ export function createShellWindow(opts: ShellBootOptions, pageUrl: string | unde
 	} else {
 		// The renderer is the vite-built page loaded from disk, so vite's base must be './'
 		// and this is loadFile (not loadURL).
-		void win.loadFile(opts.indexHtml);
+		void Promise.resolve(opts.indexHtml).then((file) => win.loadFile(file));
 	}
 	return win;
 }

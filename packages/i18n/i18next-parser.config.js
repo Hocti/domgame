@@ -24,6 +24,7 @@ const files = glob
 			'**/node_modules/**',
 			'**/dist/**',
 			'**/dist-electron/**',
+			'**/size-report/**',
 			'**/.turbo/**',
 			'**/demo/**', // library demos ship their own toy `t` — not this app's strings
 			'**/test/**',

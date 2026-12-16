@@ -22,7 +22,7 @@
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "gen-audio": "tsx scripts/gen-audio.mts",
-    "clean": "rm -rf .turbo"
+    "clean": "rm -rf dist dist-electron size-report .turbo"
   },
   "dependencies": {
     "@domgame-netkit/netplay": "workspace:*",

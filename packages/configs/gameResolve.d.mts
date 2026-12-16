@@ -56,6 +56,17 @@ export interface ResolvedGame {
 	assetsDir: string | null;
 	/** what the game says about itself — title, colours, icons — with defaults applied */
 	identity: GameIdentity;
+	/** absolute build output folders, all inside the game's own folder */
+	output: {
+		/** the deployable site */
+		web: string;
+		/** the page electron loads */
+		electronRenderer: string;
+		/** packaged apps and installers */
+		electronRelease: string;
+		/** `index.html` is the report, `build/` the build it measured */
+		sizeReport: string;
+	};
 }
 
 export declare function listWorkspacePackages(): WorkspacePackage[];

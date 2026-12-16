@@ -16,7 +16,7 @@ import { bootShell } from 'electron_shell';
 
 bootShell({
 	preload: path.join(__dirname, 'preload.js'),
-	indexHtml: path.join(__dirname, '../dist/index.html'),
+	indexHtml, // the mounted game's dist-electron/renderer/index.html, or dist/ inside a packaged app
 });
 ```
 

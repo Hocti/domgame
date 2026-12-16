@@ -1,4 +1,4 @@
-// pnpm shell -F <shell> -Game <game> [--build]
+// pnpm shell -F <shell> -Game <game> [--build | --report]
 //
 // Runs one shell (dev by default, or a production build with --build) against a chosen
 // game. pnpm has no native flag for "which game", so this thin wrapper sets the GAME env
@@ -10,6 +10,7 @@
 //   pnpm shell -F shell-web -Game ui-template            # dev shell-web with the UI template
 //   pnpm shell -F shell-web -Game <your-game>            # dev shell-web with a private game
 //   pnpm shell -F shell-web --build                      # production build, default game
+//   pnpm shell -F shell-web -Game ui-template --report   # what the JS bundle's bytes are spent on
 //   pnpm shell --filter shell-steam --game ui-template
 //
 // Defaults: game = DEFAULT_GAME (multiplay-template), mode = dev.
@@ -24,12 +25,14 @@ const argv = process.argv.slice(2);
 let shell;
 let game = DEFAULT_GAME;
 let build = false;
+let report = false;
 
 for (let i = 0; i < argv.length; i++) {
 	const a = argv[i];
 	if (a === '-F' || a === '--filter') shell = argv[++i];
 	else if (a === '-Game' || a === '--game' || a === '-G') game = argv[++i];
 	else if (a === '--build' || a === '-b') build = true;
+	else if (a === '--report') build = report = true;
 	else {
 		console.error(`shell.mjs: unknown argument "${a}"`);
 		process.exit(1);
@@ -38,6 +41,11 @@ for (let i = 0; i < argv.length; i++) {
 
 if (!shell) {
 	console.error('shell.mjs: missing -F <shell> (e.g. -F shell-web)');
+	process.exit(1);
+}
+
+if (report && shell !== 'shell-web') {
+	console.error('shell.mjs: --report only works with -F shell-web');
 	process.exit(1);
 }
 
@@ -111,7 +119,7 @@ if (envFiles.length) console.log(`[shell] game env: ${envFiles.join(', ')}`);
 
 const child = spawn('pnpm', [...filters, mode], {
 	stdio: 'inherit',
-	env: { ...gameEnv, ...process.env, GAME: resolved.name },
+	env: { ...gameEnv, ...process.env, GAME: resolved.name, ...(report && { SIZE_REPORT: '1' }) },
 	shell: process.platform === 'win32', // let Windows resolve pnpm.cmd
 });
 child.on('exit', (code) => process.exit(code ?? 0));

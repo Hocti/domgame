@@ -134,13 +134,13 @@ and handles the picks from `onDevCommand()`.
 
 | Target          | Command                                          | Output                                                            |
 | --------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
-| Web / PWA       | `pnpm --filter shell-web build`                  | `apps/shell-web/dist/` (static site)                              |
-| Desktop / Steam | `pnpm --filter shell-steam build` then `… start` | `dist/` (renderer) + `dist-electron/` (main); `start` launches it |
+| Web / PWA       | `pnpm --filter shell-web build`                  | `<game>/dist/` (static site)                                      |
+| Desktop / Steam | `pnpm --filter shell-steam build` then `… start` | `<game>/dist-electron/renderer/`; `start` launches it             |
 
 > Electron binaries: on first install pnpm skips electron's post-install download for safety. Run
 > `pnpm approve-builds` (pick `electron`) once so the electron binary is fetched, then `start` works.
 
-The electron main process is compiled to CommonJS (`dist-electron/main.js`) and loads the vite build
+The electron main process is compiled to CommonJS (`apps/shell-steam/dist-electron/main.js`) and loads the vite build
 from disk via `file://` — that's why `vite.config.ts` sets `base: './'`.
 
 ---

@@ -3,7 +3,9 @@
 	"extends": ["//"],
 	"tasks": {
 		"build": {
-			"dependsOn": ["^build", "multiplay-template#ready", "multiplay-template#transit"]
+			"dependsOn": ["^build", "multiplay-template#ready", "multiplay-template#transit"],
+			"env": ["GAME"],
+			"cache": false
 		},
 		"typecheck": {
 			"dependsOn": ["transit", "ready", "multiplay-template#ready", "multiplay-template#transit"]

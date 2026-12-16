@@ -7,6 +7,7 @@ dist/
 .claude/
 dist-electron/
 dist-node/
+size-report/
 
 # games/ is private by default. A real game lives in games/<name>/ with its own git repo
 # inside; this repo is public and must not even record a gitlink pointing at it. Written as a

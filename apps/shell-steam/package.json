@@ -24,7 +24,7 @@
 		"dist:remote:linux": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml --linux",
 		"dist:remote:all": "pnpm deps && pnpm build && node scripts/dist.mjs --config electron-builder.remote-dev.yml -wml",
 		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
-		"clean": "rm -rf dist dist-electron release .turbo"
+		"clean": "rm -rf dist-electron .turbo"
 	},
 	"_comment": "No dependency on any game: vite aliases the bare `game` import to an absolute path resolved by @mono/configs/gameResolve, so the shell stays game-agnostic (and never has to know about a private game under games/).",
 	"dependencies": {
@@ -42,6 +42,7 @@
 		"concurrently": "^9",
 		"electron": "^43",
 		"electron-builder": "^26",
+		"gamepad_standardizer": "workspace:*",
 		"tailwindcss": "^4",
 		"typescript": "latest",
 		"vite": "latest",

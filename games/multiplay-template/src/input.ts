@@ -1,7 +1,7 @@
 // controlwrap setup + control-profile persistence.
 // The `requirement` / default mappings below are the game's input scheme — a fork edits this.
 import { ControlWrap, ControllerId, GamepadMaster, ProfileMapping, type mappingGroup } from 'controlwrap';
-import { addLocalOverrides, configureDB, configureLocalOverrides } from 'gamepad_standardizer';
+import { addLocalOverrides, configureLocalOverrides } from 'gamepad_standardizer';
 import { notifyHintsChanged } from 'domgameui';
 import padOverrides from 'gamepad_standardizer/local_override.txt?raw';
 import { settings, MAX_KEYBOARD_PLAYERS } from './store/settings';
@@ -94,17 +94,10 @@ export const KEYBOARD_DEVICE = 'keyboard';
 export const KEYBOARD_PROFILE_PREFIX = 'Keyboard ';
 
 export function initInput(): void {
-	// Read the SDL controller DB from the copy bundled in gamepad_standardizer instead of the
-	// default, which downloads it from GitHub at runtime. A shipped game should not depend on
-	// a network round-trip to start, and the electron shells load the page over file://, where
-	// Chromium blocks fetch() from the opaque origin — so that download could never succeed
-	// there anyway. Only *non-standard* pads consult this DB; a pad reporting
-	// `mapping: 'standard'` never reaches it.
-	configureDB({ mode: 'bundled' });
-
-	// The per-device overrides (pads the *browser* maps wrongly) normally come from a .txt
-	// fetched at runtime — blocked over file:// for the same reason as above. So drop the
-	// fetched default and hand the library the very same file, inlined at build time.
+	// The per-device overrides (pads the *browser* maps wrongly) are inlined: the library would
+	// fetch this file beside its own module, which file:// blocks. The SDL controller DB is not a
+	// game's business: the library downloads it when a non-standard pad appears, and the electron
+	// shell supplies its own offline copy.
 	configureLocalOverrides({ includeDefault: false });
 	addLocalOverrides(padOverrides);
 
