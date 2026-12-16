@@ -42,7 +42,7 @@ import { DirSource } from './dirSource';
 import { FakeNetSource } from './fakeSource';
 import { LobbySource } from './lobbySource';
 import { LocalSource } from './localSource';
-import { createSteamLobby } from '@domgame-netkit/netlobby-steam';
+import { createSteamLobby } from 'netlobby_steam';
 import { ONLINE_ROOM_GAME, SIGNAL_SERVER, STEAM_LOBBY_PROTOCOL } from '../identity';
 import { mySeats } from './seats';
 import { guessRegion } from './catalog';

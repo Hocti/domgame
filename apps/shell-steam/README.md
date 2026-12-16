@@ -2,7 +2,7 @@
 
 The desktop Electron shell, with
 [steamworks-ffi-node](https://github.com/ArtyProf/steamworks-ffi-node) inited in the main
-process and bridged to the game through the [`steam_api`](../../libs/steam_api/) package.
+process and bridged to the game through the [`steam_api`](../../packages/steam_api/) package.
 
 It degrades gracefully by design: no Steam client, no SDK redistributable, wrong appid — the
 shell logs once and runs as a plain electron app, and the game sees `{ available: false }`.
@@ -54,7 +54,7 @@ open detached). Every package resolves to its `src/`, so **editing `games/multip
 Needs a restart (they run outside the renderer):
 
 - `electron/main.ts`, `electron/preload.ts`, `electron/steam.ts`, `electron_shell`
-- `libs/steam_api/src/node.ts` — it is compiled to `dist-node/` by the `dev` script
+- `packages/steam_api/src/node.ts` — it is compiled to `dist-node/` by the `dev` script
 
 Have the **Steam client running and signed in** _and_ the SDK redistributables in place (next
 section) before `pnpm dev`, or you get the graceful fallback — which is also worth testing: the
@@ -189,7 +189,7 @@ Then the gate: **an account that does not own the app gets one alert and the gam
 
 Writing to Steam (unlocking achievements, storing stats, saving to the cloud) is bridged but
 **not implemented yet** — every write call resolves `false` and logs. See
-[`libs/steam_api/README.md`](../../libs/steam_api/README.md).
+[`packages/steam_api/README.md`](../../packages/steam_api/README.md).
 
 ---
 

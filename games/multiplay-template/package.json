@@ -40,7 +40,7 @@
     "@domgame-netkit/netdir": "workspace:*",
     "@domgame-netkit/netlobby": "workspace:*",
     "@domgame-netkit/netsignal": "workspace:*",
-		"@domgame-netkit/netlobby-steam": "workspace:*",
+		"netlobby_steam": "workspace:*",
     "pixi.js": "^8.5.0",
     "platform_env": "workspace:*",
     "@domgame-netkit/rollback": "workspace:*",

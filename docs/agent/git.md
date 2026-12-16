@@ -6,7 +6,7 @@ directories, so a `git status` surprise can only ever come from those two places
 
 A GitHub name carries its family only when the repo was born inside it: `domgame` (the workspace),
 `domgameui`, `domgameui-kit`, `domgameui-gamepad-fonts` (the UI stack), `domgame-netkit` (netcode),
-`domgame-steam-api`, `domgame-example-*` (example games). `controlwrap`, `gamepad_standardizer`
+`domgame-example-*` (example games). `controlwrap`, `gamepad_standardizer`
 and `Webdirlist` predate domgameui, work on their own, and keep their original names.
 
 | Repo                    | Path                         | Remote                                           | Visibility  |
@@ -19,9 +19,8 @@ and `Webdirlist` predate domgameui, work on their own, and keep their original n
 | domgameui-gamepad-fonts | `libs/gamepad_fonts/`        | https://github.com/Hocti/domgameui-gamepad-fonts | public      |
 | domgame-netkit          | `libs/netkit/`               | https://github.com/Hocti/domgame-netkit          | public      |
 | Webdirlist              | `libs/webdirlist/`           | https://github.com/Hocti/Webdirlist              | public      |
-| domgame-steam-api       | `libs/steam_api/`            | https://github.com/Hocti/domgame-steam-api       | public      |
 | a game with own repo    | `games/<game>/`              | its own                                          | its own     |
-| experiments             | `experiments/`               | https://github.com/Hocti/experiments             | **private** |
+| domgame-experiments     | `experiments/`               | https://github.com/Hocti/domgame-experiments     | **private** |
 | domgame-notes           | `notes/`                     | https://github.com/Hocti/domgame-notes           | **private** |
 
 The local folder keeps the package's short name; a game's folder (`games/tanks/`) likewise differs from its repository (`domgame-example-tank`).

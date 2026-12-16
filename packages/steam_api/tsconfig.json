@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "." },
+  "include": ["src", "test", "vitest.config.ts", "global.d.ts"],
+  "//": "src/node.ts is the electron-main half — node globals, CommonJS. It is typechecked by tsconfig.node.json.",
+  "exclude": ["src/node.ts"]
+}

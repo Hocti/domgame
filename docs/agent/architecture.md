@@ -37,17 +37,17 @@ domgame/                       # root git
 │   │   ├── netplay/           netplay              — the match layer every game imports: MatchSession,
 │   │   │                                             RollbackDriver, MatchRunner; depends on framesync + rollback
 │   │   ├── netlobby/          netlobby             — lobby transports (ws, WebRTC, loopback) + impairment engine
-│   │   ├── netlobby-steam/    netlobby-steam       — netlobby over Steam lobbies, through steam_api's bridge
 │   │   ├── netsignal/         netsignal            — room list + WebRTC mailbox (Vercel or node)
 │   │   ├── netdir/            netdir               — directory a self-hosted room announces to
 │   │   ├── modelstategame/    modelstategame       — deterministic state primitives + bounded history
 │   │   ├── state-presenter/   state-presenter      — reconcile state into pooled view objects
 │   │   └── rollback-testbed/  (private)            — headless consumer of rollback
-│   ├── steam_api/             steam_api            — Steamworks for Electron as plain JSON (main + renderer halves)
 │   └── webdirlist/            webdirlist           — npm library (directory listing: manifest or fs)
 ├── packages/                  # workspace-only, private, never published, root-git tracked
 │   ├── configs/               @mono/configs   — shared tsconfig, eslint, prettier
 │   ├── electron_shell/        electron_shell  — main-process + preload code every electron shell shares
+│   ├── steam_api/             steam_api       — Steamworks for Electron as plain JSON (main + renderer halves)
+│   ├── netlobby_steam/        netlobby_steam  — netlobby over Steam lobbies, through steam_api's bridge
 │   ├── platform_env/          platform_env   — env detection (target/touch/steam/quit)
 │   ├── settings_store/        settings_store — typed localStorage settings engine; holds no shape itself
 │   ├── utils/                 utils          — dependency-free helpers (seeded random: `utils/rng`)
@@ -197,7 +197,7 @@ when a declared icon is missing from `public/`. The shells apply it at build/dev
 
 Steam lobbies follow the same rule from the other direction: `steam_api` reserves only
 `__steamnet_*` lobby keys, and a game names its own lobby protocol tag with
-`createSteamLobby({ protocol })` (`@domgame-netkit/netlobby-steam`) so two games sharing an appid never list each
+`createSteamLobby({ protocol })` (`netlobby_steam`) so two games sharing an appid never list each
 other's lobbies.
 
 ---

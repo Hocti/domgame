@@ -89,7 +89,7 @@ anything it read changes, and until 2026-11-07 that failed in two ways:
 
 `typecheck` and `test` depend on `ready`, a script-less task that is nothing but `^build` ("every
 package this one imports is built"): several packages are resolved through their built
-`dist/` types (`@domgame-netkit/netlobby/server`, `steam_api`, `electron_shell`, `webdirlist/node` have no source
+`dist/` types (`@domgame-netkit/netlobby/server`, `steam_api/node`, `electron_shell`, `webdirlist/node` have no source
 entry a consumer may use), so a dependency is built before anything that reads it, and turbo's
 cache makes that free the second time. What a package script must not do is build a dependency
 itself. `shell-steam` and `electron_shell` used to (`pnpm deps` inside `build` and `typecheck`),
@@ -112,13 +112,8 @@ Each library outputs to its own `dist/`:
 - `dist/gamepadStandardizer.mjs` / `dist/controlwrap.mjs` / `dist/domgameui.mjs` — ESM
 - `dist/gamepadStandardizer.js` / `dist/controlwrap.js` / `dist/domgameui.js` — IIFE (for `<script>` CDN usage)
 
-**`.d.ts` emission now works** across the workspace (was disabled in v2):
-
-- `gamepad_standardizer` / `controlwrap` — `vite-plugin-dts` with `rollupTypes: true`; controlwrap
-  also sets `bundledPackages: ['gamepad_standardizer']` so the external re-export bundles instead of
-  producing an empty `.d.ts`.
-- `domgameui` v3 — no more anonymous factory classes (TS4094 gone), so it emits types with plain
-  `tsc -p tsconfig.build.json` → `dist/types/index.d.ts`; `build` runs `vite build && tsc …`.
+Types are emitted by plain `tsc -p tsconfig.build.json`, which every library's `build` runs after
+`vite build`.
 
 In dev, downstream TypeScript still resolves types from `src/` via the `development` export condition
 (`customConditions: ["development"]` in `tsconfig.base.json`).
@@ -170,19 +165,22 @@ package.json `version` before each deploy — online rooms are listed per versio
 
 ## npm Publishing
 
-**Do not publish from root.** Publish each library individually:
-
 ```bash
-cd libs/gamepad_standardizer
-pnpm publish --no-git-checks
-
-cd libs/controlwrap
-pnpm publish --no-git-checks
+pnpm publish:libs controlwrap netkit --check   # build, pack and check the tarballs; uploads nothing
+pnpm publish:libs controlwrap netkit           # the same, then upload (needs `npm login`)
 ```
 
-Each package's `files` field whitelists only `dist/` (plus `package.json`, `README.md`, `LICENSE`). Source code and demo files are never included.
+Name one or more folders under `libs/`. The script packs every public package in them, checks what a
+stranger would install, and uploads in dependency order, skipping versions npm already has. So bump
+`version` first, and after a failure run the same command again.
 
-`controlwrap`'s `workspace:^` dependency on `gamepad_standardizer` is **automatically rewritten** to the real semver (`^x.y.z`) by pnpm on publish.
+**Never run `npm publish` in a package folder.** It keeps the `workspace:` ranges, and nobody can install
+the result (`controlwrap@2.0.1` went out that way).
+
+`publishConfig.exports` is `exports` without the `development` condition: that condition points at `src/`,
+which the tarball does not carry, and a consumer's vite dev server would follow it. Change both together.
+
+`@domgame-netkit` is an npm organisation; publishing a netkit package needs membership of it.
 
 `@mono/configs` is `private: true` and is never published.
 

@@ -22,10 +22,6 @@
 	path = libs/gamepad_fonts
 	url = https://github.com/Hocti/domgameui-gamepad-fonts.git
 	branch = main
-[submodule "libs/steam_api"]
-	path = libs/steam_api
-	url = https://github.com/Hocti/domgame-steam-api.git
-	branch = main
 [submodule "libs/domgameui-kit"]
 	path = libs/domgameui-kit
 	url = https://github.com/Hocti/domgameui-kit.git

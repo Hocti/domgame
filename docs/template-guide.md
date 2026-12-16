@@ -170,9 +170,9 @@ avoiding ipc timing races, and surfaced to the game as `window.__STEAM__` → `p
 
 ## 6. What you should NOT need to touch
 
-- **`libs/*`** — the published libraries (gamepad_standardizer / controlwrap / domgameui /
-  domvirtualpad) — and **`packages/*`**, the internal ones (platform_env / settings_store / i18n /
-  utils / steam_api / gamepad_fonts). Treat them as dependencies. If you want them without forking
+- **`libs/*`** — the published libraries (gamepad_fonts / gamepad_standardizer / controlwrap /
+  domgameui / domvirtualpad) — and **`packages/*`**, the internal ones (platform_env / settings_store / i18n /
+  utils / steam_api / netlobby_steam). Treat them as dependencies. If you want them without forking
   the whole repo, install the `libs/` ones from npm and read each package README.
 - **`apps/shell-*`** — the shells. Only touch a shell if you're adding a _platform service_
   (e.g. more Steam APIs), never game logic. Both shells load whichever game `GAME=` names, unchanged.

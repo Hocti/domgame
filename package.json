@@ -11,6 +11,7 @@
     "test": "node scripts/check-paths.mjs && node scripts/check-public.mjs && turbo run test",
     "check:paths": "node scripts/check-paths.mjs",
     "check:public": "node scripts/check-public.mjs",
+    "publish:libs": "node scripts/publish-libs.mjs",
     "lockfile:public": "node scripts/lockfile-public.mjs",
     "typecheck": "turbo run typecheck",
     "sync-configs": "node scripts/sync-configs.mjs",

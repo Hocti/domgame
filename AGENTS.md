@@ -201,6 +201,10 @@ These hold everywhere. Everything else is detail in the files above.
 
 ## Commands
 
+`node`, `npm` and `pnpm` come from **nvm**, which `~/.bashrc` loads. A non-interactive shell does not have
+them on its `PATH`: run `source ~/.bashrc` first in the same command. "command not found" means
+that, not that node is missing.
+
 ```bash
 pnpm install                              # from root; links every workspace package
 pnpm --filter shell-web dev               # https://localhost:5173 (default game)
@@ -223,8 +227,7 @@ standalone libraries (controlwrap, gamepad_standardizer, Webdirlist) keep theirs
 `libs/domgameui` (domgameui), `libs/domgameui-kit` (domgameui-kit: roompanel + connectpanel + domvirtualpad),
 `libs/controlwrap` (controlwrap), `libs/gamepad_standardizer`
 (gamepad_standardizer), `libs/gamepad_fonts` (domgameui-gamepad-fonts), `libs/netkit`
-(domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist),
-`libs/steam_api` (domgame-steam-api). Not recorded by root at all, each gitignored: every game
+(domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist). Not recorded by root at all, each gitignored: every game
 in `games/<name>/` that has its own repo, `experiments/` (private, unfinished work) and `notes/`
 (private: PROGRESS, plans, status reports). `games/` is **private by default**: the root
 `.gitignore` ignores `/games/*` and whitelists the public templates by name, so a new game leaks

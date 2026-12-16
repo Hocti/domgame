@@ -62,7 +62,7 @@ export const SIGNAL_SERVER = 'https://netsignal.vercel.app';
 export const ONLINE_ROOM_GAME = `${DIRECTORY_GAME_ID}@${GAME_VERSION}`;
 
 /**
- * The Steam lobby tag (`netlobby-steam` `createSteamLobby({ protocol })`). Lobbies are created
+ * The Steam lobby tag (`netlobby_steam` `createSteamLobby({ protocol })`). Lobbies are created
  * carrying it and only lobbies carrying it are listed, so two games — or two incompatible builds
  * of one — sharing an appid never see each other. **Bump the version whenever the match's wire
  * format changes.**
