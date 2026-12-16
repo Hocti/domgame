@@ -45,6 +45,8 @@ served as source; one that ships built output is pre-bundled with the libraries.
 
 ## Publishing
 
+Only for a big update or a bug fix (root AGENTS.md rule 30). Small changes wait on `main`.
+
 1. Bump `version` in `packages/domgame/package.json`.
 2. `pnpm pack:domgame`. It ends with `WAIT` and exit code 1 while a library it depends on is not
    on npm at the workspace version: `pnpm publish:libs <folder>` first, then pack again.

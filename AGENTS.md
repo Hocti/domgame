@@ -208,6 +208,8 @@ These hold everywhere. Everything else is detail in the files above.
     of its own. The libraries in `libs/` stay as they are, and so does developing a game under
     `games/`: `@hocti/domgame` is an additional way in, not a migration. `domgame create` starts by
     asking which versions to make (Web / PWA, Desktop / Steam), and more than one may be chosen.
+    **Publish to npm only for a big update or a bug fix** (owner, 2026-12-16), this package and the
+    libraries alike: a small change is committed and pushed, and waits for the next release.
     → [docs/agent/domgame-package.md](docs/agent/domgame-package.md)
 
 ---
