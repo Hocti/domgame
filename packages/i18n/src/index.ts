@@ -21,6 +21,13 @@ export type Resources = Record<Lang, Record<string, string>>;
 
 export { LOCALES, DEFAULT_LANG, LOCALE_NAMES };
 
+/** `<html lang>` per language: it decides which regional shape the browser gives a Han character. */
+const HTML_LANG: Record<Lang, string> = { en: 'en', tc: 'zh-Hant' };
+
+function applyDocumentLang(lang: Lang): void {
+	if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[lang];
+}
+
 const listeners = new Set<(lang: Lang) => void>();
 
 export function isLang(v: unknown): v is Lang {
@@ -63,6 +70,7 @@ export function initI18n(resources: Resources, lang?: Lang): void {
 		returnEmptyString: false,
 		initImmediate: false,
 	});
+	applyDocumentLang(lng);
 }
 
 /**
@@ -94,6 +102,7 @@ export function getLanguage(): Lang {
 export function setLanguage(lang: Lang): void {
 	if (!isLang(lang) || getLanguage() === lang) return;
 	void i18next.changeLanguage(lang);
+	applyDocumentLang(lang);
 	for (const cb of listeners) cb(lang);
 }
 

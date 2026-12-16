@@ -72,6 +72,9 @@ extraResources:
 
 afterPack: scripts/check-packed.mjs
 
+# Chromium's own UI strings, not fonts: game text in any language is drawn with system fonts.
+electronLanguages: [en-US]
+
 # koffi and steamworks-ffi-node both ship prebuilt binaries; nothing to compile.
 npmRebuild: false
 

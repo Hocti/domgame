@@ -35,7 +35,9 @@ body {
 body {
 	margin: 0;
 	background: #05060a;
-	font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	font-family:
+		'Segoe UI', system-ui, -apple-system, 'Noto Sans CJK TC', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC',
+		sans-serif;
 	color: #fff;
 	-webkit-tap-highlight-color: transparent;
 	touch-action: none;

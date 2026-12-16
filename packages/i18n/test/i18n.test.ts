@@ -38,6 +38,14 @@ describe('i18n', () => {
 		expect(t('Start Game')).toBe('Start Game');
 	});
 
+	it('keeps <html lang> on the current language', () => {
+		expect(document.documentElement.lang).toBe('en');
+		setLanguage('tc');
+		expect(document.documentElement.lang).toBe('zh-Hant');
+		setLanguage('en');
+		expect(document.documentElement.lang).toBe('en');
+	});
+
 	it('falls back to English for a key missing in the target language', () => {
 		setLanguage('tc');
 		expect(t('not in the catalog')).toBe('not in the catalog');
@@ -77,6 +85,9 @@ describe('i18n', () => {
 			set([tag]);
 			expect(detectDefaultLang(), tag).toBe('tc');
 		}
+		// A packaged Electron app carries only en-US.pak, so it puts en-US ahead of the system's own.
+		set(['en-US', 'zh-TW', 'zh']);
+		expect(detectDefaultLang()).toBe('tc');
 		for (const tag of ['en-US', 'ja-JP', 'de']) {
 			set([tag]);
 			expect(detectDefaultLang(), tag).toBe('en');
