@@ -41,7 +41,7 @@
     "@domgame-netkit/netlobby": "workspace:*",
     "@domgame-netkit/netsignal": "workspace:*",
 		"netlobby_steam": "workspace:*",
-    "pixi.js": "^8.5.0",
+    "pixi.js": "^8.23.0",
     "platform_env": "workspace:*",
     "@domgame-netkit/rollback": "workspace:*",
     "roompanel": "workspace:*",
