@@ -66,6 +66,12 @@ name stays visible instead of leaving a blank cell — if you see a raw id on sc
 bug, not the design. See `libs/domgameui/src/hud/keyGlyph.ts` for the token vocabulary and
 [libs/gamepad_fonts/GLYPHS.md](../../libs/gamepad_fonts/GLYPHS.md) for every slot that exists.
 
+**A touch-only player sees no glyphs, by default** (owner, 2026-12-18). domgameui's touch-only mode
+(`src/hud/touchOnly.ts`) turns on at a touch, off at a key, mouse or pad press, and starts on for a
+phone or tablet. While on, every `.dgu-keyglyph` is hidden and the hint bars hide themselves. A
+label that is nothing but a key hint ("%escape% Menu") should be left out altogether then:
+`isTouchOnly()`, and `onHintsChanged` to re-render when it flips.
+
 The one exception is **developer** surfaces — a debug overlay dumping raw mapping state is
 reading out ids on purpose, and ids are what it should print.
 

@@ -211,6 +211,17 @@ These hold everywhere. Everything else is detail in the files above.
     **Publish to npm only for a big update or a bug fix** (owner, 2026-12-16), this package and the
     libraries alike: a small change is committed and pushed, and waits for the next release.
     → [docs/agent/domgame-package.md](docs/agent/domgame-package.md)
+31. **No "ready" where a player has nothing to choose.** (owner, 2026-12-18) In a game with no
+    per-player setup before a match (no character, no colour, no loadout), a player who sat down is
+    ready: one press joins, and Start may begin as soon as somebody has. Confirm-then-ready is only
+    for a selection screen, where "ready" means "I have finished choosing". Any button that means
+    join on that device joins: the game's own (fire) and the pad's confirm alike. Tanks:
+    `screens/JoinScreen.ts`, `joinRoster.ts`.
+32. **The match rules open over the join screen, never a screen before it.** (owner, 2026-12-18)
+    Whoever may change them (anyone on the couch, an online room's host) opens them as an overlay at
+    any moment, so nobody is sent back a screen to change the map. Online, the rules are two tabs:
+    the game, and the connection. A pad's Start offers Start, Close and Cancel there. How many CPUs
+    play is set on the join screen's corners, not in the rules. Tanks: `screens/MatchRulesPanel.ts`.
 
 ---
 
