@@ -18,6 +18,7 @@ and `Webdirlist` predate domgameui, work on their own, and keep their original n
 | gamepad_standardizer    | `libs/gamepad_standardizer/` | https://github.com/Hocti/gamepad_standardizer    | public      |
 | domgameui-gamepad-fonts | `libs/gamepad_fonts/`        | https://github.com/Hocti/domgameui-gamepad-fonts | public      |
 | domgame-netkit          | `libs/netkit/`               | https://github.com/Hocti/domgame-netkit          | public      |
+| domgame-assets          | `libs/domgame-assets/`       | https://github.com/Hocti/domgame-assets          | public      |
 | Webdirlist              | `libs/webdirlist/`           | https://github.com/Hocti/Webdirlist              | public      |
 | a game with own repo    | `games/<game>/`              | its own                                          | its own     |
 | domgame-experiments     | `experiments/`               | https://github.com/Hocti/domgame-experiments     | **private** |

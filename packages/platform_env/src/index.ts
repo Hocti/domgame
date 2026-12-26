@@ -540,10 +540,12 @@ export {
 	assets,
 	assetsBaseUrl,
 	assetsIfReady,
+	createAssetManager,
 	hasLiveFileListing,
 	loadAssets,
 	openAssetDir,
 	resetAssets,
 	type FilesApi,
 } from './assets';
+export type { AssetGroup, Requirements, Resource, Progress as AssetProgress } from '@hocti/domgame-assets';
 export type { DirChange, DirList, FileEntry, ListOptions } from 'webdirlist';

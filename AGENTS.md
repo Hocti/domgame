@@ -231,6 +231,17 @@ These hold everywhere. Everything else is detail in the files above.
     human teammates and human opponents, and reset it when returning to the lobby. Keep team
     traffic off machines shared with an opponent. Use the shared `roompanel` ports.
 
+34. **Bucket-based asset management is fundamental to every Domgame game.** Apply it by
+    default, even when the owner does not mention assets. After `await loadAssets()`, create
+    one manager via `platform_env.createAssetManager`. Compose reusable, nested asset groups
+    from files, folders and other groups. Give independent lifetimes (UI, story, stage, each
+    streamed world region) their own buckets. Pass the complete next requirements to `swap`.
+    Use `swapDeferred` for overlap and `flush` after the outgoing scene stops using its assets.
+    Keep a stage through its shop and clear its bucket on exit. Await required assets before
+    play and network readiness. Shared assets survive until their last owner leaves, permanent
+    assets for the session. Design for large worlds: bound concurrent work and keep a region
+    change local to its requirements. See [runtime assets](docs/agent/assets.md).
+
 ---
 
 ## Commands
@@ -261,7 +272,7 @@ standalone libraries (controlwrap, gamepad_standardizer, Webdirlist) keep theirs
 `libs/domgameui` (domgameui), `libs/domgameui-kit` (domgameui-kit: roompanel + connectpanel + domvirtualpad),
 `libs/controlwrap` (controlwrap), `libs/gamepad_standardizer`
 (gamepad_standardizer), `libs/gamepad_fonts` (domgameui-gamepad-fonts), `libs/netkit`
-(domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist). Not recorded by root at all, each gitignored: every game
+(domgame-netkit, every netcode package one level down), `libs/webdirlist` (Webdirlist), `libs/domgame-assets` (domgame-assets). Not recorded by root at all, each gitignored: every game
 in `games/<name>/` that has its own repo, `experiments/` (private, unfinished work) and `notes/`
 (private: PROGRESS, plans, status reports). `games/` is **private by default**: the root
 `.gitignore` ignores `/games/*` and whitelists the public templates by name, so a new game leaks

@@ -281,6 +281,16 @@ importers:
         specifier: ^4.1.10
         version: 4.1.10(@types/node@26.6.12)(happy-dom@20.11.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.0))
 
+  libs/domgame-assets:
+    dependencies:
+      webdirlist:
+        specifier: ^3.0.0
+        version: 3.0.0
+    devDependencies:
+      typescript:
+        specifier: latest
+        version: 7.1.2
+
   libs/domgameui:
     dependencies:
       ani-lib:
@@ -667,6 +677,9 @@ importers:
       '@domgame-netkit/state-presenter':
         specifier: workspace:^
         version: link:../../libs/netkit/state-presenter
+      '@hocti/domgame-assets':
+        specifier: workspace:*
+        version: link:../../libs/domgame-assets
       '@mono/configs':
         specifier: workspace:*
         version: link:../configs
@@ -825,6 +838,9 @@ importers:
 
   packages/platform_env:
     dependencies:
+      '@hocti/domgame-assets':
+        specifier: workspace:*
+        version: link:../../libs/domgame-assets
       webdirlist:
         specifier: workspace:*
         version: link:../../libs/webdirlist
@@ -5648,6 +5664,10 @@ packages:
 
   webcrypto-core@1.9.2:
     resolution: {integrity: sha512-gsXecm82UQNlTBURJGuqOWy1Ww08S3kZUcr3aOJS02Pk0xLtkfeUAVC0u0xhgdonFme80edSJUIJyuvL/7250Q==}
+
+  webdirlist@3.0.0:
+    resolution: {integrity: sha512-0q2Ywrt6A17Z0lVFvg9HR6iZbcLa5CdKOPx3Na/jfFS1hlme0D/UBwYSqj7hbbSd8XbIKV5JwR9AGA1rNXumfw==}
+    hasBin: true
 
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
@@ -10879,6 +10899,8 @@ snapshots:
       '@peculiar/utils': 2.0.3
       asn1js: 3.0.10
       tslib: 2.8.1
+
+  webdirlist@3.0.0: {}
 
   webpack-virtual-modules@0.6.2: {}
 

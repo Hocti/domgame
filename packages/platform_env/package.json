@@ -12,6 +12,7 @@
     "clean": "rm -rf .turbo"
   },
   "dependencies": {
+    "@hocti/domgame-assets": "workspace:*",
     "webdirlist": "workspace:*"
   },
   "devDependencies": {

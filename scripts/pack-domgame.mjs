@@ -27,6 +27,7 @@ const copy = (from, to) => fs.cpSync(from, to, { recursive: true });
 const SOURCE = ['src', 'tsconfig.json', 'tsconfig.base.json', 'global.d.ts'];
 const BUILT = ['dist', 'README.md', 'LICENSE'];
 const CARRIED = {
+	'@hocti/domgame-assets': { files: BUILT, game: true },
 	'@mono/configs': { files: /\.(mjs|d\.mts)$|^(tsconfig\.base|prettier)\.json$/, deps: false },
 	platform_env: { files: SOURCE, game: true },
 	settings_store: { files: SOURCE, game: true },

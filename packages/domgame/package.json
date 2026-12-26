@@ -26,6 +26,7 @@
 	},
 	"//": "private only so nobody runs `npm publish` here: `pnpm pack:domgame` assembles what is published (docs/agent/domgame-package.md). bundleDependencies are the workspace-only packages and the unpublished kit, carried inside the tarball; every other workspace dependency is a library already on npm.",
 	"dependencies": {
+		"@hocti/domgame-assets": "workspace:*",
 		"@domgame-netkit/framesync": "workspace:^",
 		"@domgame-netkit/modelstategame": "workspace:^",
 		"@domgame-netkit/netdir": "workspace:^",
@@ -58,6 +59,7 @@
 		"webdirlist": "workspace:^"
 	},
 	"bundleDependencies": [
+		"@hocti/domgame-assets",
 		"@mono/configs",
 		"connectpanel",
 		"domvirtualpad",

@@ -26,3 +26,7 @@
 	path = libs/domgameui-kit
 	url = https://github.com/Hocti/domgameui-kit.git
 	branch = main
+[submodule "libs/domgame-assets"]
+	path = libs/domgame-assets
+	url = https://github.com/Hocti/domgame-assets.git
+	branch = main

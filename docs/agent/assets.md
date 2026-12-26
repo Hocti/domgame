@@ -130,3 +130,17 @@ writes into `games/multiplay-template/assets/audio/`.
 ---
 
 [↑ root AGENTS.md](../../AGENTS.md)
+
+## Asset buckets for every game
+
+After `await loadAssets()`, create one `const media = createAssetManager(Assets)` with
+`createAssetManager` from `platform_env` and `Assets` from Pixi. The factory supplies the game's
+index and URL resolver. A compatible loader may own decoding for other formats.
+
+Compose `AssetGroup` objects such as `{ group: [weather, { folder: 'forest' }, 'hero.png'] }`.
+Use one bucket per independent lifetime, including each active world region. Await
+`media.swap('stage', plan)` before starting simulation or signalling network readiness.
+For a transition, await `media.swapDeferred('stage', next)`, switch scenes, then call
+`await media.flush('stage')`. A shop between stages leaves this bucket alone. On actual exit
+call `await media.clear('stage')`. See the [manager API](../../libs/domgame-assets/README.md)
+for background loading, progress, shared assets and failure handling.

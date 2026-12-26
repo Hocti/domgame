@@ -13,6 +13,7 @@
 //
 // Both arrive as `webdirlist`'s `DirList`. A game calls `openAssetDir()` and never learns which
 // it got — the shell rule (root AGENTS.md #3) in its usual shape.
+import { DirectoryAssets, type Loader } from '@hocti/domgame-assets';
 import { SnapshotDirList, openManifestDir, type DirChange, type DirList, type FileEntry } from 'webdirlist';
 import { isDevMode } from './index';
 
@@ -174,4 +175,9 @@ function reportChanges(list: DirList): void {
 export function resetAssets(): void {
 	listing = undefined;
 	loading = undefined;
+}
+
+/** Create once after loadAssets(). Pass Pixi's Assets or a compatible loader. */
+export function createAssetManager(loader: Loader): DirectoryAssets {
+	return new DirectoryAssets(assets(), loader, assetUrl);
 }
