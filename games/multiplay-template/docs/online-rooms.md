@@ -10,7 +10,7 @@ serverless platform can host.
 | ----------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Open a room | host          | The host's own page starts the room server (`@domgame-netkit/netlobby`'s `ServerHub`) and lists the room on the signalling server.                                       |
 | Browse      | player        | Reads the room list over HTTP.                                                                                                                                           |
-| Join        | player → host | The player leaves a WebRTC offer on the signalling server; the host collects it (it asks every 2.5 s while the room is open), answers, and the two connect **directly**. |
+| Join        | player → host | The player leaves a WebRTC offer on the signalling server. The host collects it and answers. WebRTC prefers a direct path and can use TURN when a relay is available. |
 | Play        | everyone      | Lobby traffic goes player ↔ host. Match input goes player ↔ player where a direct path exists, through the host where it does not.                                       |
 
 **Web and PWA builds only.** A Steam build has no `online` row and plays through Steam lobbies;
@@ -22,6 +22,9 @@ its own version. Bump `version` with every deploy; a fork must change `DIRECTORY
 
 The signalling server (`libs/netkit/netsignal`) carries no game traffic and holds no connection. A room
 that is full costs it one request every 30 s.
+
+An HTTPS game origin allowed by the signalling deployment can get short-lived TURN credentials
+for its rooms. For the server-side settings, see [netsignal's optional TURN setup](../../../libs/netkit/netsignal/README.md#optional-cloudflare-realtime-turn).
 
 ## Where it is set
 

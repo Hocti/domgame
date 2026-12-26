@@ -591,5 +591,9 @@
   "Your server is running for other players. Stop it — everyone on it is disconnected.": "Your server is running for other players. Stop it — everyone on it is disconnected.",
   "Your server is running.": "Your server is running.",
   "Your slot": "Your slot",
-  "Your TURN server did not answer, or refused your username and password. Check its settings now?": "Your TURN server did not answer, or refused your username and password. Check its settings now?"
+  "Your TURN server did not answer, or refused your username and password. Check its settings now?": "Your TURN server did not answer, or refused your username and password. Check its settings now?",
+  "Hold to talk privately": "Hold to talk privately",
+  "Send notification sound": "Send notification sound",
+  "Voice channel: Everyone": "Voice channel: Everyone",
+  "Voice channel: Team only": "Voice channel: Team only"
 }

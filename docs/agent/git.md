@@ -112,8 +112,12 @@ A private game has no such second step: nothing in root points at it.
 
 ### VS Code Source Control
 
-VS Code and Git Graph show one section per repository — the `libs/` repos plus each private game
-under `games/`. Switch between them to stage/commit in the right repo.
+VS Code shows one section per repository. **Git Graph does not**: it only searches workspace
+folders and never descends into a repo it has found, so it lists root and its submodules (`libs/*`)
+and nothing gitignored (`notes/`, `experiments/`, private games). Open the multi-root workspace file
+`../domgameonline.code-workspace` (beside this repo, outside it, because it names private games and
+root is public) and each of those repos is a workspace folder, so Git Graph lists it. A new private
+game or notes repo needs one more `folders` entry there.
 
 ## Future: promote to proper submodules
 

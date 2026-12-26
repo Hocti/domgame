@@ -26,6 +26,7 @@ import { INTERRUPTED_MS, MatchSession, seatOwners } from '@domgame-netkit/netpla
 import { matchObserver } from '../net/matchObserver';
 import { pongMatchGame } from '../game/matchGame';
 import { roomSeats } from '../net/seats';
+import { setRoomVoiceSeats } from '../net/roomPanel';
 import type { MemberRow, RoomRow } from '../net/viewModel';
 
 export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberRow[] }): void {
@@ -53,6 +54,7 @@ export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberR
 	const isHost = host.isSelf;
 	if (isHost) config.seed = randomSeed();
 	const tuning = roomTuning(r.room);
+	const seats = roomSeats(members);
 	const session = new MatchSession({
 		game: pongMatchGame,
 		link,
@@ -60,7 +62,7 @@ export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberR
 		hostId: host.id,
 		peerIds: members.map((m) => m.id),
 		owners: seatOwners(
-			roomSeats(members).map((s) => s.memberId),
+			seats.map((s) => s.memberId),
 			parseCpus(r.room).length
 		),
 		config,
@@ -69,5 +71,6 @@ export function startMatchFromRoom(r: { room: RoomRow; members: readonly MemberR
 		peerTimeoutMs: INTERRUPTED_MS + roomWait(r.room) * 1000,
 		observer: matchObserver,
 	});
+	setRoomVoiceSeats(seats);
 	nav.toGame(config, session);
 }

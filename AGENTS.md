@@ -223,6 +223,14 @@ These hold everywhere. Everything else is detail in the files above.
     the game, and the connection. A pad's Start offers Start, Close and Cancel there. How many CPUs
     play is set on the join screen's corners, not in the rules. Tanks: `screens/MatchRulesPanel.ts`.
 
+33. **Every online mode needs room notification sounds.** Play distinct join and leave sounds for
+    other members through a background-capable audio path, independent of game audio suspension and
+    the render loop. The player list lets each member send another member an attention sound and
+    hold to speak privately to that member. Private speech replaces the current outgoing audience
+    until release. Offer Everyone / Team only during a match where the local player has remote
+    human teammates and human opponents, and reset it when returning to the lobby. Keep team
+    traffic off machines shared with an opponent. Use the shared `roompanel` ports.
+
 ---
 
 ## Commands

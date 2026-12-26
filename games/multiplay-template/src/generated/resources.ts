@@ -597,7 +597,11 @@ export const resources: Resources = {
 		"Your server is running for other players. Stop it — everyone on it is disconnected.": "Your server is running for other players. Stop it — everyone on it is disconnected.",
 		"Your server is running.": "Your server is running.",
 		"Your slot": "Your slot",
-		"Your TURN server did not answer, or refused your username and password. Check its settings now?": "Your TURN server did not answer, or refused your username and password. Check its settings now?"
+		"Your TURN server did not answer, or refused your username and password. Check its settings now?": "Your TURN server did not answer, or refused your username and password. Check its settings now?",
+		"Hold to talk privately": "Hold to talk privately",
+		"Send notification sound": "Send notification sound",
+		"Voice channel: Everyone": "Voice channel: Everyone",
+		"Voice channel: Team only": "Voice channel: Team only"
 	},
 	"tc": {
 		"\"{{slot}}\" already exists. Replace it?": "「{{slot}}」已經存在，要覆蓋嗎？",
@@ -1039,6 +1043,10 @@ export const resources: Resources = {
 		"Your microphone is on": "你的麥克風已開啟",
 		"Your network seems to block connections between players. Try another network, or a TURN server. Set one now?": "你的網路似乎擋住了玩家之間的連線。請換一個網路，或使用 TURN 伺服器。現在設定？",
 		"Your slot": "你的位置",
-		"Your TURN server did not answer, or refused your username and password. Check its settings now?": "你的 TURN 伺服器沒有回應，或不接受你的帳號密碼。現在檢查設定？"
+		"Your TURN server did not answer, or refused your username and password. Check its settings now?": "你的 TURN 伺服器沒有回應，或不接受你的帳號密碼。現在檢查設定？",
+		"Hold to talk privately": "按住私下通話",
+		"Send notification sound": "發送通知聲",
+		"Voice channel: Everyone": "語音頻道：所有人",
+		"Voice channel: Team only": "語音頻道：僅隊友"
 	}
 };

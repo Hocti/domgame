@@ -1,7 +1,7 @@
 import type { ViteUserConfig } from 'vitest/config';
 
-export const vitestBase: ViteUserConfig['test'] = {
+export const vitestBase = {
 	environment: 'happy-dom',
 	include: ['test/**/*.test.ts'],
 	globals: false,
-};
+} satisfies ViteUserConfig['test'];

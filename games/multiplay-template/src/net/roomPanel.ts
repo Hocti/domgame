@@ -18,11 +18,12 @@ import { AlertPanel, UIMaster, html } from 'domgameui';
 import { audio } from '../audio/AudioBus';
 import { PALETTE } from '../game/palette';
 import { t } from '../i18n';
+import { settings } from '../store/settings';
 import { nav } from '../app';
 import { activeMatchSession } from './matchObserver';
 import { isInMatch, matchMembers } from './roster';
 import { roomTuning, tuningPatch } from './roomTuning';
-import { mySeats, roomSeats } from './seats';
+import { mySeats, roomSeats, type SeatRow } from './seats';
 import { canHandOverHost, currentHostingMode, disconnect, netSource } from './transport';
 import type { MemberRow, NetSource, RoomRow } from './viewModel';
 
@@ -40,6 +41,15 @@ let offs: (() => void)[] = [];
 /** The members reached through a TURN server, as of the last look. */
 let viaTurn: ReadonlySet<string> = new Set();
 let pathsAt = 0;
+let teamMatch: ReturnType<typeof activeMatchSession> = null;
+let matchSeats: readonly SeatRow[] = [];
+
+/** Freeze voice teams with the same seat roster that the match uses. */
+export function setRoomVoiceSeats(seats: readonly SeatRow[]): void {
+	matchSeats = seats;
+	teamMatch = activeMatchSession();
+	changed();
+}
 let onVoice: ((from: string, data: Uint8Array) => void) | undefined;
 const listeners = new Set<() => void>();
 
@@ -76,7 +86,8 @@ function members(): RoomMember[] {
 	const { phase } = here.room.data;
 	const measured = activeMatchSession()?.pings() ?? {};
 	const playing = isPlaying() ? new Set(matchMembers(here).map((m) => m.id)) : null;
-	const seats = roomSeats(here.members, (m) => (m.isSelf ? mySeats.peek() : undefined));
+	const matchActive = !!playing && !!teamMatch && teamMatch === activeMatchSession();
+	const seats = matchActive ? matchSeats : roomSeats(here.members, (m) => (m.isSelf ? mySeats.peek() : undefined));
 	return here.members.map((m) => {
 		const ping = measured[m.id] ?? m.pingMs;
 		const row: RoomMember = {
@@ -94,6 +105,7 @@ function members(): RoomMember[] {
 				.filter((s) => s.memberId === m.id)
 				.map((s) => ({
 					name: s.name,
+					team: matchActive ? s.team : undefined,
 					color: s.color === undefined ? undefined : PALETTE[s.color],
 					ready: phase === 'charselect' ? s.ready : undefined,
 				}));
@@ -216,6 +228,9 @@ const voice: VoiceTransport = {
 	send(to, data) {
 		online()?.src.link()?.send(to, Ch.voice, data, false);
 	},
+	sendAttention(to) {
+		online()?.src.link()?.send(to, Ch.voice, Uint8Array.of(0), true);
+	},
 	onPacket(cb) {
 		onVoice = cb;
 		return () => (onVoice = undefined);
@@ -243,7 +258,13 @@ function tabOpensPanel(): boolean {
 
 /** Call once from `mountGame`, after `UIMaster.create`. */
 export function initGameRoomPanel(): void {
-	controller ??= initRoomPanel({ room: port, voice, t, tabKey: tabOpensPanel });
+	controller ??= initRoomPanel({
+		room: port,
+		voice,
+		t,
+		noticeVolume: () => settings.get().audio.se / 100,
+		tabKey: tabOpensPanel,
+	});
 }
 
 /** Once per rendered frame, with what controlwrap read. */
@@ -251,6 +272,12 @@ export function roomPanelFrame(inputs: FrameInputs): void {
 	if (!controller) return;
 	const src = netSource();
 	if (src !== bound) bind(src);
+	const match = activeMatchSession();
+	if (!match && teamMatch) {
+		teamMatch = null;
+		matchSeats = [];
+		changed();
+	}
 	const now = performance.now();
 	if (src && controller.isOpen && now - pathsAt > PATHS_MS) {
 		pathsAt = now;

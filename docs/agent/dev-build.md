@@ -156,10 +156,13 @@ node apps/shell-web/scripts/r2-upload.mjs multiplay-template pong-web   # needs 
 
 The script puts every file of the game's `dist/` into the bucket with its content type;
 `chunks/` is cached for a year, everything else `no-cache`. Pong lives in bucket `pong-web`, public at
-<https://pub-0f82845c3bf445329b7531874a03c8e6.r2.dev/index.html>; the private game tanks in `tank-web`
-(`r2-upload.mjs tanks tank-web`). A new bucket: `npx wrangler r2 bucket create <name>`, then
+<https://pub-0f82845c3bf445329b7531874a03c8e6.r2.dev/index.html>. Tank's current web build uses
+the `tank` branch of the `domgamenetkit` Pages project at <https://tank.domgamenetkit.pages.dev/>.
+A new bucket: `npx wrangler r2 bucket create <name>`, then
 `npx wrangler r2 bucket dev-url enable <name>` for its public `r2.dev` address. An `r2.dev` URL serves no index
-for `/` and is rate-limited: a custom domain on the bucket fixes both. Bump the game's
+for `/` and is rate-limited. A Worker can serve a default document from the bucket, as the
+legacy Tank Worker does (`games/tanks/cloudflare/`); a custom domain alone
+does not provide a default document. Bump the game's
 package.json `version` before each deploy — online rooms are listed per version
 ([online-rooms.md](../../games/multiplay-template/docs/online-rooms.md)).
 
