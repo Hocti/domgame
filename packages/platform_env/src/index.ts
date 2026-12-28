@@ -75,7 +75,15 @@ export function isMobileDevice(): boolean {
 
 //quitting=====================================================================
 
+/** Electron reports the OS preference even when Chromium ships only English locale data. */
+export function systemLanguage(): string | undefined {
+	return typeof window === 'undefined'
+		? undefined
+		: (window as { __SHELL_API__?: ShellApi }).__SHELL_API__?.systemLanguage || undefined;
+}
+
 type ShellApi = {
+	systemLanguage?: string;
 	quit?: () => void;
 	openExternal?: (url: string) => void;
 	display?: DisplayApi;

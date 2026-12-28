@@ -10,6 +10,7 @@
 // again". Walking the DOM is deliberate — there is no reactive store to subscribe to, and
 // panels with suspendOnExit stay mounted while hidden.
 import { initI18n, setLanguage, getLanguage, onLanguageChange, isLang, detectDefaultLang, type Lang } from 'i18n';
+import { systemLanguage } from 'platform_env';
 import { resources } from './generated/resources';
 import { settings } from './store/settings';
 
@@ -26,7 +27,7 @@ function refreshAllUI(): void {
 /** Called once from mountGame, before any screen exists. */
 export function initGameI18n(): void {
 	const saved = settings.get().language;
-	initI18n(resources, isLang(saved) ? saved : detectDefaultLang());
+	initI18n(resources, isLang(saved) ? saved : detectDefaultLang(systemLanguage()));
 	onLanguageChange(refreshAllUI);
 }
 

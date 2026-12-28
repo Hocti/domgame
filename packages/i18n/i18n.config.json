@@ -1,11 +1,23 @@
 {
-	"locales": ["en", "tc"],
+	"locales": [
+		"en",
+		"tc",
+		"sc",
+		"ja",
+		"ko"
+	],
 	"defaultLang": "en",
 	"localeNames": {
 		"en": "English",
-		"tc": "繁體中文"
+		"tc": "正體中文",
+		"sc": "简体中文",
+		"ja": "日本語",
+		"ko": "한국어"
 	},
 	"languageNamesForPrompt": {
-		"tc": "Traditional Chinese (繁體中文, Hong Kong / Taiwan usage)"
+		"tc": "Traditional Chinese (正體中文, Hong Kong / Taiwan usage)",
+		"sc": "Simplified Chinese (简体中文)",
+		"ja": "Japanese (日本語)",
+		"ko": "Korean (한국어)"
 	}
 }

@@ -31,8 +31,11 @@ keep an inset on every edge, and put the list inside a gamepad-scrollable contai
 ### Localisation
 
 All user-facing text goes through `t()` / `t2()` from the game's own `src/i18n.ts`. The English
-source string is the key; `en` + `tc` ship compiled into the bundle, so init is synchronous
-and a language switch re-renders live.
+source string is the key. Catalogs are compiled into the bundle, so init is synchronous and a
+language switch re-renders live. The primary system locale supplies the first-run default through
+the shared resolver. Electron reports the OS preference through `platform_env`. Supported locales
+are English, Traditional Chinese, Simplified Chinese, Japanese, and Korean. An unsupported system
+locale uses English.
 
 **Every game owns its own catalog**: `<game>/locales/all.csv` → `<game>/src/generated/resources.ts`,
 which that game passes to `initI18n()`. One game's strings never reach another's bundle. The `i18n`

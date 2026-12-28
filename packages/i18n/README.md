@@ -16,11 +16,11 @@ the other's CSV:
 
 ```
 packages/i18n/
-  i18n.config.json                 the language list (en, tc) — shared, project-wide
+  i18n.config.json                 the language list (en, tc, sc, ja, ko) — shared, project-wide
   src/generated/locales.ts         LOCALES / DEFAULT_LANG / LOCALE_NAMES        (generated)
 games/multiplay-template/
   locales/all.csv                  ← the source of truth for this game
-  locales/{en,tc}/all.json         (generated; read back by the parser)
+  locales/{en,tc,sc,ja,ko}/all.json         (generated; read back by the parser)
   src/generated/resources.ts       what the game hands to initI18n()              (generated)
 games/ui-template/
   locales/all.csv                  ← the source of truth for that one
@@ -31,7 +31,7 @@ A package joins in by depending on `i18n` in its `package.json` — that is what
 for, so a new game needs no config edit. Its scan covers `apps/<app>/**` plus the shared
 `packages/**`, so a string added to a shared library lands in every game's catalog.
 
-Adding a language is still a project-wide decision: `en` is the fallback for all apps.
+The primary system language selects the first-run locale. A saved choice takes precedence. English is the fallback for unsupported system languages and missing catalog strings.
 
 ## Using it
 

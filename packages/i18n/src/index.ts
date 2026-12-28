@@ -17,12 +17,12 @@ import { LOCALES, DEFAULT_LANG, LOCALE_NAMES } from './generated/locales';
 export type Lang = (typeof LOCALES)[number];
 
 /** An app's compiled catalog: language → (English key → translation). */
-export type Resources = Record<Lang, Record<string, string>>;
+export type Resources = Partial<Record<Lang, Record<string, string>>>;
 
 export { LOCALES, DEFAULT_LANG, LOCALE_NAMES };
 
 /** `<html lang>` per language: it decides which regional shape the browser gives a Han character. */
-const HTML_LANG: Record<Lang, string> = { en: 'en', tc: 'zh-Hant' };
+const HTML_LANG: Record<Lang, string> = { en: 'en', tc: 'zh-Hant', sc: 'zh-Hans', ja: 'ja', ko: 'ko' };
 
 function applyDocumentLang(lang: Lang): void {
 	if (typeof document !== 'undefined') document.documentElement.lang = HTML_LANG[lang];
@@ -34,17 +34,14 @@ export function isLang(v: unknown): v is Lang {
 	return typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
 }
 
-/**
- * The language to use when the player has never chosen one: any flavour of Chinese
- * (zh-TW / zh-HK / zh-CN / zh-Hans / zh-Hant / plain `zh` …) gets Traditional Chinese,
- * everything else gets English.
- */
-export function detectDefaultLang(): Lang {
-	const tags = typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [];
-	for (const tag of tags) {
-		if (typeof tag === 'string' && tag.toLowerCase().startsWith('zh')) return 'tc' as Lang;
-	}
-	return DEFAULT_LANG;
+/** Resolve the primary system language for a player who has never selected one. */
+export function detectDefaultLang(tag = typeof navigator === 'undefined' ? '' : navigator.languages?.[0] || navigator.language): Lang {
+	const [language, ...subtags] = tag.toLowerCase().replaceAll('_', '-').split('-');
+	if (language === 'ja' || language === 'ko') return language;
+	if (language !== 'zh') return DEFAULT_LANG;
+	if (subtags.includes('hant')) return 'tc';
+	if (subtags.includes('hans')) return 'sc';
+	return subtags.includes('cn') || subtags.includes('sg') ? 'sc' : 'tc';
 }
 
 /**

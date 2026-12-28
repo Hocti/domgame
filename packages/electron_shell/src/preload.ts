@@ -55,6 +55,8 @@ export function exposeShellApi(shell: ShellName): void {
 	// commands, the menu draws them, and a pick comes back here as an id. `isDev` is passed down
 	// through argv by the main process — a preload cannot read app.isPackaged itself.
 	const isDev = process.argv.includes('--dev-mode=1');
+	const localeFlag = '--system-language=';
+	const systemLanguage = process.argv.find((arg) => arg.startsWith(localeFlag))?.slice(localeFlag.length);
 	const devListeners = new Set<(id: string) => void>();
 	ipcRenderer.on('dev:command', (_e, id: unknown) => {
 		if (typeof id !== 'string') return;
@@ -70,6 +72,7 @@ export function exposeShellApi(shell: ShellName): void {
 	// Shape must match platform_env's ShellApi. Quitting and window control are shell concerns —
 	// the game only asks for them (platform_env), it never touches electron itself.
 	contextBridge.exposeInMainWorld('__SHELL_API__', {
+		systemLanguage,
 		quit: () => ipcRenderer.send('app:quit'),
 		openExternal: (url: string) => ipcRenderer.send('shell:open-external', url),
 		display: {

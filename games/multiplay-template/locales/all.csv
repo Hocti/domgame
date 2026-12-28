@@ -1,598 +1,598 @@
-key,en,tc
-"""{{slot}}"" already exists. Replace it?","""{{slot}}"" already exists. Replace it?",「{{slot}}」已經存在，要覆蓋嗎？
-"""{{slot}}"" cannot be used on this controller.","""{{slot}}"" cannot be used on this controller.",
-"""{{slot}}"" is a default profile and cannot be changed.","""{{slot}}"" is a default profile and cannot be changed.",「{{slot}}」是預設設定檔，不能修改。
-"""{{slot}}"" is a default profile and cannot be deleted.","""{{slot}}"" is a default profile and cannot be deleted.","""{{slot}}"" 是預設設定檔，不能刪除。"
-(empty),(empty),（空位）
-(no profile),(no profile),(沒有設定檔)
-(no ready needed),(no ready needed),
-"{{name}} — drag to move, pinch to resize ({{pct}}%).","{{name}} — drag to move, pinch to resize ({{pct}}%).",{{name}} — 拖曳移動，雙指縮放大小 ({{pct}}%)。
-{{name}}’s room,{{name}}’s room,{{name}} 的房間
-"{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.","{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.",{{who}} 無法連接 {{other}}。請選擇其他人，或關閉房間。
-"{{who}} could not take over the room. Choose somebody else, or close the room.","{{who}} could not take over the room. Choose somebody else, or close the room.",{{who}} 無法接手房間。請選擇其他人，或關閉房間。
-{{who}} could not take over the room. You are still the host.,{{who}} could not take over the room. You are still the host.,{{who}} 無法接手房間，你仍然是房主。
-{{who}} has joined.,{{who}} has joined.,{{who}} 已加入。
-{{who}} is back.,{{who}} is back.,{{who}} 回來了。
-{{who}} is the host now,{{who}} is the host now,{{who}} 成為房主
-{{who}} joined the room,{{who}} joined the room,{{who}} 加入了房間
-{{who}} left the match.,{{who}} left the match.,{{who}} 已離開比賽。
-{{who}} left the room,{{who}} left the room,{{who}} 離開了房間
-{{who}} lost connection,{{who}} lost connection,{{who}} 斷線了
-{{who}} lost connection.,{{who}} lost connection.,{{who}} 連線中斷。
-{{who}} was removed from the room,{{who}} was removed from the room,{{who}} 被移出房間
-+ Add CPU,+ Add CPU,+ 加入電腦
-▶ Start,▶ Start,▶ 開始
-✓ Ready,✓ Ready,✓ 已準備
-"A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.","A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.",
-A default profile cannot be deleted.,A default profile cannot be deleted.,
-A directory lists rooms other players are hosting. Joining one connects you straight to that host.,A directory lists rooms other players are hosting. Joining one connects you straight to that host.,
-"a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.","a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.","a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch."
-"A link, QR code or text for one friend, who sends you a reply to paste here.","A link, QR code or text for one friend, who sends you a reply to paste here.",給一位朋友的連結、QR Code 或文字。對方會傳回一段回覆，再貼到這裡。
-A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?,A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?,路由器或防火牆阻擋了雙方直接連線，需要 TURN 伺服器。現在設定嗎？
-"A TURN server needs an address like turn:example.com:3478, a username and a password.","A TURN server needs an address like turn:example.com:3478, a username and a password.",TURN 伺服器需要地址（例如 turn:example.com:3478）、使用者名稱和密碼。
-About,About,關於
-Abyss,Abyss,
-Address,Address,地址
-"Address of the dev server, e.g. ws://localhost:8787.","Address of the dev server, e.g. ws://localhost:8787.",
-"Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.","Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.",
-Allow voice chat in this room,Allow voice chat in this room,允許此房間使用語音通話
-Already connecting.,Already connecting.,正在連線。
-Already opening.,Already opening.,
-Americas,Americas,
-Amethyst,Amethyst,
-Another controller on this machine: press confirm on it to join the match.,Another controller on this machine: press confirm on it to join the match.,此裝置上的其他控制器：按確認鍵即可加入。
-Another player,Another player,其他玩家
-Any mode,Any mode,所有模式
-Any region,Any region,所有地區
-Anyone using that directory will see this room and its address.,Anyone using that directory will see this room and its address.,
-Apply the chosen profile to this controller.,Apply the chosen profile to this controller.,
-Apply these rules to the match everyone is setting up.,Apply these rules to the match everyone is setting up.,
-Arrange the on-screen buttons where your thumbs reach.,Arrange the on-screen buttons where your thumbs reach.,把螢幕上的按鈕排到拇指按得到的位置。
-Ask for a password before letting anyone in.,Ask for a password before letting anyone in.,進入房間前要先輸入密碼。
-Ask for a password before letting anyone into your room.,Ask for a password before letting anyone into your room.,
-Aspect ratio,Aspect ratio,畫面比例
-Audio,Audio,音訊
-Auto,Auto,自動
-Back,Back,返回
-Back to character select,Back to character select,返回選角畫面
-Back to the connection methods.,Back to the connection methods.,返回連線方式。
-Back to the main menu.,Back to the main menu.,返回主選單。
-Back to the room,Back to the room,返回房間
-Back to the room list.,Back to the room list.,
-Back to the waiting room,Back to the waiting room,返回等候室
-Background colour of the playfield.,Background colour of the playfield.,球場的背景顏色。
-Ball acceleration,Ball acceleration,球的加速度
-Ball speed,Ball speed,球速
-Blitz,Blitz,閃電
-Blue,Blue,
-Both sides need a player or a CPU before the last seat can be ready.,Both sides need a player or a CPU before the last seat can be ready.,
-Both sides need a player or a CPU.,Both sides need a player or a CPU.,雙方都需要玩家或電腦。
-Browse,Browse,
-"Browse rooms other players have listed on a directory, and join one straight from the list.","Browse rooms other players have listed on a directory, and join one straight from the list.",
-Bruiser,Bruiser,
-Cancel,Cancel,取消
-Cancel removes this CPU,Cancel removes this CPU,
-Cancel to change anything,Cancel to change anything,按取消可更改
-Cancel to change anything.,Cancel to change anything.,按取消可更改。
-Cancel to stop,Cancel to stop,按取消可中止
-Cancelled.,Cancelled.,
-Centre strip bias,Centre strip bias,
-Character — everyone picks here,Character — everyone picks here,角色：所有人在此選擇
-Character Select,Character Select,選擇角色
-Choose a profile to load first.,Choose a profile to load first.,
-Choose a saved profile to delete first.,Choose a saved profile to delete first.,
-Choose a venue,Choose a venue,選擇場地
-Choose how to reach other players.,Choose how to reach other players.,
-Cinematic opening,Cinematic opening,電影式開場
-Classic,Classic,經典
-Close,Close,關閉
-Close the game.,Close the game.,結束遊戲。
-Close the room,Close the room,關閉房間
-Close the room for everyone,Close the room for everyone,關閉房間，所有人離開
-Close this panel and change nothing.,Close this panel and change nothing.,
-"Close, changing nothing.","Close, changing nothing.",
-Confirm,Confirm,確認
-"Confirm, then press the key or button to use for this action.","Confirm, then press the key or button to use for this action.",按確認後，再按你想用的按鍵或按鈕。
-Connect,Connect,連線
-Connect a controller first.,Connect a controller first.,請先連接手掣。
-Connect through Steam lobbies and your friends list.,Connect through Steam lobbies and your friends list.,
-Connect to a local dev server that imitates Steam rooms and P2P.,Connect to a local dev server that imitates Steam rooms and P2P.,
-"Connect to an address someone gave you, or to a public server. Direct between players where it can be.","Connect to an address someone gave you, or to a public server. Direct between players where it can be.",
-Connect to this server.,Connect to this server.,連接此伺服器。
-Connected through a TURN server,Connected through a TURN server,經 TURN 伺服器連線
-Connecting — please wait.,Connecting — please wait.,正在連線，請稍候。
-Connecting to the room…,Connecting to the room…,正在連接房間…
-connecting…,connecting…,連線中…
-Connecting…,Connecting…,正在連線…
-Connection details,Connection details,詳細設定
-Controls,Controls,操作
-Copied,Copied,已複製
-Copied. Send it back to whoever invited you.,Copied. Send it back to whoever invited you.,已複製。請傳回給邀請你的人。
-Copied. Send it to one friend.,Copied. Send it to one friend.,已複製。請傳給一位朋友。
-Copy code,Copy code,複製代碼
-Copy invite code,Copy invite code,複製邀請代碼
-Copy invite link,Copy invite link,複製邀請連結
-Copy link,Copy link,複製連結
-Copy reply code,Copy reply code,複製回覆碼
-"Copy the invite link or code, then paste it here","Copy the invite link or code, then paste it here",先複製邀請連結或代碼，再在這裡貼上
-"Copy the reply code they send back, then paste it here","Copy the reply code they send back, then paste it here",先複製對方傳回的回覆碼，再在這裡貼上
-"Copy the room code or the invite link, then paste it here","Copy the room code or the invite link, then paste it here",先複製房間代碼或邀請連結，再在這裡貼上
-"Could not connect, even with your TURN server. Check its settings now?","Could not connect, even with your TURN server. Check its settings now?",已使用你的 TURN 伺服器，仍然無法連線。現在檢查設定嗎？
-Could not copy. Select the text and copy it yourself.,Could not copy. Select the text and copy it yourself.,無法複製。請自行選取文字並複製。
-Could not join the invited Steam room.,Could not join the invited Steam room.,
-Could not reach the server.,Could not reach the server.,無法連接伺服器。
-Could not start a server on this machine.,Could not start a server on this machine.,
-CPU,CPU,電腦
-CPU difficulty,CPU difficulty,電腦難度
-Create,Create,建立
-Create room,Create room,建立房間
-Creating the room…,Creating the room…,
-Creating…,Creating…,正在建立…
-Cyan,Cyan,
-Dash distance,Dash distance,
-Dash speed,Dash speed,
-Delay frame,Delay frame,延遲幀數
-Delete,Delete,刪除
-"Delete profile ""{{slot}}""?","Delete profile ""{{slot}}""?",刪除設定檔「{{slot}}」？
-Delete the chosen profile.,Delete the chosen profile.,刪除所選的設定檔。
-"Dev only: pretend the list is empty, has one room, or failed.","Dev only: pretend the list is empty, has one room, or failed.",
-"Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.","Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.",
-Difficulty,Difficulty,難度
-Directory,Directory,
-Discard this room and go back?,Discard this room and go back?,放棄建立房間並返回？
-Disconnect and return to the main menu?,Disconnect and return to the main menu?,中斷連線並返回主選單？
-Disconnect and return to the main menu.,Disconnect and return to the main menu.,中斷連線，返回主選單。
-Display {{n}},Display {{n}},螢幕 {{n}}
-Display size,Display size,畫面大小
-DLC,DLC,DLC
-Done,Done,完成
-Down,Down,下
-Draw the on-screen pad during play on a touch device.,Draw the on-screen pad during play on a touch device.,在觸控裝置遊玩時顯示螢幕手掣。
-Draw!,Draw!,平手！
-Edge,Edge,邊緣
-Edit pad layout,Edit pad layout,編輯虛擬手把配置
-Ember,Ember,
-Enabled,Enabled,已啟用
-End the match for everyone? You all go back to the room.,End the match for everyone? You all go back to the room.,為所有人結束對戰？大家會一起返回等候室。
-End the match when the clock runs out — the team ahead wins.,End the match when the clock runs out — the team ahead wins.,時間用完即結束，領先的一隊獲勝。
-Enter a name to play under.,Enter a name to play under.,請輸入名稱。
-"Enter a password, or turn the lock off.","Enter a password, or turn the lock off.",請輸入密碼，或取消密碼。
-"Enter the directory’s address, or turn listing off.","Enter the directory’s address, or turn listing off.",
-Enter the directory’s address.,Enter the directory’s address.,
-Enter this room and wait for the host to start.,Enter this room and wait for the host to start.,進入房間，等待房主開始。
-Europe,Europe,
-Everyone is ready: start whenever you like.,Everyone is ready: start whenever you like.,所有人已準備好，可以隨時開始。
-Exit,Exit,退出
-Exit the game?,Exit the game?,退出遊戲？
-Field colour,Field colour,場地顏色
-Fill the whole screen.,Fill the whole screen.,佔用整個螢幕。
-Fill the whole screen. Alt+Enter does the same.,Fill the whole screen. Alt+Enter does the same.,填滿整個螢幕。Alt+Enter 也可以。
-First team to this many points wins the match.,First team to this many points wins the match.,最先取得這個分數的一隊獲勝。
-Flash,Flash,
-Frame rate cap. The top choice is this screen's own refresh rate.,Frame rate cap. The top choice is this screen's own refresh rate.,幀率上限。最高的一項就是這個螢幕本身的刷新率。
-Friends,Friends,朋友
-Full,Full,已滿
-Fullscreen,Fullscreen,全螢幕
-Gamepad,Gamepad,手掣
-Gamepad {{n}},Gamepad {{n}},手掣 {{n}}
-General,General,一般
-Give the room a name.,Give the room a name.,請為房間命名。
-Give the server a name.,Give the server a name.,
-Green,Green,
-Grid,Grid,
-Guard,Guard,
-Hand the room to somebody and leave:,Hand the room to somebody and leave:,把房間交給其他人，然後離開：
-Handing the room to {{who}}…,Handing the room to {{who}}…,正在把房間交給 {{who}}…
-Has room,Has room,有空位
-Hide rooms that are full or already playing.,Hide rooms that are full or already playing.,
-Hide rooms that need a password or a friend.,Hide rooms that need a password or a friend.,
-Hold %info% to turn your microphone on and off.,Hold %info% to turn your microphone on and off.,按住 %info% 可開關麥克風。
-Hold to go back,Hold to go back,按住返回上頁
-Hold to leave the editor.,Hold to leave the editor.,按住不放才會離開編輯器。
-Hold to put every button back where it started.,Hold to put every button back where it started.,按住不放才會把所有按鈕還原到預設位置。
-Hold to reset layout,Hold to reset layout,按住回復預設配置
-Hong Kong,Hong Kong,
-Host,Host,房主
-Host a game,Host a game,
-Host and play,Host and play,
-"Host and play: your room, and the server stops when you leave it. Server only: you join nothing, and the server keeps running for others until you stop it.","Host and play: your room, and the server stops when you leave it. Server only: you join nothing, and the server keeps running for others until you stop it.",
-"How big the game window is — 100% is as much of the screen as its shape allows. Fullscreen has no size to choose, so changing this leaves it.","How big the game window is — 100% is as much of the screen as its shape allows. Fullscreen has no size to choose, so changing this leaves it.",遊戲視窗的大小；100% 就是這個比例塞得下螢幕的最大尺寸。全螢幕沒有大小可選，所以改動這一項會離開全螢幕。
-How far the score pushes the neutral strip off centre. Higher means the team in front has less room to defend; 0 keeps it centred.,How far the score pushes the neutral strip off centre. Higher means the team in front has less room to defend; 0 keeps it centred.,
-How fast a paddle slides along its edge.,How fast a paddle slides along its edge.,球板沿著自己那一邊移動的速度。
-"How fast the ball is served. 1 is gentle, 5 is frantic.","How fast the ball is served. 1 is gentle, 5 is frantic.",發球的速度。1 最溫和，5 最瘋狂。
-How many people share this keyboard. Each gets their own key cluster.,How many people share this keyboard. Each gets their own key cluster.,有多少人共用這個鍵盤。每人各佔一組按鍵。
-How many seats the room has. Eight is the hard limit.,How many seats the room has. Eight is the hard limit.,房間的座位數，最多八個。
-How much of the edge a paddle covers. Longer is easier to defend.,How much of the edge a paddle covers. Longer is easier to defend.,球板覆蓋邊界的長度。越長越易防守。
-How solid the on-screen pad looks.,How solid the on-screen pad looks.,螢幕手掣的透明度。
-How well computer-controlled paddles play. 1 misreads the ball badly and reacts late; 5 reads it almost perfectly. Applies to the next rally.,How well computer-controlled paddles play. 1 misreads the ball badly and reacts late; 5 reads it almost perfectly. Applies to the next rally.,電腦控制的球板有多強。1 會嚴重判斷錯球路，反應亦慢；5 幾乎每球都判斷得準。下一球開始生效。
-I was given an invite,I was given an invite,我收到了邀請
-In match,In match,對戰中
-In this room,In this room,房間內的玩家
-"Into a friend’s room, by the room code or the link they sent you.","Into a friend’s room, by the room code or the link they sent you.",用朋友傳來的房間代碼或連結，進入對方的房間。
-Invite a friend,Invite a friend,邀請朋友
-Invite another friend,Invite another friend,邀請另一位朋友
-Invite friends,Invite friends,邀請朋友
-"It keeps running until you choose Stop server under Online, or quit the game.","It keeps running until you choose Stop server under Online, or quit the game.",
-Japan,Japan,
-Join,Join,加入
-Join / Pick / Ready / Add CPU,Join / Pick / Ready / Add CPU,
-Join a game,Join a game,
-Join by invite,Join by invite,以邀請加入
-Join by room code,Join by room code,以房間代碼加入
-Keep these rules and go to character select.,Keep these rules and go to character select.,保留這些規則，前往選擇角色。
-"Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.","Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.",請保持此頁開啟。對方貼上 30 秒後仍未進入，代表網路阻擋直接連線：請到「詳細設定」設定 TURN 伺服器，再索取新的邀請。
-Keyboard,Keyboard,鍵盤
-Keyboard {{n}},Keyboard {{n}},鍵盤 {{n}}
-Keys in use,Keys in use,已使用的按鍵
-Language,Language,語言
-Language of every text in the game. Applies immediately.,Language of every text in the game. Applies immediately.,遊戲內所有文字的語言，即時生效。
-"Language, video, audio and controller mapping.","Language, video, audio and controller mapping.",語言、畫面、音訊與控制器設定。
-Leave,Leave,離開
-Leave the room,Leave the room,離開房間
-Leave the room?,Leave the room?,離開房間？
-Leave this match? You stay in the room and play in the next one.,Leave this match? You stay in the room and play in the next one.,離開這場對戰？你會留在房間，並可參加下一場。
-Leave this room.,Leave this room.,離開此房間。
-Left,Left,左
-LEFT,LEFT,左
-Left team wins!,Left team wins!,左隊獲勝！
-Length,Length,長度
-Let other machines connect,Let other machines connect,
-Level,Level,場地
-List on a room directory,List on a room directory,
-Listed on a directory — but it is not answering right now.,Listed on a directory — but it is not answering right now.,已登記到目錄，但目錄目前沒有回應。
-"Listed on a directory, so anyone using it can find this room.","Listed on a directory, so anyone using it can find this room.",已登記到目錄，使用該目錄的人都能找到此房間。
-Load,Load,
-"Load, save or delete a named mapping for this controller.","Load, save or delete a named mapping for this controller.",載入、儲存或刪除這個控制器的設定檔。
-"Load, save or delete a named mapping for this seat.","Load, save or delete a named mapping for this seat.",載入、儲存或刪除這個玩家位置的設定檔。
-Loading…,Loading…,載入中…
-Local game,Local game,本機遊戲
-Local Match,Local Match,
-Lock,Lock,鎖
-Locked,Locked,
-Logged in as {{name}},Logged in as {{name}},登入為 {{name}}
-Lost connection to the server.,Lost connection to the server.,與伺服器的連線中斷。
-Make {{who}} the host?,Make {{who}} the host?,讓 {{who}} 成為房主？
-Make host,Make host,設為房主
-Manual connection,Manual connection,手動連線
-Manual connection works without it.,Manual connection works without it.,「手動連線」不需要此服務。
-Match in progress — you will join at character select.,Match in progress — you will join at character select.,對戰進行中，你會在選擇角色時加入。
-Match rules,Match rules,對戰規則
-Match Rules,Match Rules,比賽規則
-Match rules · hold to leave,Match rules · hold to leave,對戰規則 · 按住離開
-Match the screen refresh rate to avoid tearing. Applies after a restart.,Match the screen refresh rate to avoid tearing. Applies after a restart.,配合螢幕刷新率，避免畫面撕裂。重新啟動後生效。
-Max players,Max players,人數上限
-Max refresh,Max refresh,最高刷新率
-Microphone permission was refused. Allow it in your browser settings to talk.,Microphone permission was refused. Allow it in your browser settings to talk.,麥克風權限被拒。請在瀏覽器設定中允許，才可說話。
-Midnight,Midnight,
-Mode,Mode,模式
-Move between seats,Move between seats,切換座位
-Move the cursor over a colour to see how that character plays.,Move the cursor over a colour to see how that character plays.,移到顏色上，可查看該角色的特點。
-Music,Music,音樂
-Mute for everyone,Mute for everyone,對所有人靜音
-Mute for you only,Mute for you only,只對你靜音
-Muted for everyone,Muted for everyone,已對所有人靜音
-Muted for you only,Muted for you only,已只對你靜音
-My layout,My layout,我的設定
-Name,Name,名稱
-Name for this profile,Name for this profile,這個設定檔的名稱
-Neon,Neon,
-New profile…,New profile…,新增設定檔…
-Next seat,Next seat,下一個座位
-No,No,否
-No contact with {{who}},No contact with {{who}},與 {{who}} 失去聯絡
-No gamepad is connected.,No gamepad is connected.,未連接任何手掣。
-No keyboard is connected.,No keyboard is connected.,未連接任何鍵盤。
-No lock,No lock,沒有鎖
-No microphone was found.,No microphone was found.,找不到麥克風。
-No rooms match these filters.,No rooms match these filters.,沒有符合篩選條件的房間。
-No rooms yet — create one.,No rooms yet — create one.,還沒有房間，請開設一個。
-Nobody has joined yet.,Nobody has joined yet.,尚未有人加入。
-Nobody is told about this room. Send your address to the players you want.,Nobody is told about this room. Send your address to the players you want.,
-None,None,無
-Not available here.,Not available here.,
-Not in a room.,Not in a room.,不在房間內。
-Not in the room list. Only players you give the link to can come in.,Not in the room list. Only players you give the link to can come in.,不會出現在房間列表。只有收到連結的玩家能進入。
-Not in the room list. Only players you give the room code to can come in.,Not in the room list. Only players you give the room code to can come in.,不會出現在房間列表。只有收到房間代碼的玩家能進入。
-Not installed.,Not installed.,未安裝。
-Not listed anywhere — send this address to the players you want.,Not listed anywhere — send this address to the players you want.,沒有公開登記。請把此地址傳給想邀請的玩家。
-Not ready,Not ready,未準備
-off,off,關閉
-Off keeps the room on this machine only — useful for testing two windows side by side.,Off keeps the room on this machine only — useful for testing two windows side by side.,
-OK,OK,確定
-Olive,Olive,
-On the way,On the way,正在前來
-On-screen pad,On-screen pad,虛擬遊戲手把
-One invite is for one friend. Keep the game open until they are in.,One invite is for one friend. Keep the game open until they are in.,一個邀請只供一位朋友使用。對方進入之前，請保持遊戲開啟。
-Online,Online,線上對戰
-Online (relay only),Online (relay only),
-Online rooms,Online rooms,
-Only {{who}} can resume.,Only {{who}} can resume.,只有 {{who}} 可以繼續遊戲。
-Only needed when a room cannot be reached directly. It passes the game along between you. One of you having it is enough.,Only needed when a room cannot be reached directly. It passes the game along between you. One of you having it is enough.,只有無法直接連線時才需要，由它在雙方之間轉送資料。其中一方設定即可。
-Only the host sets these.,Only the host sets these.,只有房主可以設定。
-Only the host’s friends can join this room.,Only the host’s friends can join this room.,
-Only this machine can reach it — “Let other machines connect” was off.,Only this machine can reach it — “Let other machines connect” was off.,
-Opacity,Opacity,透明度
-Open a room and invite friends,Open a room and invite friends,開設房間並邀請朋友
-Open a room of your own and wait for others.,Open a room of your own and wait for others.,開設自己的房間，等待其他玩家。
-Open a room of your own from the main menu — a directory only lists them.,Open a room of your own from the main menu — a directory only lists them.,
-Open GitHub in your browser.,Open GitHub in your browser.,在瀏覽器中開啟 GitHub。
-Open Steam in your browser.,Open Steam in your browser.,在瀏覽器中開啟 Steam。
-Open the room and wait for players.,Open the room and wait for players.,開設房間，等待玩家。
-Open the Steam overlay to invite a friend into this room.,Open the Steam overlay to invite a friend into this room.,
-Opening — please wait.,Opening — please wait.,
-Orange,Orange,
-Others join at {{address}}.,Others join at {{address}}.,
-Others join you at,Others join you at,其他玩家可經此地址加入
-Out of sync at frame {{n}}.,Out of sync at frame {{n}}.,在第 {{n}} 影格失去同步。
-Paddle length,Paddle length,球板長度
-Paddle speed,Paddle speed,球板速度
-Password,Password,密碼
-Password for “{{room}}”,Password for “{{room}}”,「{{room}}」的密碼
-Paste and connect,Paste and connect,貼上並連線
-Paste and go on,Paste and go on,貼上並繼續
-Paste and join,Paste and join,貼上並加入
-Paused,Paused,已暫停
-Paused by {{who}},Paused by {{who}},由 {{who}} 暫停
-Pick a character,Pick a character,選擇角色
-Pick a character first.,Pick a character first.,
-Pick colour,Pick colour,
-Pine,Pine,
-Play,Play,遊玩
-"Play on this machine — take the seats you need, add or drop CPUs, then pick a venue.","Play on this machine — take the seats you need, add or drop CPUs, then pick a venue.",在這部機上遊玩 — 需要幾個座位就坐幾個，加入或移除電腦對手，然後選擇場地。
-Play the attract movie before the title screen.,Play the attract movie before the title screen.,在標題畫面前播放開場動畫。
-Play with others over the network.,Play with others over the network.,
-Play without the room list server: send a friend a link or a code yourself.,Play without the room list server: send a friend a link or a code yourself.,不經房間列表伺服器，自行把連結或代碼傳給朋友。
-Player,Player,玩家
-Player 1,Player 1,
-Players,Players,玩家
-Players in the room,Players in the room,房間內的玩家
-Players on one keyboard,Players on one keyboard,共用鍵盤的玩家人數
-Predict frame,Predict frame,預測幀數
-Preparing an invite…,Preparing an invite…,正在準備邀請…
-Preparing your reply…,Preparing your reply…,正在準備回覆碼…
-Press %confirm% to see this room’s details.,Press %confirm% to see this room’s details.,
-press any key or touch to start,press any key or touch to start,按任意鍵或觸控開始
-Press confirm on the gamepad you want to set up.,Press confirm on the gamepad you want to set up.,在想設定的手掣上按確定鍵。
-Press the pad for real instead of editing it.,Press the pad for real instead of editing it.,直接試按手把，暫停編輯。
-press…,press…,按下…
-Previous seat,Previous seat,上一個座位
-Private,Private,私人
-Private room,Private room,私人房間
-Profile,Profile,
-Profile: {{name}},Profile: {{name}},設定檔：{{name}}
-Profiles,Profiles,設定檔
-Public,Public,公開
-Purple,Purple,
-Put a CPU in this seat instead.,Put a CPU in this seat instead.,
-Put a CPU in this seat.,Put a CPU in this seat.,
-Put this room on a directory so anyone using it can find and join you.,Put this room on a directory so anyone using it can find and join you.,
-Quit to menu,Quit to menu,返回主選單
-Quit to menu?,Quit to menu?,返回主選單？
-Random,Random,隨機
-Ready,Ready,準備好
-Reconnecting…,Reconnecting…,重新連線中…
-Recovery,Recovery,
-Red,Red,
-Region,Region,地區
-Remap the buttons of a connected controller.,Remap the buttons of a connected controller.,重新設定已連接手掣的按鈕。
-Remap the controller you paused with.,Remap the controller you paused with.,重新設定你用來暫停的控制器。
-"Remap the keys, and set how many players share the keyboard.","Remap the keys, and set how many players share the keyboard.",重新設定按鍵，並設定共用鍵盤的玩家人數。
-Rematch,Rematch,重新比賽
-Remove {{who}} from the room? They cannot rejoin while it is open.,Remove {{who}} from the room? They cannot rejoin while it is open.,把 {{who}} 移出房間？房間開放期間對方無法再加入。
-Remove from the room,Remove from the room,移出房間
-Renders at {{w}}×{{h}},Renders at {{w}}×{{h}},繪製尺寸 {{w}}×{{h}}
-Required while the room is listed on a directory.,Required while the room is listed on a directory.,
-Reserved,Reserved,保留
-Reset,Reset,重設
-Reset to default,Reset to default,重設為預設值
-Restart the game to apply the V-Sync change.,Restart the game to apply the V-Sync change.,重新啟動遊戲以套用垂直同步的變更。
-Restore this controller's original mapping.,Restore this controller's original mapping.,還原這個控制器的預設按鍵設定。
-Restore this seat's original keys.,Restore this seat's original keys.,回復這個玩家位置的原本按鍵。
-Resume,Resume,繼續
-Right,Right,右
-RIGHT,RIGHT,右
-Right team wins!,Right team wins!,右隊獲勝！
-Room,Room,房間
-Room directory,Room directory,
-Room list server,Room list server,房間列表伺服器
-Room name,Room name,房間名稱
-Rooms,Rooms,房間
-"Rooms other players have opened, or open your own. Players connect straight to each other; nothing to install or run.","Rooms other players have opened, or open your own. Players connect straight to each other; nothing to install or run.",
-rooms.example.com:9000,rooms.example.com:9000,
-"Run the game on this machine and let others connect to you. One room, yours, no server to deploy.","Run the game on this machine and let others connect to you. One room, yours, no server to deploy.",
-Runner,Runner,
-Save,Save,儲存
-Saving…,Saving…,
-Say you are set. Cancel takes it back.,Say you are set. Cancel takes it back.,表示已準備好，按取消可收回。
-Scale,Scale,縮放
-Scan to join,Scan to join,掃描即可加入
-Screen,Screen,螢幕
-Seconds to wait for a lost player,Seconds to wait for a lost player,等候斷線玩家的秒數
-See the match rules. The host sets them.,See the match rules. The host sets them.,查看對戰規則，由房主設定。
-See what rooms are listed here.,See what rooms are listed here.,
-Select a room.,Select a room.,請選擇房間。
-Send it to as many friends as you like. It brings them straight into this room.,Send it to as many friends as you like. It brings them straight into this room.,可以傳給任意多位朋友。對方打開後會直接進入這個房間。
-Send this reply code back to {{who}},Send this reply code back to {{who}},把回覆碼傳回給 {{who}}
-Send this to one friend,Send this to one friend,傳給一位朋友
-Server,Server,伺服器
-Server name,Server name,
-Server only,Server only,
-Set the delay automatically,Set the delay automatically,自動設定延遲
-Set the prediction automatically,Set the prediction automatically,自動設定預測
-Set up a gamepad,Set up a gamepad,設定手把
-Settings,Settings,設定
-Share,Share,分享
-"Sharing one keyboard can drop presses when several keys are held at once (key ghosting), unless it is a gaming keyboard.","Sharing one keyboard can drop presses when several keys are held at once (key ghosting), unless it is a gaming keyboard.",共用一個鍵盤時，同時按住多個鍵可能會漏鍵（按鍵衝突／ghosting），除非是電競鍵盤。
-Show only rooms in this region.,Show only rooms in this region.,
-Show only rooms playing this mode.,Show only rooms playing this mode.,
-Side speed,Side speed,
-Signed in as {{name}},Signed in as {{name}},目前身分：{{name}}
-Simulated Steam,Simulated Steam,
-Singapore,Singapore,
-Size of the on-screen pad.,Size of the on-screen pad.,螢幕手掣的大小。
-Skimmer,Skimmer,
-Slate,Slate,
-Sort by this column; press again to reverse.,Sort by this column; press again to reverse.,
-Sound FX,Sound FX,音效
-Speed down (Cancel),Speed down (Cancel),減速（取消）
-Speed the ball gains on every paddle hit. 0 keeps it constant.,Speed the ball gains on every paddle hit. 0 keeps it constant.,每次擊中球板後球增加的速度。0 表示球速不變。
-Speed up (Confirm),Speed up (Confirm),加速（確定）
-Standard,Standard,標準
-Start,Start,開始
-Start a match.,Start a match.,開始比賽。
-Start game,Start game,開始遊戲
-Start hosting,Start hosting,
-Start server,Start server,
-Start the match and watch it from here.,Start the match and watch it from here.,開始對戰，並在此觀戰。
-Start the match. Cancel takes your Ready back.,Start the match. Cancel takes your Ready back.,開始對戰。按取消可收回「準備」。
-Start the server and leave it running for other players.,Start the server and leave it running for other players.,
-"Start the server, open the room, and wait for players.","Start the server, open the room, and wait for players.",
-Start this build through a signed-in Steam client to use Steam lobbies.,Start this build through a signed-in Steam client to use Steam lobbies.,
-Starting the server…,Starting the server…,
-Starting…,Starting…,正在開始…
-Status,Status,狀態
-Stay,Stay,留下
-"Stay out, and you watch the match.","Stay out, and you watch the match.",不加入便會觀戰。
-Steam,Steam,
-Steam is not answering — {{why}},Steam is not answering — {{why}},
-Stop server,Stop server,
-Stop your server? Everyone on it is disconnected.,Stop your server? Everyone on it is disconnected.,
-Store the current mapping in the chosen profile.,Store the current mapping in the chosen profile.,把目前的按鍵設定存入所選的設定檔。
-Store the current mapping under a new name.,Store the current mapping under a new name.,
-Striker,Striker,
-Survival,Survival,生存
-Synchronising players…,Synchronising players…,正在同步各玩家…
-Take everyone to character select. No one needs to be ready. Rules can be changed there.,Take everyone to character select. No one needs to be ready. Rules can be changed there.,帶領所有人進入選擇角色畫面，不必等待準備。規則可在該畫面更改。
-Take this seat and pick a character.,Take this seat and pick a character.,坐下並選擇角色。
-taken,taken,已使用
-Tap a button to pick it up.,Tap a button to pick it up.,點一下任何按鈕來選取它。
-Target score,Target score,目標分數
-Team,Team,隊伍
-Test TURN,Test TURN,測試 TURN
-Testing the TURN server…,Testing the TURN server…,正在測試 TURN 伺服器…
-That does not look like a server address.,That does not look like a server address.,這不像伺服器地址。
-That invite is from another version of the game. Both of you need the same version: reload the page.,That invite is from another version of the game. Both of you need the same version: reload the page.,邀請來自另一個遊戲版本。雙方必須使用相同版本，請重新載入頁面。
-That is not a complete code. Copy the whole of it and try again.,That is not a complete code. Copy the whole of it and try again.,代碼不完整。請複製全部內容再試。
-That password was not accepted.,That password was not accepted.,密碼不正確。
-That password was not accepted. Try again:,That password was not accepted. Try again:,密碼不正確，請再試一次：
-That reply does not match any open invite. Send a new invite and use the reply to that one.,That reply does not match any open invite. Send a new invite and use the reply to that one.,回覆碼與現有邀請不符。請傳送新的邀請，再使用該邀請的回覆碼。
-That room has closed.,That room has closed.,房間已關閉。
-That room is changing hands. Try again in a moment.,That room is changing hands. Try again in a moment.,該房間正在更換房主，請稍後再試。
-That room is full.,That room is full.,房間已滿。
-That room is gone.,That room is gone.,
-That room’s host did not answer. They may have just left.,That room’s host did not answer. They may have just left.,房主沒有回應，可能剛剛離開。
-That room’s host is not answering — it may have closed.,That room’s host is not answering — it may have closed.,
-That server is not set up to list rooms.,That server is not set up to list rooms.,
-"The browser does not let the game read the clipboard. Allow it, or press Ctrl+V.","The browser does not let the game read the clipboard. Allow it, or press Ctrl+V.",瀏覽器不准遊戲讀取剪貼簿。請允許讀取，或按 Ctrl+V。
-"The connection to the host was lost, and you are out of the room.","The connection to the host was lost, and you are out of the room.",與房主的連線中斷，你已離開房間。
-The directory’s address. It only holds your room’s address — no game traffic goes through it.,The directory’s address. It only holds your room’s address — no game traffic goes through it.,
-The host closed the room.,The host closed the room.,房主已關閉房間。
-The host decides what happens next.,The host decides what happens next.,由房主決定接下來要做什麼。
-The host ended the match.,The host ended the match.,房主結束了對戰。
-The host has muted you.,The host has muted you.,房主已把你靜音。
-The host has turned voice chat off for this room.,The host has turned voice chat off for this room.,房主已關閉此房間的語音通話。
-The host left — back to the waiting room.,The host left — back to the waiting room.,房主已離開，返回等候室。
-The host lost connection — the match has ended.,The host lost connection — the match has ended.,房主連線中斷，對戰已結束。
-The last player to get ready takes the empty side.,The last player to get ready takes the empty side.,
-The match goes on behind this menu.,The match goes on behind this menu.,選單開啟期間，對戰仍會繼續。
-The microphone could not be opened.,The microphone could not be opened.,無法開啟麥克風。
-The name other players see. Press %confirm% to type.,The name other players see. Press %confirm% to type.,其他玩家看到的名稱。按 %confirm% 輸入。
-"The other player’s network seems to block connections between players. They can try another network, or one of you can set a TURN server. Set one now?","The other player’s network seems to block connections between players. They can try another network, or one of you can set a TURN server. Set one now?",對方的網路似乎擋住了玩家之間的連線。對方可以換一個網路，或由其中一方設定 TURN 伺服器。現在設定？
-The pad is live. Turn this off to keep editing.,The pad is live. Turn this off to keep editing.,手把現在是真的可按。關掉試用模式便可繼續編輯。
-The room is full.,The room is full.,房間已滿。
-"The room list server is not answering, so new players cannot come in. Everyone here plays on.","The room list server is not answering, so new players cannot come in. Everyone here plays on.",房間列表伺服器沒有回應，新玩家暫時無法進入。房內的人可以繼續玩。
-The server address must start with ws:// or wss://.,The server address must start with ws:// or wss://.,
-"The server runs on this machine, so the room ends when you leave.","The server runs on this machine, so the room ends when you leave.",
-"The server that lists rooms, and a TURN server for networks that block direct connections.","The server that lists rooms, and a TURN server for networks that block direct connections.",設定房間列表伺服器，以及供受阻網路使用的 TURN 伺服器。
-The server that lists rooms. Leave it as it is unless someone gave you another.,The server that lists rooms. Leave it as it is unless someone gave you another.,
-The shape of the game window. Drag the window itself and it snaps to the nearest of these.,The shape of the game window. Drag the window itself and it snaps to the nearest of these.,遊戲視窗的形狀。直接拖拉視窗，也會自動貼到最接近的一個。
-The tuner is setting this — turn Auto off to choose it yourself,The tuner is setting this — turn Auto off to choose it yourself,目前自動調整，關閉「自動」便可自行選擇
-"The TURN server did not answer, or refused this username and password.","The TURN server did not answer, or refused this username and password.",TURN 伺服器沒有回應，或不接受此使用者名稱和密碼。
-The TURN server works.,The TURN server works.,TURN 伺服器運作正常。
-There is no one else to hand the room to.,There is no one else to hand the room to.,
-There is no one else to kick.,There is no one else to kick.,沒有其他人可以踢出。
-There is no server to browse.,There is no server to browse.,
-There is no server to invite through.,There is no server to invite through.,
-There is no such room. It may have closed.,There is no such room. It may have closed.,找不到這個房間，可能已經關閉。
-This connection cannot hand a room over.,This connection cannot hand a room over.,
-This connection cannot run a match.,This connection cannot run a match.,
-This copy of the game is not on your Steam account. Please buy it on Steam to play.,This copy of the game is not on your Steam account. Please buy it on Steam to play.,這份遊戲不在你的 Steam 帳戶內，請先在 Steam 購買才可以遊玩。
-This is a directory of rooms hosted elsewhere — use Host a game to open one.,This is a directory of rooms hosted elsewhere — use Host a game to open one.,
-This machine runs the server and the room. Others connect to your address.,This machine runs the server and the room. Others connect to your address.,
-This room has a password:,This room has a password:,這個房間設有密碼：
-This room is full.,This room is full.,房間已滿。
-This room is no longer listed.,This room is no longer listed.,
-This room needs a password.,This room needs a password.,這個房間需要密碼。
-This room no longer exists.,This room no longer exists.,這個房間已不存在。
-Time limit,Time limit,時間限制
-To Character Select,To Character Select,前往選擇角色
-"To hand the room to somebody, end the match first.","To hand the room to somebody, end the match first.",如要把房間交給其他人，請先結束對戰。
-"Too many wrong passwords. Wait ten minutes, then try again.","Too many wrong passwords. Wait ten minutes, then try again.",密碼錯誤次數過多。請等十分鐘後再試。
-Trickster,Trickster,
-Try it,Try it,試用模式
-TURN server,TURN server,TURN 伺服器
-"Typed once, never saved. It keeps strangers out; it is not security.","Typed once, never saved. It keeps strangers out; it is not security.",只輸入一次，不會儲存。可以擋住陌生人，但不是保安措施。
-"Typed once, never saved. It keeps strangers out.","Typed once, never saved. It keeps strangers out.",只輸入一次，不會儲存。可以擋住陌生人。
-typing,typing,
-Undo / Leave seat / Remove CPU,Undo / Leave seat / Remove CPU,復原 / 離座 / 移除電腦
-Up,Up,上
-Up/down speed,Up/down speed,
-used twice,used twice,重複使用
-Username,Username,使用者名稱
-V-Sync,V-Sync,垂直同步
-Video,Video,畫面
-Virtual gamepad,Virtual gamepad,虛擬遊戲手把
-Visibility,Visibility,公開程度
-Voice chat is not available in this build.,Voice chat is not available in this build.,此版本不支援語音通話。
-Void,Void,
-"Volume of menu clicks, hits and scores.","Volume of menu clicks, hits and scores.",選單、擊球與得分等音效的音量。
-Volume of the background music.,Volume of the background music.,背景音樂的音量。
-Wait here. You go in as soon as they paste it.,Wait here. You go in as soon as they paste it.,在此等候。對方貼上後，你會自動進入房間。
-Waiting,Waiting,等待中
-Waiting for {{who}}…,Waiting for {{who}}…,正在等待 {{who}}…
-Waiting for players…,Waiting for players…,正在等待玩家…
-Waiting for the current match to end…,Waiting for the current match to end…,正在等待目前的對戰結束…
-Waiting for the host to start…,Waiting for the host to start…,正在等待房主開始…
-Waiting for the host…,Waiting for the host…,正在等待房主…
-Waiting for the next match,Waiting for the next match,等候下一場
-Watching,Watching,觀戰中
-Watching: {{who}},Watching: {{who}},觀戰：{{who}}
-What other players see in the room list. Press %confirm% to type.,What other players see in the room list. Press %confirm% to type.,其他玩家在房間列表看到的名稱。按 %confirm% 輸入。
-What other players see. Press %confirm% to type.,What other players see. Press %confirm% to type.,
-What this template is.,What this template is.,介紹這個範本。
-What you copied is not in the right format. Copy the whole text and paste again.,What you copied is not in the right format. Copy the whole text and paste again.,複製的內容格式不正確。請複製完整的文字，再貼上一次。
-"When a player drops off the network, the match stops this long for them to get back. After that it goes on without them.","When a player drops off the network, the match stops this long for them to get back. After that it goes on without them.",有玩家斷線時，對戰會暫停這段時間等對方回來。時間到了就繼續，不再等候。
-Which monitor the game window opens on.,Which monitor the game window opens on.,遊戲視窗在哪一個螢幕開啟。
-"Which profile the buttons below act on. ""New profile…"" asks for a name.","Which profile the buttons below act on. ""New profile…"" asks for a name.",
-Which ruleset the match runs.,Which ruleset the match runs.,對戰使用的規則。
-Which table the match is played on.,Which table the match is played on.,對戰使用的場地。
-White,White,
-Who can find this room in the list.,Who can find this room in the list.,誰能在列表中找到這個房間。
-"Who is here and how far away, voice chat, and leaving the room.","Who is here and how far away, voice chat, and leaving the room.",查看房間內的人、連線延遲及語音通話，或離開房間。
-Window {{w}}×{{h}},Window {{w}}×{{h}},視窗 {{w}}×{{h}}
-Wine,Wine,葡萄酒紅
-"Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.","Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.",不需要房間列表伺服器。雙方以 WhatsApp 等通訊軟體互傳代碼即可連線。
-Wrong password.,Wrong password.,
-Yellow,Yellow,
-Yes,Yes,是
-you,you,你
-You,You,你
-You are the host now,You are the host now,你現在是房主
-You can hear them,You can hear them,你聽得到對方
-You can join this room.,You can join this room.,你可以加入這個房間。
-You were out of contact for too long. The match went on without you.,You were out of contact for too long. The match went on without you.,你斷線太久，對戰已繼續進行。
-You were removed from that room.,You were removed from that room.,你已被移出該房間。
-You were removed from the room.,You were removed from the room.,你已被移出房間。
-You were removed from this room and cannot rejoin it.,You were removed from this room and cannot rejoin it.,
-You will,You will,
-Your microphone is off,Your microphone is off,你的麥克風已關閉
-Your microphone is on,Your microphone is on,你的麥克風已開啟
-"Your network seems to block connections between players. Try another network, or a TURN server. Set one now?","Your network seems to block connections between players. Try another network, or a TURN server. Set one now?",你的網路似乎擋住了玩家之間的連線。請換一個網路，或使用 TURN 伺服器。現在設定？
-Your server is running for other players. Stop it — everyone on it is disconnected.,Your server is running for other players. Stop it — everyone on it is disconnected.,
-Your server is running.,Your server is running.,
-Your slot,Your slot,你的位置
-"Your TURN server did not answer, or refused your username and password. Check its settings now?","Your TURN server did not answer, or refused your username and password. Check its settings now?",你的 TURN 伺服器沒有回應，或不接受你的帳號密碼。現在檢查設定？
-Hold to talk privately,Hold to talk privately,按住私下通話
-Send notification sound,Send notification sound,發送通知聲
-Voice channel: Everyone,Voice channel: Everyone,語音頻道：所有人
-Voice channel: Team only,Voice channel: Team only,語音頻道：僅隊友
+key,en,tc,sc,ja,ko
+"""{{slot}}"" already exists. Replace it?","""{{slot}}"" already exists. Replace it?",「{{slot}}」已經存在，要覆蓋嗎？,「{{slot}}」已经存在，要覆盖吗？,"""{{slot}}「既に存在しています。それを置換しますか?","""{{slot}}"" 이미 존재합니다. 그것을 대체?"
+"""{{slot}}"" cannot be used on this controller.","""{{slot}}"" cannot be used on this controller.","""{{slot}}"" 無法在此控制器上使用。","""{{slot}}"" 无法在此控制器上使用。","""{{slot}}「このコントローラでは使用できません。」","""{{slot}}""이 컨트롤러에 사용할 수 없습니다."
+"""{{slot}}"" is a default profile and cannot be changed.","""{{slot}}"" is a default profile and cannot be changed.",「{{slot}}」是預設設定檔，不能修改。,「{{slot}}」是预设设定档，不能修改。,"""{{slot}}"" はデフォルトプロファイルであり、変更できません。","""{{slot}}""기본 프로파일이며 변경할 수 없습니다."
+"""{{slot}}"" is a default profile and cannot be deleted.","""{{slot}}"" is a default profile and cannot be deleted.","""{{slot}}"" 是預設設定檔，不能刪除。","""{{slot}}"" 是预设设定档，不能删除。","""{{slot}}"" はデフォルトプロファイルであり、削除できません。","""{{slot}}""기본 프로파일이며 삭제할 수 없습니다."
+(empty),(empty),（空位）,（空位）,(空),(비어 있는)
+(no profile),(no profile),(沒有設定檔),(没有设定档),(プロフィールなし),(프로필 없음)
+(no ready needed),(no ready needed),(不需要準備),(不需要准备),(準備不要),(필요한 필요 없음)
+"{{name}} — drag to move, pinch to resize ({{pct}}%).","{{name}} — drag to move, pinch to resize ({{pct}}%).",{{name}} — 拖曳移動，雙指縮放大小 ({{pct}}%)。,{{name}} — 拖曳移动，双指缩放大小 ({{pct}}%)。,{{name}} — ドラッグして移動し、ピンチのサイズを変更します(){{pct}}%).,"{{name}} - 이동, pinch로 크기를 조정합니다 ({{pct}}%)."
+{{name}}’s room,{{name}}’s room,{{name}} 的房間,{{name}} 的房间,{{name}}’s room’s room ’s room ’s room’s room ’s room’s room’s room ’s room’s room’s room’s room ’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room ’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room’s room,{{name}}’ s 방
+"{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.","{{who}} cannot connect to {{other}}. Choose somebody else, or close the room.",{{who}} 無法連接 {{other}}。請選擇其他人，或關閉房間。,{{who}} 无法连接 {{other}}。请选择其他人，或关闭房间。,{{who}} 接続できない {{other}}. 他者を選んで下さい、または部屋を閉めて下さい。,"{{who}} 접속할 수 없습니다. {{other}}. 다른 사람을 선택하십시오, 또는 방을 닫습니다."
+"{{who}} could not take over the room. Choose somebody else, or close the room.","{{who}} could not take over the room. Choose somebody else, or close the room.",{{who}} 無法接手房間。請選擇其他人，或關閉房間。,{{who}} 无法接手房间。请选择其他人，或关闭房间。,{{who}} お部屋を外すことはできません。 他の人、または部屋を閉じることもできます。,{{who}} 방을 넘을 수 없습니다. 다른 사람을 선택하거나 방을 닫을 수 있습니다.
+{{who}} could not take over the room. You are still the host.,{{who}} could not take over the room. You are still the host.,{{who}} 無法接手房間，你仍然是房主。,{{who}} 无法接手房间，你仍然是房主。,{{who}} お部屋を外すことはできません。 ホストはまだいます。,{{who}} 방을 넘을 수 없습니다. 여전히 주인입니다.
+{{who}} has joined.,{{who}} has joined.,{{who}} 已加入。,{{who}} 已加入。,{{who}} 入社。,{{who}} 참여하다.
+{{who}} is back.,{{who}} is back.,{{who}} 回來了。,{{who}} 回来了。,{{who}} 戻る。,{{who}} 뒤로.
+{{who}} is the host now,{{who}} is the host now,{{who}} 成為房主,{{who}} 成为房主,{{who}} ホストは今,{{who}} 현재 위치
+{{who}} joined the room,{{who}} joined the room,{{who}} 加入了房間,{{who}} 加入了房间,{{who}} お部屋に加わった,{{who}} 방에 합류
+{{who}} left the match.,{{who}} left the match.,{{who}} 已離開比賽。,{{who}} 已离开比赛。,{{who}} マッチを残します。,{{who}} 경기를 떠났다.
+{{who}} left the room,{{who}} left the room,{{who}} 離開了房間,{{who}} 离开了房间,{{who}} 客室を左に,{{who}} 방을 왼쪽
+{{who}} lost connection,{{who}} lost connection,{{who}} 斷線了,{{who}} 断线了,{{who}} 紛失した接続,{{who}} 손실 연결
+{{who}} lost connection.,{{who}} lost connection.,{{who}} 連線中斷。,{{who}} 连线中断。,{{who}} 失われた関係。,{{who}} 손실 연결.
+{{who}} was removed from the room,{{who}} was removed from the room,{{who}} 被移出房間,{{who}} 被移出房间,{{who}} お部屋から取り外されました,{{who}} 방에서 제거되었습니다
++ Add CPU,+ Add CPU,+ 加入電腦,+ 加入电脑,+ CPUを追加,+ CPU 추가
+▶ Start,▶ Start,▶ 開始,▶ 开始,▶ スタート,▶ 시작
+✓ Ready,✓ Ready,✓ 已準備,✓ 已准备,✓ 準備,✓ 준비
+"A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.","A default profile cannot be changed. Choose ""New profile…"" to keep this mapping.",無法更改默認配置文件 。 選擇“▁新配置文件... ” 來保存此映射 。,无法更改默认配置文件 。 选择“▁新配置文件... ” 来保存此映射 。,デフォルトプロファイルは変更できません。このマッピングを維持するために「新規プロファイル...」を選択します。,"기본 프로파일을 변경할 수 없습니다. 이 맵핑을 유지하려면 ""New profile...""를 선택하십시오."
+A default profile cannot be deleted.,A default profile cannot be deleted.,無法刪除默認配置文件 。,无法删除默认配置文件 。,デフォルトプロファイルは削除できません。,기본 프로파일은 삭제할 수 없습니다.
+A directory lists rooms other players are hosting. Joining one connects you straight to that host.,A directory lists rooms other players are hosting. Joining one connects you straight to that host.,▁一個目錄列出了其他玩家所在的房間。 加入一個會直接將您連接到主機 。,▁一个目录列出了其他玩家所在的房间。 加入一个会直接将您连接到主机 。,他のプレイヤーがホスティングしている部屋のリストです。 1つに参加すると、そのホストに直接接続します。,디렉토리 목록은 다른 플레이어가 호스팅됩니다. 하나에 가입하면 호스트에 바로 연결됩니다.
+"a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.","a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.","a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.","a domgameui / controlwrap template. 2–4 players, gamepad · keyboard · touch.",domgameui / controlwrapテンプレート。 2–4プレーヤー、ゲームパッド・キーボード・タッチ。,"domgameui / controlwrap 템플릿. 2–4 플레이어, gamepad · 키보드 · 터치."
+"A link, QR code or text for one friend, who sends you a reply to paste here.","A link, QR code or text for one friend, who sends you a reply to paste here.",給一位朋友的連結、QR Code 或文字。對方會傳回一段回覆，再貼到這裡。,给一位朋友的连结、QR Code 或文字。对方会传回一段回覆，再贴到这里。,リンク、QRコード、またはテキストを1つの友人に送る人、ここに貼り付ける返信を送信します。,"한 친구를 위한 링크, QR 코드 또는 텍스트, 누가 여기에 붙여 넣기 위해 대답을 보낼."
+A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?,A router or firewall blocks the direct connection between you. You need a TURN server. Set one now?,路由器或防火牆阻擋了雙方直接連線，需要 TURN 伺服器。現在設定嗎？,路由器或防火墙阻挡了双方直接连线，需要 TURN 伺服器。现在设定吗？,ルータまたはファイアウォールは、あなたとの間の直接接続をブロックします。 TURNサーバーが必要です。 今すぐ設定しますか?,라우터 또는 방화벽은 직접 연결을 차단합니다. TURN 서버가 필요합니다. 이제 하나를 설정합니까?
+"A TURN server needs an address like turn:example.com:3478, a username and a password.","A TURN server needs an address like turn:example.com:3478, a username and a password.",TURN 伺服器需要地址（例如 turn:example.com:3478）、使用者名稱和密碼。,TURN 伺服器需要地址（例如 turn:example.com:3478）、使用者名称和密码。,TURN サーバーは、turn:example.com:3478、ユーザー名、パスワードなどのアドレスが必要です。,"TURN 서버는 turn:example.com:3478, 사용자 이름 및 암호와 같은 주소를 필요로 합니다."
+About,About,關於,关于,このゲームについて,게임 정보
+Abyss,Abyss,縱深,纵深,アビズ,아비스
+Address,Address,地址,地址,郵便番号,이름 *
+"Address of the dev server, e.g. ws://localhost:8787.","Address of the dev server, e.g. ws://localhost:8787.","dev服務器地址,例如ws://localhost:8787.","dev服务器地址,例如ws://localhost:8787.",dev サーバーのアドレス、ws://localhost:8787 など。,"dev 서버의 주소, 예를 들면 ws://localhost:8787."
+"Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.","Address of the directory, e.g. rooms.example.com:9000. Press %confirm% to type.","▁目錄地址,▁如rooms.example.com: 9000.▁按 %confirm% 鍵入。","▁目录地址,▁如rooms.example.com: 9000.▁按 %confirm% 键入。","ディレクトリのアドレス, 例えば room.example.com:9000. プレス %confirm% タイプに。","디렉토리의 주소, 예를 들면 room.example.com:9000. 보도 %confirm% 유형에."
+Allow voice chat in this room,Allow voice chat in this room,允許此房間使用語音通話,允许此房间使用语音通话,この部屋で音声チャットを許可する,이 방에서 음성 채팅을 허용
+Already connecting.,Already connecting.,正在連線。,正在连线。,すでに接続しています。,Already 연결.
+Already opening.,Already opening.,已經打開了,已经打开了,既に開口部。,Already 오프닝.
+Americas,Americas,美洲,美洲,アメリカ,담당자: Mr.
+Amethyst,Amethyst,亞美西斯特,亚美西斯特,アメジスト,"Amethyst, 인도"
+Another controller on this machine: press confirm on it to join the match.,Another controller on this machine: press confirm on it to join the match.,此裝置上的其他控制器：按確認鍵即可加入。,此装置上的其他控制器：按确认键即可加入。,このマシンの別のコントローラー: マッチに参加するには、それで確認を押して下さい。,이 기계에 또 다른 관제사: 압박은 일치에 가입하기 위하여 그것을 확인합니다.
+Another player,Another player,其他玩家,其他玩家,別のプレーヤー,다른 플레이어
+Any mode,Any mode,所有模式,所有模式,任意のモード,모든 모드
+Any region,Any region,所有地區,所有地区,あらゆる地域,모든 지역
+Anyone using that directory will see this room and its address.,Anyone using that directory will see this room and its address.,任何使用該目錄的人都會看到這個房間及其地址.,任何使用该目录的人都会看到这个房间及其地址.,どのディレクトリもこの部屋とそのアドレスが表示されます。,그 디렉토리를 사용하는 사람은이 방과 그 주소를 볼 수 있습니다.
+Apply the chosen profile to this controller.,Apply the chosen profile to this controller.,將選中的配置文件應用到此控制器 。,将选中的配置文件应用到此控制器 。,選択したプロファイルをこのコントローラに適用します。,이 관제사에 선택된 단면도를 적용하십시오.
+Apply these rules to the match everyone is setting up.,Apply these rules to the match everyone is setting up.,把這些規則應用到每個人正在設置的比賽中.,把这些规则应用到每个人正在设置的比赛中.,全員が設定しているマッチルールにルールを適用します。,모두 일치에 이러한 규칙을 적용하면 설정됩니다.
+Arrange the on-screen buttons where your thumbs reach.,Arrange the on-screen buttons where your thumbs reach.,把螢幕上的按鈕排到拇指按得到的位置。,把荧幕上的按钮排到拇指按得到的位置。,親指が到達する画面上のボタンを配置します。,화면 버튼의 엄지가 도달합니다.
+Ask for a password before letting anyone in.,Ask for a password before letting anyone in.,進入房間前要先輸入密碼。,进入房间前要先输入密码。,誰にでも許可する前にパスワードを尋ねてください。,누군가를 돕기 전에 암호를 요청합니다.
+Ask for a password before letting anyone into your room.,Ask for a password before letting anyone into your room.,▁在讓任何人進入你的房間之前 問個密碼,▁在让任何人进入你的房间之前 问个密码,誰が部屋にでも許可する前にパスワードを尋ねてください。,방에 누군가를  letting하기 전에 암호를 요청하십시오.
+Aspect ratio,Aspect ratio,畫面比例,画面比例,アスペクト比,종횡비
+Audio,Audio,音訊,音讯,オーディオ,오디오
+Auto,Auto,自動,自动,オートマチック,제품정보
+Back,Back,返回,返回,戻る,뒤로
+Back to character select,Back to character select,返回選角畫面,返回选角画面,文字選択に戻る,문자로 돌아가기
+Back to the connection methods.,Back to the connection methods.,返回連線方式。,返回连线方式。,接続方法に戻る。,연결 방법로 돌아가기.
+Back to the main menu.,Back to the main menu.,返回主選單。,返回主选单。,メインメニューへ戻る,메인 메뉴로 돌아가기
+Back to the room,Back to the room,返回房間,返回房间,客室に戻る,방으로 돌아가기
+Back to the room list.,Back to the room list.,回到房間名單。,回到房间名单。,客室一覧へ戻る,객실 목록으로 돌아가기.
+Back to the waiting room,Back to the waiting room,返回等候室,返回等候室,待合室に戻る,대기실로 돌아가기
+Background colour of the playfield.,Background colour of the playfield.,球場的背景顏色。,球场的背景颜色。,プレイフィールドの背景色。,플레이 필드의 배경 색상.
+Ball acceleration,Ball acceleration,球的加速度,球的加速度,球の加速,공 가속
+Ball speed,Ball speed,球速,球速,ボール速度,공 속도
+Blitz,Blitz,閃電,闪电,ブリッツ,뚱 베어
+Blue,Blue,藍色,蓝色,ブルージュ,이름 *
+Both sides need a player or a CPU before the last seat can be ready.,Both sides need a player or a CPU before the last seat can be ready.,雙方需要玩家或CPU才能準備好最後一個座位.,双方需要玩家或CPU才能准备好最后一个座位.,両サイドには、プレイヤーやCPUが必要です。最後の座席が準備できます。,양측은 마지막 좌석의 앞에 선수 또는 CPU가 준비되어 있을 수 있습니다 필요로 합니다.
+Both sides need a player or a CPU.,Both sides need a player or a CPU.,雙方都需要玩家或電腦。,双方都需要玩家或电脑。,どちらの側面でもプレーヤーかCPUを必要とします。,양측은 선수 또는 CPU를 필요로 합니다.
+Browse,Browse,瀏覽,浏览,ブラウザ,팟캐스트
+"Browse rooms other players have listed on a directory, and join one straight from the list.","Browse rooms other players have listed on a directory, and join one straight from the list.","瀏覽室▁其他玩家在目錄上列出,直接從列表中加入一個.","浏览室▁其他玩家在目录上列出,直接从列表中加入一个.",他のプレイヤーがディレクトリにリストされている部屋をブラウズし、リストから直接1つに参加します。,다른 플레이어는 디렉토리에 나열되어 있으며 목록에서 1 개의 스트레이트에 가입하십시오.
+Bruiser,Bruiser,布魯瑟,布鲁瑟,ブルワッシャー,브루이스어
+Cancel,Cancel,取消,取消,キャンセル,취소
+Cancel removes this CPU,Cancel removes this CPU,取消刪除此 CPU,取消删除此 CPU,この CPU を削除します。,이 CPU를 제거 취소
+Cancel to change anything,Cancel to change anything,按取消可更改,按取消可更改,変更をキャンセルする,자주 묻는 질문
+Cancel to change anything.,Cancel to change anything.,按取消可更改。,按取消可更改。,変更をキャンセルします。,모든 것을 변경할 수 있습니다.
+Cancel to stop,Cancel to stop,按取消可中止,按取消可中止,キャンセル,자주 묻는 질문
+Cancelled.,Cancelled.,已經取消。,已经取消。,キャンセル。,이름 *
+Centre strip bias,Centre strip bias,中心條形帶偏差,中心条形带偏差,センターストリップバイアス,센터 스트립 bias
+Character — everyone picks here,Character — everyone picks here,角色：所有人在此選擇,角色：所有人在此选择,キャラクター — みんながここをピックアップ,문자 - 모두 여기에 선택
+Character Select,Character Select,選擇角色,选择角色,キャラクター選択,문자 선택
+Choose a profile to load first.,Choose a profile to load first.,選擇要先加載的配置文件 。,选择要先加载的配置文件 。,最初に読み込むプロファイルを選択します。,먼저 로드하는 프로파일을 선택하십시오.
+Choose a saved profile to delete first.,Choose a saved profile to delete first.,選擇要先刪除的已保存配置文件 。,选择要先删除的已保存配置文件 。,保存したプロファイルを選択し、最初に削除します。,저장 된 프로필을 선택하여 먼저 삭제합니다.
+Choose a venue,Choose a venue,選擇場地,选择场地,会場を選ぶ,자주 묻는 질문
+Choose how to reach other players.,Choose how to reach other players.,選擇如何聯繫其他玩家 。,选择如何联系其他玩家 。,他のプレイヤーの到達方法を選択します。,다른 플레이어에 도달하는 방법을 선택하십시오.
+Cinematic opening,Cinematic opening,電影式開場,电影式开场,シネマティックオープニング,Cinematic 오프닝
+Classic,Classic,經典,经典,クラシック,뚱 베어
+Close,Close,關閉,关闭,閉じる,닫기
+Close the game.,Close the game.,結束遊戲。,结束游戏。,ゲームを閉じます。,게임 닫기.
+Close the room,Close the room,關閉房間,关闭房间,お部屋を閉じる,방을 닫으십시오
+Close the room for everyone,Close the room for everyone,關閉房間，所有人離開,关闭房间，所有人离开,みんなの部屋を閉じる,모든 방을 닫습니다.
+Close this panel and change nothing.,Close this panel and change nothing.,關閉此面板並更改任何內容 。,关闭此面板并更改任何内容 。,このパネルを閉じて、何も変更しません。,이 패널을 닫고 아무것도 변경하십시오.
+"Close, changing nothing.","Close, changing nothing.","接近,改變甚麼。","接近,改变什么。","閉じる, 何も変更.","닫기, 아무것도 변경."
+Confirm,Confirm,確認,确认,決定,확인
+"Confirm, then press the key or button to use for this action.","Confirm, then press the key or button to use for this action.",按確認後，再按你想用的按鍵或按鈕。,按确认后，再按你想用的按键或按钮。,確認し、キーまたはボタンを押して、この操作に使用します。,"확인, 다음 키를 누르거나 버튼을 사용하여이 작업을 사용합니다."
+Connect,Connect,連線,连线,接続,연결
+Connect a controller first.,Connect a controller first.,請先連接手掣。,请先连接手掣。,コントローラーを最初に接続します。,관제사를 첫째로 연결하십시오.
+Connect through Steam lobbies and your friends list.,Connect through Steam lobbies and your friends list.,▁通過Steam游說團和你的朋友名單連接.,▁通过Steam游说团和你的朋友名单连接.,Steam lobbies や友達リストから接続できます。,Steam 로비와 친구 목록을 통해 연결하십시오.
+Connect to a local dev server that imitates Steam rooms and P2P.,Connect to a local dev server that imitates Steam rooms and P2P.,連接到一個模仿Steam室和P2P的本地dev服務器.,连接到一个模仿Steam室和P2P的本地dev服务器.,Steam ルームと P2P を模倣するローカル dev サーバーに接続します。,스팀 룸과 P2P를 모방하는 로컬 dev 서버에 연결하십시오.
+"Connect to an address someone gave you, or to a public server. Direct between players where it can be.","Connect to an address someone gave you, or to a public server. Direct between players where it can be.","連接到某個人給你的地址,▁或者連接到一個公共服務器。 直接在玩家之間找到它 。","连接到某个人给你的地址,▁或者连接到一个公共服务器。 直接在玩家之间找到它 。",誰かがあなたに与えたアドレス、または公開サーバーに接続します。 できるプレイヤー間で直接接続します。,"주소에 연결 누군가가 당신을 준, 또는 공공 서버. 그것은 할 수있는 플레이어 사이에 직접."
+Connect to this server.,Connect to this server.,連接此伺服器。,连接此伺服器。,このサーバーに接続します。,이 서버에 연결.
+Connected through a TURN server,Connected through a TURN server,經 TURN 伺服器連線,经 TURN 伺服器连线,TURN サーバーを介して接続,TURN 서버를 통해 연결
+Connecting — please wait.,Connecting — please wait.,正在連線，請稍候。,正在连线，请稍候。,接続 — お待ちください。,Connecting — 대기합니다.
+Connecting to the room…,Connecting to the room…,正在連接房間…,正在连接房间…,お部屋の接続...,방에 연결 ...
+connecting…,connecting…,連線中…,连线中…,接続中…,연결 중…
+Connecting…,Connecting…,正在連線…,正在连线…,接続中…,연결 중…
+Connection details,Connection details,詳細設定,详细设定,接続の詳細,연결 세부 정보
+Controls,Controls,操作,操作,操作設定,조작 설정
+Copied,Copied,已複製,已复制,コピッド,뚱 베어
+Copied. Send it back to whoever invited you.,Copied. Send it back to whoever invited you.,已複製。請傳回給邀請你的人。,已复制。请传回给邀请你的人。,コピッド。 招待された人への返信を送信します。,Copied. 누구에게도 초대합니다.
+Copied. Send it to one friend.,Copied. Send it to one friend.,已複製。請傳給一位朋友。,已复制。请传给一位朋友。,コピー。 1つの友人にそれを送って下さい。,Copied. 그것을 한 친구에게 보내십시오.
+Copy code,Copy code,複製代碼,复制代码,コピーコード,복사 코드
+Copy invite code,Copy invite code,複製邀請代碼,复制邀请代码,招待コードをコピーする,Copy 초대 코드
+Copy invite link,Copy invite link,複製邀請連結,复制邀请连结,招待リンクをコピーする,Copy 초대 링크
+Copy link,Copy link,複製連結,复制连结,リンクをコピー,링크 복사
+Copy reply code,Copy reply code,複製回覆碼,复制回覆码,返信コードをコピーする,복사 응답 부호
+"Copy the invite link or code, then paste it here","Copy the invite link or code, then paste it here",先複製邀請連結或代碼，再在這裡貼上,先复制邀请连结或代码，再在这里贴上,招待リンクまたはコードをコピーし、ここに貼り付けます,초대 링크 또는 코드를 복사 한 다음 여기에 붙여 넣기
+"Copy the reply code they send back, then paste it here","Copy the reply code they send back, then paste it here",先複製對方傳回的回覆碼，再在這裡貼上,先复制对方传回的回覆码，再在这里贴上,返信コードをコピーして、ここに貼り付けます。,"응답 코드를 복사하여 다시 보낼 수 있습니다, 다음 여기에 붙여넣기"
+"Copy the room code or the invite link, then paste it here","Copy the room code or the invite link, then paste it here",先複製房間代碼或邀請連結，再在這裡貼上,先复制房间代码或邀请连结，再在这里贴上,ルームコードまたは招待リンクをコピーし、ここに貼り付けます,"방 코드 또는 초대 링크 복사, 다음 여기에 붙여 넣기"
+"Could not connect, even with your TURN server. Check its settings now?","Could not connect, even with your TURN server. Check its settings now?",已使用你的 TURN 伺服器，仍然無法連線。現在檢查設定嗎？,已使用你的 TURN 伺服器，仍然无法连线。现在检查设定吗？,TURNサーバーでも接続できません。設定を今すぐチェックしますか?,TURN 서버와도 연결할 수 없습니다. 설정을 지금 확인하세요?
+Could not copy. Select the text and copy it yourself.,Could not copy. Select the text and copy it yourself.,無法複製。請自行選取文字並複製。,无法复制。请自行选取文字并复制。,コピーできません。テキストを選択し、それをコピーしてください。,복사 할 수 없습니다. 텍스트를 선택하고 자신을 복사 할 수 있습니다.
+Could not join the invited Steam room.,Could not join the invited Steam room.,無法加入邀請的 Steam 房間 。,无法加入邀请的 Steam 房间 。,招待されたSteamルームに参加できません。,초대 된 스팀 룸에 가입 할 수 없습니다.
+Could not reach the server.,Could not reach the server.,無法連接伺服器。,无法连接伺服器。,サーバに到達できません。,서버에 도달 할 수 없습니다.
+Could not start a server on this machine.,Could not start a server on this machine.,無法在此機上啓動服務器 。,无法在此机上启动服务器 。,このマシンでサーバーを起動できません。,이 기계에 서버를 시작할 수 없습니다.
+CPU,CPU,電腦,电脑,CPU の,CPU의 CPU
+CPU difficulty,CPU difficulty,電腦難度,电脑难度,CPU難易度,CPU 어려움
+Create,Create,建立,建立,作成する,제품정보
+Create room,Create room,建立房間,建立房间,ルームを作成,방 만들기
+Creating the room…,Creating the room…,創建房間...,创建房间...,お部屋を作る...,방 만들기 ...
+Creating…,Creating…,正在建立…,正在建立…,作成する...,...을...
+Cyan,Cyan,青色,青色,シアン,담당자: Cyan
+Dash distance,Dash distance,Dash 距離,Dash 距离,ダッシュの間隔,Dash 거리
+Dash speed,Dash speed,調試速度,调试速度,ダッシュ速度,대시 속도
+Delay frame,Delay frame,延遲幀數,延迟帧数,遅延フレーム,Delay 프레임
+Delete,Delete,刪除,删除,削除,삭제
+"Delete profile ""{{slot}}""?","Delete profile ""{{slot}}""?",刪除設定檔「{{slot}}」？,删除设定档「{{slot}}」？,"プロファイルの削除{{slot}}""?","삭제 된 프로필 ""{{slot}}""?"
+Delete the chosen profile.,Delete the chosen profile.,刪除所選的設定檔。,删除所选的设定档。,選択したプロファイルを削除します。,선택된 프로파일을 삭제합니다.
+"Dev only: pretend the list is empty, has one room, or failed.","Dev only: pretend the list is empty, has one room, or failed.","德夫只:假裝名單是空的,有一個房間,或者失敗.","德夫只:假装名单是空的,有一个房间,或者失败.",Dev のみ: リストを空にし、部屋が 1 つ、または失敗します。,"Dev 만: 목록이 비어있고, 한 방이나 실패했습니다."
+"Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.","Developer option: the same connection as Join a game with the direct link switched off, so every packet goes through the server.","開發者選項:與直接鏈接關機的游戲連接相同,因此每包都通過服務器.","开发者选项:与直接链接关机的游戏连接相同,因此每包都通过服务器.",開発者のオプション: 直接リンクでゲームに参加して、すべてのパケットがサーバーを通過するのと同じ接続です。,"개발자 옵션: 직접 링크가 꺼져 있는 게임과 동일한 연결, 그래서 각 패킷은 서버를 통해 이동합니다."
+Difficulty,Difficulty,難度,难度,難易度,난이도
+Directory,Directory,▁目錄,▁目录,ディレクトリ,관련 기사
+Discard this room and go back?,Discard this room and go back?,放棄建立房間並返回？,放弃建立房间并返回？,この部屋を捨てて、戻ってきますか?,이 방을 덮고 돌아갑니다?
+Disconnect and return to the main menu?,Disconnect and return to the main menu?,中斷連線並返回主選單？,中断连线并返回主选单？,メインメニューに切断して戻りますか?,메인 메뉴로 연결 및 반품?
+Disconnect and return to the main menu.,Disconnect and return to the main menu.,中斷連線，返回主選單。,中断连线，返回主选单。,メインメニューに切断して返します。,본문내용 바로가기 주메뉴 바로가기
+Display {{n}},Display {{n}},螢幕 {{n}},荧幕 {{n}},ディスプレイ {{n}},제품정보 {{n}}
+Display size,Display size,畫面大小,画面大小,ディスプレイサイズ,전시 크기
+DLC,DLC,DLC,DLC,DLCの特長,DLC 인증서
+Done,Done,完成,完成,ドネ,디아블로그
+Down,Down,下,下,ダウンダウン,뚱 베어
+Draw the on-screen pad during play on a touch device.,Draw the on-screen pad during play on a touch device.,在觸控裝置遊玩時顯示螢幕手掣。,在触控装置游玩时显示荧幕手掣。,タッチデバイスで再生中の画面上のパッドを描画します。,터치 장치에서 재생 중 화면 패드를 그리십시오.
+Draw!,Draw!,平手！,平手！,ドロー!,드로잉
+Edge,Edge,邊緣,边缘,エッジ,팟캐스트
+Edit pad layout,Edit pad layout,編輯虛擬手把配置,编辑虚拟手把配置,パッドレイアウトの編集,패드 배치
+Ember,Ember,琥珀,琥珀,エンバー,에버
+Enabled,Enabled,已啟用,已启用,有効化,지원하다
+End the match for everyone? You all go back to the room.,End the match for everyone? You all go back to the room.,為所有人結束對戰？大家會一起返回等候室。,为所有人结束对战？大家会一起返回等候室。,みんなの試合を終わらせますか?部屋に戻りましょう。,모두의 경기를 종료합니까? 모두 방으로 돌아갑니다.
+End the match when the clock runs out — the team ahead wins.,End the match when the clock runs out — the team ahead wins.,時間用完即結束，領先的一隊獲勝。,时间用完即结束，领先的一队获胜。,時計が動かしたときに試合を終了 — チームは勝ちます。,시계가 실행될 때 일치를 종료하십시오 - 팀 앞 승리.
+Enter a name to play under.,Enter a name to play under.,請輸入名稱。,请输入名称。,再生する名前を入力してください。,아래에서 재생하는 이름을 입력합니다.
+"Enter a password, or turn the lock off.","Enter a password, or turn the lock off.",請輸入密碼，或取消密碼。,请输入密码，或取消密码。,パスワードを入力するか、ロックをオフにします。,암호를 입력하거나 잠금을 해제합니다.
+"Enter the directory’s address, or turn listing off.","Enter the directory’s address, or turn listing off.","輸入目錄地址, 或關閉列表 。","输入目录地址, 或关闭列表 。",ディレクトリのアドレスを入力するか、リストをオフにします。,디렉토리의 주소를 입력하거나 목록을 끄십시오.
+Enter the directory’s address.,Enter the directory’s address.,輸入目錄的地址 。,输入目录的地址 。,ディレクトリのアドレスを入力します。,디렉토리의 주소를 입력합니다.
+Enter this room and wait for the host to start.,Enter this room and wait for the host to start.,進入房間，等待房主開始。,进入房间，等待房主开始。,ホストが起動するのを待ちます。,이 방을 입력하고 호스트를 기다립니다.
+Europe,Europe,▁歐洲,▁欧洲,ヨーロッパ,담당자: Ms.
+Everyone is ready: start whenever you like.,Everyone is ready: start whenever you like.,所有人已準備好，可以隨時開始。,所有人已准备好，可以随时开始。,誰もが準備が整っています。好きな時に始めます。,누구나 준비하고 있습니다: 당신이 좋아할 때마다 시작하십시오.
+Exit,Exit,退出,退出,終了,나가기
+Exit the game?,Exit the game?,退出遊戲？,退出游戏？,ゲームを終了しますか?,게임 종료?
+Field colour,Field colour,場地顏色,场地颜色,フィールドカラー,필드 색상
+Fill the whole screen.,Fill the whole screen.,佔用整個螢幕。,占用整个荧幕。,画面全体を埋めます。,전체 화면을 채웁니다.
+Fill the whole screen. Alt+Enter does the same.,Fill the whole screen. Alt+Enter does the same.,填滿整個螢幕。Alt+Enter 也可以。,填满整个荧幕。Alt+Enter 也可以。,画面全体を埋めます。 Alt+Enter は同じです。,전체 화면을 채우십시오. Alt+Enter는 동일합니다.
+First team to this many points wins the match.,First team to this many points wins the match.,最先取得這個分數的一隊獲勝。,最先取得这个分数的一队获胜。,まずはこのポイントにマッチしたポイントを獲得します。,이 많은 점에 첫번째 팀은 경기를 이깁니다.
+Flash,Flash,閃光,闪光,フラッシュ,팟캐스트
+Frame rate cap. The top choice is this screen's own refresh rate.,Frame rate cap. The top choice is this screen's own refresh rate.,幀率上限。最高的一項就是這個螢幕本身的刷新率。,帧率上限。最高的一项就是这个荧幕本身的刷新率。,フレーム率の帽子。上の選択はこのスクリーンの自身のリフレッシュ レートです。,프레임 속도 캡. 최고 선택은이 화면의 자체 재생률입니다.
+Friends,Friends,朋友,朋友,スタッフ,(주)
+Full,Full,已滿,已满,ふりがな,뚱 베어
+Fullscreen,Fullscreen,全螢幕,全荧幕,全画面,전체 화면
+Gamepad,Gamepad,手掣,手掣,ゲームパッド,게임패드
+Gamepad {{n}},Gamepad {{n}},手掣 {{n}},手掣 {{n}},ゲームパッド {{n}},게임패드 {{n}}
+General,General,一般,一般,一般,일반
+Give the room a name.,Give the room a name.,請為房間命名。,请为房间命名。,部屋に名前をつけて下さい。,이름의 방을 제공합니다.
+Give the server a name.,Give the server a name.,給服務器一個名稱 。,给服务器一个名称 。,サーバに名前を付けます。,서버에게 이름을 부여합니다.
+Green,Green,綠色,绿色,グリーングリーン,담당자: Ms.
+Grid,Grid,網格,网格,グリッド,제품정보
+Guard,Guard,警衛,警卫,警備員,팟캐스트
+Hand the room to somebody and leave:,Hand the room to somebody and leave:,把房間交給其他人，然後離開：,把房间交给其他人，然后离开：,誰かが部屋を手渡して離れる:,누군가와 떠나는 방을 핸디:
+Handing the room to {{who}}…,Handing the room to {{who}}…,正在把房間交給 {{who}}…,正在把房间交给 {{who}}…,お部屋を手渡す {{who}}…,방을 손으로 {{who}}…
+Has room,Has room,有空位,有空位,部屋あり,객실 시설
+Hide rooms that are full or already playing.,Hide rooms that are full or already playing.,隱藏滿室或已經玩過的房間。,隐藏满室或已经玩过的房间。,満室または既にプレイしている部屋を非表示にします。,완전하거나 이미 연주하는 방을 숨기기.
+Hide rooms that need a password or a friend.,Hide rooms that need a password or a friend.,隱藏需要密碼或朋友的房間.,隐藏需要密码或朋友的房间.,パスワードや友人が必要な部屋を隠します。,비밀번호 또는 친구가 필요한 객실.
+Hold %info% to turn your microphone on and off.,Hold %info% to turn your microphone on and off.,按住 %info% 可開關麥克風。,按住 %info% 可开关麦克风。,ホールド %info% マイクをオン/オフにします。,(주) %info% 마이크를 켜고 끄기.
+Hold to go back,Hold to go back,按住返回上頁,按住返回上页,バックバックを握る,돌아가기
+Hold to leave the editor.,Hold to leave the editor.,按住不放才會離開編輯器。,按住不放才会离开编辑器。,エディタを離れる。,편집을 떠난다.
+Hold to put every button back where it started.,Hold to put every button back where it started.,按住不放才會把所有按鈕還原到預設位置。,按住不放才会把所有按钮还原到预设位置。,スタートしたボタンを全て入れる。,시작된 모든 버튼을 다시 넣으십시오.
+Hold to reset layout,Hold to reset layout,按住回復預設配置,按住回复预设配置,レイアウトをリセットする,설정 재설정
+Hong Kong,Hong Kong,香港,香港,ホンコン,담당자: Mr. Li
+Host,Host,房主,房主,ホスト,호스트
+Host a game,Host a game,主辦一個游戲,主办一个游戏,ゲームをホストする,게임 호스트
+Host and play,Host and play,▁主機和游戲,▁主机和游戏,ホストとプレイ,호스트와 놀이
+"Host and play: your room, and the server stops when you leave it. Server only: you join nothing, and the server keeps running for others until you stop it.","Host and play: your room, and the server stops when you leave it. Server only: you join nothing, and the server keeps running for others until you stop it.","▁主機和播放器:▁您的房間, 服務器在您離開時會停止。 服務器只:▁您甚麼都不加入,▁而服務器會一直為他人運行,▁直到您停止它 。","▁主机和播放器:▁您的房间, 服务器在您离开时会停止。 服务器只:▁您什么都不加入,▁而服务器会一直为他人运行,▁直到您停止它 。",ホストとプレイ:部屋を離れるとサーバーが止まります。サーバーのみ:サーバーは何も参加し、サーバーは他のサーバーが停止するまで実行を続けます。,"호스트 및 재생 : 방, 서버가 그것을 떠날 때 중지합니다. 서버 만 : 당신은 아무것도 가입하고, 서버는 당신이 그것을 중지 할 때까지 다른 사람을 위해 실행 유지."
+"How big the game window is — 100% is as much of the screen as its shape allows. Fullscreen has no size to choose, so changing this leaves it.","How big the game window is — 100% is as much of the screen as its shape allows. Fullscreen has no size to choose, so changing this leaves it.",遊戲視窗的大小；100% 就是這個比例塞得下螢幕的最大尺寸。全螢幕沒有大小可選，所以改動這一項會離開全螢幕。,游戏视窗的大小；100% 就是这个比例塞得下荧幕的最大尺寸。全荧幕没有大小可选，所以改动这一项会离开全荧幕。,ゲームウィンドウがどれだけ大きいか — 100% は、その形状が許すように画面の多くです。フルスクリーンにはサイズがないので、この葉を変更します。,"얼마나 큰 게임 창은 — 100%는 그것의 모양으로 스크린의 다량으로 허용됩니다. Fullscreen에는 그것을 바꾸기 위하여 아무 크기도 없습니다, 그래서 이 잎이 없습니다."
+How far the score pushes the neutral strip off centre. Higher means the team in front has less room to defend; 0 keeps it centred.,How far the score pushes the neutral strip off centre. Higher means the team in front has less room to defend; 0 keeps it centred.,得分多遠將中性條帶推離中心. 較高意味著前方的球隊的防守空間較小;0保持中心位置.,得分多远将中性条带推离中心. 较高意味着前方的球队的防守空间较小;0保持中心位置.,スコアがニュートラル・ストリップ・オフ・センターをプッシュする距離はどのくらいかかります。 より高い意味は、フロントのチームが防御する部屋が少ないことを意味します。 0はそれを中心に保ちます。,얼마나 점수가 중앙 떨어져 중립 스트립을 밀어. 더 높은 의미는 앞의 팀이 더 적은 방을 방어; 0이 중심을 유지.
+How fast a paddle slides along its edge.,How fast a paddle slides along its edge.,球板沿著自己那一邊移動的速度。,球板沿着自己那一边移动的速度。,エッジに沿ってパドルのスライドを高速化する方法。,어떻게 그것의 가장자리에 따라 헤엄 슬라이드.
+"How fast the ball is served. 1 is gentle, 5 is frantic.","How fast the ball is served. 1 is gentle, 5 is frantic.",發球的速度。1 最溫和，5 最瘋狂。,发球的速度。1 最温和，5 最疯狂。,ボールの速さは?1は優しく、5はフランティックです。,"공을 빨리 봉사하는 방법. 1은 부드럽게, 5는 frantic입니다."
+How many people share this keyboard. Each gets their own key cluster.,How many people share this keyboard. Each gets their own key cluster.,有多少人共用這個鍵盤。每人各佔一組按鍵。,有多少人共用这个键盘。每人各占一组按键。,このキーボードを何人かの人が共有する。それぞれが自分のキークラスターを取得します。,얼마나 많은 사람들이이 키보드를 공유합니다. 각각은 자신의 키 클러스터를 가져옵니다.
+How many seats the room has. Eight is the hard limit.,How many seats the room has. Eight is the hard limit.,房間的座位數，最多八個。,房间的座位数，最多八个。,お部屋の定員は、8名までです。,방은 몇 개가 있습니다. 8은 단단한 한계입니다.
+How much of the edge a paddle covers. Longer is easier to defend.,How much of the edge a paddle covers. Longer is easier to defend.,球板覆蓋邊界的長度。越長越易防守。,球板覆盖边界的长度。越长越易防守。,エッジのパドルカバーのどのくらい。 より長くは守るのが簡単です。,얼마나 많은 가장자리의 패들 커버. 더 긴 방어하기 쉽습니다.
+How solid the on-screen pad looks.,How solid the on-screen pad looks.,螢幕手掣的透明度。,荧幕手掣的透明度。,画面上のパッドが見えるように固まる方法。,화면 패드가 어떻게 생겼는지.
+How well computer-controlled paddles play. 1 misreads the ball badly and reacts late; 5 reads it almost perfectly. Applies to the next rally.,How well computer-controlled paddles play. 1 misreads the ball badly and reacts late; 5 reads it almost perfectly. Applies to the next rally.,電腦控制的球板有多強。1 會嚴重判斷錯球路，反應亦慢；5 幾乎每球都判斷得準。下一球開始生效。,电脑控制的球板有多强。1 会严重判断错球路，反应亦慢；5 几乎每球都判断得准。下一球开始生效。,コンピュータ制御パドルが再生する方法。 1は、ボールをひどく誤って、遅く反応します。 5は、ほとんど完全に読みます。 次のラリーに適用されます。,얼마나 잘 컴퓨터 제어 패들 놀이. 1 잘못된 공을 악화하고 늦게 반응; 5 거의 완벽하게 읽습니다. 다음 랠리에 적용됩니다.
+I was given an invite,I was given an invite,我收到了邀請,我收到了邀请,招待状を頂きました,나는 초대를 받았다
+In match,In match,對戰中,对战中,マッチで,관련 기사
+In this room,In this room,房間內的玩家,房间内的玩家,こちらのお部屋で,이 방에서
+"Into a friend’s room, by the room code or the link they sent you.","Into a friend’s room, by the room code or the link they sent you.",用朋友傳來的房間代碼或連結，進入對方的房間。,用朋友传来的房间代码或连结，进入对方的房间。,友人の部屋に、部屋のコードまたはそれらがあなたに送られたリンクによって。,"친구의 방에, 룸 코드 또는 그들이 당신을 보낸 링크."
+Invite a friend,Invite a friend,邀請朋友,邀请朋友,友達を招待する,친구를 초대
+Invite another friend,Invite another friend,邀請另一位朋友,邀请另一位朋友,別の友人を招待する,다른 친구
+Invite friends,Invite friends,邀請朋友,邀请朋友,友達を招待する,Invite 친구
+"It keeps running until you choose Stop server under Online, or quit the game.","It keeps running until you choose Stop server under Online, or quit the game.","▁它會一直運行,直到您選擇Online下的 Stop服務器,或者退出遊戲.","▁它会一直运行,直到您选择Online下的 Stop服务器,或者退出游戏.",ストップサーバーをオンラインで選択するか、ゲームを終了するまでの動作を続けます。,온라인에서 Stop 서버를 선택하거나 게임을 종료 할 때까지 실행을 유지하십시오.
+Japan,Japan,▁日本,▁日本,ジャパン・ジャパン,(주)
+Join,Join,加入,加入,参加,참가
+Join / Pick / Ready / Add CPU,Join / Pick / Ready / Add CPU,加入/ 選擇/ 準備/ 添加 CPU,加入/ 选择/ 准备/ 添加 CPU,参加 / ピックアップ / レディ / CPUを追加,가입 / 선택 / 준비 / CPU 추가
+Join a game,Join a game,加入游戲,加入游戏,ゲームに参加する,게임에 가입
+Join by invite,Join by invite,以邀請加入,以邀请加入,招待状,자주 묻는 질문
+Join by room code,Join by room code,以房間代碼加入,以房间代码加入,ルームコードで参加,룸 코드로 가입
+Keep these rules and go to character select.,Keep these rules and go to character select.,保留這些規則，前往選擇角色。,保留这些规则，前往选择角色。,ルールを保ち、キャラクターの選択に進みます。,이 규칙을 유지하고 문자 선택으로 이동합니다.
+"Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.","Keep this page open. If nothing happens 30 seconds after they paste it, your networks block a direct connection: set a TURN server in Connection details, then ask for a new invite.",請保持此頁開啟。對方貼上 30 秒後仍未進入，代表網路阻擋直接連線：請到「詳細設定」設定 TURN 伺服器，再索取新的邀請。,请保持此页开启。对方贴上 30 秒后仍未进入，代表网路阻挡直接连线：请到「详细设定」设定 TURN 伺服器，再索取新的邀请。,このページを開いたままにします。 貼り付けた後に30秒何も起こらないと、ネットワークは直接接続をブロックします。 接続詳細にTURNサーバーを設定し、新しい招待状を要求します。,이 페이지를 엽니다. 그들이 붙여 넣기 후 30 초가되지 않으면 네트워크가 직접 연결을 차단합니다. 연결 세부 사항의 TURN 서버를 설정 한 다음 새 초대를 요청하십시오.
+Keyboard,Keyboard,鍵盤,键盘,キーボード,키보드
+Keyboard {{n}},Keyboard {{n}},鍵盤 {{n}},键盘 {{n}},キーボード {{n}},(주)아이디 {{n}}
+Keys in use,Keys in use,已使用的按鍵,已使用的按键,使用中のキー,사용의 열쇠
+Language,Language,語言,语言,言語,언어
+Language of every text in the game. Applies immediately.,Language of every text in the game. Applies immediately.,遊戲內所有文字的語言，即時生效。,游戏内所有文字的语言，即时生效。,ゲーム内のすべてのテキストの言語。すぐに適用します。,게임의 모든 텍스트의 언어. 즉시 적용됩니다.
+"Language, video, audio and controller mapping.","Language, video, audio and controller mapping.",語言、畫面、音訊與控制器設定。,语言、画面、音讯与控制器设定。,言語、ビデオ、オーディオ、コントローラーのマッピング,"언어, 비디오, 오디오 및 컨트롤러 매핑."
+Leave,Leave,離開,离开,ふるまい,. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Leave the room,Leave the room,離開房間,离开房间,お部屋を離れる,방을 남겨
+Leave the room?,Leave the room?,離開房間？,离开房间？,お部屋を離れる?,방을 남겨?
+Leave this match? You stay in the room and play in the next one.,Leave this match? You stay in the room and play in the next one.,離開這場對戰？你會留在房間，並可參加下一場。,离开这场对战？你会留在房间，并可参加下一场。,この試合を退場しますか?客室に滞在し、次のいずれかで遊んでください。,이 경기를 떠나? 당신은 방에 머물고 다음 하나에서 재생.
+Leave this room.,Leave this room.,離開此房間。,离开此房间。,こちらのお部屋を離れます。,이 방을 남겨주세요.
+Left,Left,左,左,ふりがな,왼손
+LEFT,LEFT,左,左,レフト,계정 관리
+Left team wins!,Left team wins!,左隊獲勝！,左队获胜！,左のチーム勝利!,왼쪽 팀 승리!
+Length,Length,長度,长度,タイトル,(주)
+Let other machines connect,Let other machines connect,▁讓其他機器連接,▁让其他机器连接,他の機械が接続することを許可して下さい,다른 기계를 연결하자
+Level,Level,場地,场地,レベルレベル,(주)엠씨
+List on a room directory,List on a room directory,會議室目錄上的列表,会议室目录上的列表,部屋ディレクトリのリスト,룸 디렉토리에 목록
+Listed on a directory — but it is not answering right now.,Listed on a directory — but it is not answering right now.,已登記到目錄，但目錄目前沒有回應。,已登记到目录，但目录目前没有回应。,ディレクトリにリストされているが、今は答えない。,디렉토리에 나열하지만 지금 당장 응답하지 않습니다.
+"Listed on a directory, so anyone using it can find this room.","Listed on a directory, so anyone using it can find this room.",已登記到目錄，使用該目錄的人都能找到此房間。,已登记到目录，使用该目录的人都能找到此房间。,ディレクトリにリストされているので、使用している人はこの部屋を見つけることができるのです。,디렉토리에 나열되어 있으므로이 방을 찾을 수 있습니다.
+Load,Load,裝入,装入,読み込み,불러오기
+"Load, save or delete a named mapping for this controller.","Load, save or delete a named mapping for this controller.",載入、儲存或刪除這個控制器的設定檔。,载入、储存或删除这个控制器的设定档。,このコントローラーのマッピングをロード、保存、削除します。,"Load, save 또는 이 컨트롤러에 대한 mapping을 삭제합니다."
+"Load, save or delete a named mapping for this seat.","Load, save or delete a named mapping for this seat.",載入、儲存或刪除這個玩家位置的設定檔。,载入、储存或删除这个玩家位置的设定档。,このシートに名前付きマッピングをロード、保存、削除します。,"Load, save 또는 이 좌석에 대한 지정된 mapping을 삭제합니다."
+Loading…,Loading…,載入中…,载入中…,読み込み中…,불러오는 중…
+Local game,Local game,本機遊戲,本机游戏,ローカルゲーム,지역 게임
+Local Match,Local Match,本地匹配,本地匹配,ローカルマッチ,지역 매치
+Lock,Lock,鎖,锁,ログイン,기타 제품
+Locked,Locked,已鎖定,已锁定,ロックされる,기타 제품
+Logged in as {{name}},Logged in as {{name}},登入為 {{name}},登入为 {{name}},次のようにログオン {{name}},로그아웃 {{name}}
+Lost connection to the server.,Lost connection to the server.,與伺服器的連線中斷。,与伺服器的连线中断。,サーバへの接続を失われた。,서버로의 연결을 잃습니다.
+Make {{who}} the host?,Make {{who}} the host?,讓 {{who}} 成為房主？,让 {{who}} 成为房主？,メイク {{who}} ホスト?,제품정보 {{who}} 호스트?
+Make host,Make host,設為房主,设为房主,ホストを作る,자주 묻는 질문
+Manual connection,Manual connection,手動連線,手动连线,手動接続,수동 연결
+Manual connection works without it.,Manual connection works without it.,「手動連線」不需要此服務。,「手动连线」不需要此服务。,手動接続はそれなしで働きます。,수동 연결은 그것 없이 작동합니다.
+Match in progress — you will join at character select.,Match in progress — you will join at character select.,對戰進行中，你會在選擇角色時加入。,对战进行中，你会在选择角色时加入。,進行中のマッチ — キャラクターセレクトで参加します。,진행중인 경기 - 캐릭터 선택에 참여할 것입니다.
+Match rules,Match rules,對戰規則,对战规则,対戦ルール,경기 규칙
+Match Rules,Match Rules,比賽規則,比赛规则,対戦ルール,경기 규칙
+Match rules · hold to leave,Match rules · hold to leave,對戰規則 · 按住離開,对战规则 · 按住离开,マッチルール・残留保持,일치 규칙 · 떠나기
+Match the screen refresh rate to avoid tearing. Applies after a restart.,Match the screen refresh rate to avoid tearing. Applies after a restart.,配合螢幕刷新率，避免畫面撕裂。重新啟動後生效。,配合荧幕刷新率，避免画面撕裂。重新启动后生效。,画面のリフレッシュレートをマッチして、涙を避けることができます。再起動後に適用されます。,화면 재생률을 일치하여 눈물을 피합니다. 재시작 후 앱이 적용됩니다.
+Max players,Max players,人數上限,人数上限,最高のプレーヤー,최대 선수
+Max refresh,Max refresh,最高刷新率,最高刷新率,最高はリフレッシュします,최대 새로 고침
+Microphone permission was refused. Allow it in your browser settings to talk.,Microphone permission was refused. Allow it in your browser settings to talk.,麥克風權限被拒。請在瀏覽器設定中允許，才可說話。,麦克风权限被拒。请在浏览器设定中允许，才可说话。,マイクロフォンの許可は拒否されました。ブラウザの設定で話せます。,마이크 권한이 거부되었습니다. 브라우저 설정에서 대화 할 수 있습니다.
+Midnight,Midnight,午夜時分,午夜时分,ミッドナイト,1 박
+Mode,Mode,模式,模式,モード,(주)
+Move between seats,Move between seats,切換座位,切换座位,座席間の移動,좌석 사이 이동
+Move the cursor over a colour to see how that character plays.,Move the cursor over a colour to see how that character plays.,移到顏色上，可查看該角色的特點。,移到颜色上，可查看该角色的特点。,カーソルを色の上に動かして、その文字がどのように再生するかを確認します。,문자가 어떻게 연주하는지 볼 수있는 색상을 통해 커서를 이동합니다.
+Music,Music,音樂,音乐,音楽,음악
+Mute for everyone,Mute for everyone,對所有人靜音,对所有人静音,みんなのミュート,모든 분들
+Mute for you only,Mute for you only,只對你靜音,只对你静音,あなただけのミュート,당신만을 위한 분
+Muted for everyone,Muted for everyone,已對所有人靜音,已对所有人静音,みんなにミュート,모든 사람들을 위해 돌진
+Muted for you only,Muted for you only,已只對你靜音,已只对你静音,あなただけのミュート,당신을 위해 무서운
+My layout,My layout,我的設定,我的设定,私のレイアウト,내 배치
+Name,Name,名稱,名称,お名前 (必須),이름 *
+Name for this profile,Name for this profile,這個設定檔的名稱,这个设定档的名称,このプロフィールの名前,이 프로필에 대한 이름
+Neon,Neon,霓虹,霓虹,ネオン,이름 *
+New profile…,New profile…,新增設定檔…,新增设定档…,新しいプロフィール...,새로운 프로필 ...
+Next seat,Next seat,下一個座位,下一个座位,次の席,다음 좌석
+No,No,否,否,いいえ,아니요
+No contact with {{who}},No contact with {{who}},與 {{who}} 失去聯絡,与 {{who}} 失去联络,連絡なし {{who}},문의 사항 {{who}}
+No gamepad is connected.,No gamepad is connected.,未連接任何手掣。,未连接任何手掣。,ゲームパッドが接続されていません。,gamepad가 연결되지 않습니다.
+No keyboard is connected.,No keyboard is connected.,未連接任何鍵盤。,未连接任何键盘。,キーボードが接続されていません。,키보드가 연결되지 않습니다.
+No lock,No lock,沒有鎖,没有锁,ロックなし,자물쇠 없음
+No microphone was found.,No microphone was found.,找不到麥克風。,找不到麦克风。,マイクが見つかりませんでした。,마이크가 없습니다.
+No rooms match these filters.,No rooms match these filters.,沒有符合篩選條件的房間。,没有符合筛选条件的房间。,これらのフィルターに合致する部屋はありません。,이 필터와 일치하는 방 없음.
+No rooms yet — create one.,No rooms yet — create one.,還沒有房間，請開設一個。,还没有房间，请开设一个。,部屋がまだありません — 1 つを作成します。,아직 방 없음 — 하나 만들기.
+Nobody has joined yet.,Nobody has joined yet.,尚未有人加入。,尚未有人加入。,誰も参加していません。,아직 가입하지 않았습니다.
+Nobody is told about this room. Send your address to the players you want.,Nobody is told about this room. Send your address to the players you want.,▁沒人知道這間房的事 把你的地址寄給你們想要的玩家,▁没人知道这间房的事 把你的地址寄给你们想要的玩家,誰もこの部屋について話されていません。 あなたが望むプレーヤーにあなたのアドレスを送ってください。,아무도이 방에 대해 말했다. 당신이 원하는 플레이어에 주소를 보내.
+None,None,無,无,ふりがな,이름 *
+Not available here.,Not available here.,此處不可用.,此处不可用.,詳しくはこちらをご覧ください。,여기에는 없습니다.
+Not in a room.,Not in a room.,不在房間內。,不在房间内。,室内にはございません。,방에 없습니다.
+Not in the room list. Only players you give the link to can come in.,Not in the room list. Only players you give the link to can come in.,不會出現在房間列表。只有收到連結的玩家能進入。,不会出现在房间列表。只有收到连结的玩家能进入。,ルームリストにはありません。あなたがリンクを渡すプレーヤーだけに来ることができます。,객실 목록에 없습니다. 만 플레이어는 링크를 제공 할 수 있습니다.
+Not in the room list. Only players you give the room code to can come in.,Not in the room list. Only players you give the room code to can come in.,不會出現在房間列表。只有收到房間代碼的玩家能進入。,不会出现在房间列表。只有收到房间代码的玩家能进入。,ルームリストではありません。部屋のコードを出すプレーヤーだけ。,객실 목록에 없습니다. 만 플레이어는 룸 코드를 제공 할 수 있습니다.
+Not installed.,Not installed.,未安裝。,未安装。,インストールされていない。,설치되지 않음.
+Not listed anywhere — send this address to the players you want.,Not listed anywhere — send this address to the players you want.,沒有公開登記。請把此地址傳給想邀請的玩家。,没有公开登记。请把此地址传给想邀请的玩家。,どこにもリストされていないので、必要なプレイヤーにこのアドレスを送信してください。,어디에서나 나열되지 않음 - 당신이 원하는 플레이어에게이 주소를 보냅니다.
+Not ready,Not ready,未準備,未准备,準備中,준비 중
+off,off,關閉,关闭,オフ,끄기
+Off keeps the room on this machine only — useful for testing two windows side by side.,Off keeps the room on this machine only — useful for testing two windows side by side.,關機只把房間留在這台機器上——用於同時測試兩個窗口.,关机只把房间留在这台机器上——用于同时测试两个窗口.,オフは2つの窓の側面を側面によってテストするのに便利なこの機械だけに部屋を保ちます。,이 기계에서만 방을 유지 - 측면에 의해 두 개의 창 측면을 테스트하는 데 유용합니다.
+OK,OK,確定,确定,OK,확인
+Olive,Olive,▁奧麗芙,▁奥丽芙,オリーブ,담당자: Ms.
+On the way,On the way,正在前來,正在前来,途中で,길에
+On-screen pad,On-screen pad,虛擬遊戲手把,虚拟游戏手把,画面上のパッド,스크린 패드
+One invite is for one friend. Keep the game open until they are in.,One invite is for one friend. Keep the game open until they are in.,一個邀請只供一位朋友使用。對方進入之前，請保持遊戲開啟。,一个邀请只供一位朋友使用。对方进入之前，请保持游戏开启。,1人の招待は1人の友人のためにあります。ゲームは、彼らがいるまで開けたままにします。,한 명의 초대는 한 친구입니다. 그들이있을 때까지 게임을 열 수 있습니다.
+Online,Online,線上對戰,线上对战,オンライン,온라인
+Online (relay only),Online (relay only),在線( 僅轉發),在线( 仅转发),オンライン(リレーのみ),온라인 (relay 전용)
+Online rooms,Online rooms,在線會議室,在线会议室,オンラインルーム,온라인 방
+Only {{who}} can resume.,Only {{who}} can resume.,只有 {{who}} 可以繼續遊戲。,只有 {{who}} 可以继续游戏。,詳しくはこちら {{who}} 再開できます。,지원하다 {{who}} 재개할 수 있습니다.
+Only needed when a room cannot be reached directly. It passes the game along between you. One of you having it is enough.,Only needed when a room cannot be reached directly. It passes the game along between you. One of you having it is enough.,只有無法直接連線時才需要，由它在雙方之間轉送資料。其中一方設定即可。,只有无法直接连线时才需要，由它在双方之间转送资料。其中一方设定即可。,部屋が直接到達できないときだけ必要です。それはあなたと一緒にゲームを渡します。あなたの1つは十分です。,방이 직접 도달할 수 없을 때만 필요하다. 그것은 당신 사이 게임을 통과합니다. 당신이 그것을 가지고 있는 것의 한개는 충분합니다.
+Only the host sets these.,Only the host sets these.,只有房主可以設定。,只有房主可以设定。,ホストセットのみです。,이 호스트 세트 만.
+Only the host’s friends can join this room.,Only the host’s friends can join this room.,▁只有東道主的朋友才能加入這個會議室。,▁只有东道主的朋友才能加入这个会议室。,ホストの友人だけがこの部屋に参加することができます。,호스트의 친구는이 방에 가입 할 수 있습니다.
+Only this machine can reach it — “Let other machines connect” was off.,Only this machine can reach it — “Let other machines connect” was off.,▁只有這台機器才能到達——“讓其他機器連接起來”。,▁只有这台机器才能到达——“让其他机器连接起来”。,この機械だけが到達できるのは「他の機械が接続する」ということです。,"이 기계 만 도달 할 수 있습니다 - ""다른 기계가 연결됨""이 꺼졌습니다."
+Opacity,Opacity,透明度,透明度,オパシティ,(주)오파시티
+Open a room and invite friends,Open a room and invite friends,開設房間並邀請朋友,开设房间并邀请朋友,お部屋を開き、友達を招待する,방을 열고 친구를 초대
+Open a room of your own and wait for others.,Open a room of your own and wait for others.,開設自己的房間，等待其他玩家。,开设自己的房间，等待其他玩家。,自分の部屋を開き、他の人を待ってください。,자신의 방을 열고 다른 사람을 기다립니다.
+Open a room of your own from the main menu — a directory only lists them.,Open a room of your own from the main menu — a directory only lists them.,▁從主菜單中打開一個你自己的房間——一個目錄只列出它們.,▁从主菜单中打开一个你自己的房间——一个目录只列出它们.,メインメニューから自分の部屋を開きます。ディレクトリはそれらをリストします。,메인 메뉴에서 자신의 방을 열고 - 디렉토리 만 목록.
+Open GitHub in your browser.,Open GitHub in your browser.,在瀏覽器中開啟 GitHub。,在浏览器中开启 GitHub。,ブラウザでGitHubを開きます。,브라우저에서 GitHub를 엽니 다.
+Open Steam in your browser.,Open Steam in your browser.,在瀏覽器中開啟 Steam。,在浏览器中开启 Steam。,お使いのブラウザでSteamを開きます。,브라우저에서 스팀을 엽니 다.
+Open the room and wait for players.,Open the room and wait for players.,開設房間，等待玩家。,开设房间，等待玩家。,お部屋を開き、プレイヤーを待ちます。,방을 열고 플레이어를 기다립니다.
+Open the Steam overlay to invite a friend into this room.,Open the Steam overlay to invite a friend into this room.,打開蒸汽罩邀請一位朋友進入這個房間.,打开蒸汽罩邀请一位朋友进入这个房间.,Steam のオーバーレイを開き、友人をこの部屋に招待します。,이 방에 친구를 초대하기 위해 Steam 오버레이를 엽니 다.
+Opening — please wait.,Opening — please wait.,開幕——請等一下。,开幕——请等一下。,オープニング — お待ちください。,열기 - 기다려주세요.
+Orange,Orange,橘子( 橙子),橘子( 橙子),オレンジ,담당자: Mr. Ms.
+Others join at {{address}}.,Others join at {{address}}.,其他人則加入 {{address}}.,其他人则加入 {{address}}.,その他 参加する {{address}}.,기타에 가입 {{address}}.
+Others join you at,Others join you at,其他玩家可經此地址加入,其他玩家可经此地址加入,その他 ご参加ください。,다른 사람에 가입
+Out of sync at frame {{n}}.,Out of sync at frame {{n}}.,在第 {{n}} 影格失去同步。,在第 {{n}} 影格失去同步。,フレームで同期アウト {{n}}.,프레임에서 동기화 아웃 {{n}}.
+Paddle length,Paddle length,球板長度,球板长度,パドルの長さ,패들 길이
+Paddle speed,Paddle speed,球板速度,球板速度,パドル速度,패들 속도
+Password,Password,密碼,密码,パスワード,비밀번호
+Password for “{{room}}”,Password for “{{room}}”,「{{room}}」的密碼,「{{room}}」的密码,パスワード:{{room}}”,비밀번호{{room}}”
+Paste and connect,Paste and connect,貼上並連線,贴上并连线,貼り付けと接続,붙여넣기 및 연결
+Paste and go on,Paste and go on,貼上並繼續,贴上并继续,ペーストして行きます,페이스 북
+Paste and join,Paste and join,貼上並加入,贴上并加入,ペーストと参加,페이스 북
+Paused,Paused,已暫停,已暂停,一時停止中,일시 정지됨
+Paused by {{who}},Paused by {{who}},由 {{who}} 暫停,由 {{who}} 暂停,によって使用される {{who}},에 의해 사용 {{who}}
+Pick a character,Pick a character,選擇角色,选择角色,キャラクターを選ぶ,본문 바로가기
+Pick a character first.,Pick a character first.,▁先挑個人物.,▁先挑个人物.,まずはキャラクターを選んでください。,문자를 먼저 선택합니다.
+Pick colour,Pick colour,選擇顏色,选择颜色,色を取って下さい,색깔 선택
+Pine,Pine,松樹,松树,パイン,담당자: Mr. Li
+Play,Play,遊玩,游玩,プレイ,플레이
+"Play on this machine — take the seats you need, add or drop CPUs, then pick a venue.","Play on this machine — take the seats you need, add or drop CPUs, then pick a venue.",在這部機上遊玩 — 需要幾個座位就坐幾個，加入或移除電腦對手，然後選擇場地。,在这部机上游玩 — 需要几个座位就坐几个，加入或移除电脑对手，然后选择场地。,このマシンで再生 — 必要なシートを取り出し、CPUを追加またはドロップすると、会場を選択します。,"이 기계에서 재생 - 필요한 좌석을 가져, CPU를 추가하거나 드롭, 다음 장소를 선택하십시오."
+Play the attract movie before the title screen.,Play the attract movie before the title screen.,在標題畫面前播放開場動畫。,在标题画面前播放开场动画。,タイトル画面の前の引き寄せムービーを再生します。,제목 화면의 앞에 서있는 영화를 재생합니다.
+Play with others over the network.,Play with others over the network.,與他人通過網絡游戲.,与他人通过网络游戏.,ネットワーク上で他の人と遊ぶ.,네트워크를 통해 다른 사람들과 놀 수 있습니다.
+Play without the room list server: send a friend a link or a code yourself.,Play without the room list server: send a friend a link or a code yourself.,不經房間列表伺服器，自行把連結或代碼傳給朋友。,不经房间列表伺服器，自行把连结或代码传给朋友。,ルームリスト サーバーなしで再生: 友人にリンクまたはコードを自分で送信してください。,룸 목록 서버없이 재생 : 친구를 링크를 보내거나 코드를 직접 보내십시오.
+Player,Player,玩家,玩家,プレイヤー,팟캐스트
+Player 1,Player 1,玩家 1,玩家 1,プレイヤー 1,플레이어 1
+Players,Players,玩家,玩家,プレイヤー,플레이어
+Players in the room,Players in the room,房間內的玩家,房间内的玩家,客室内のプレイヤー,방의 플레이어
+Players on one keyboard,Players on one keyboard,共用鍵盤的玩家人數,共用键盘的玩家人数,1つのキーボードのプレーヤー,한 키보드의 플레이어
+Predict frame,Predict frame,預測幀數,预测帧数,予測フレーム,Predict 구조
+Preparing an invite…,Preparing an invite…,正在準備邀請…,正在准备邀请…,招待客の準備...,초대를 준비 ...
+Preparing your reply…,Preparing your reply…,正在準備回覆碼…,正在准备回覆码…,返信の準備...,당신의 대답을 준비 ...
+Press %confirm% to see this room’s details.,Press %confirm% to see this room’s details.,新聞 %confirm% 以瞭解本會議室的細節。,新闻 %confirm% 以了解本会议室的细节。,プレス %confirm% こちらのお部屋の詳細をご覧ください。,(주)대진 %confirm% 이 방의 세부 사항을 볼 수 있습니다.
+press any key or touch to start,press any key or touch to start,按任意鍵或觸控開始,按任意键或触控开始,開始するキーか接触を押して下さい,시작하려면 키 또는 터치를 누릅니다.
+Press confirm on the gamepad you want to set up.,Press confirm on the gamepad you want to set up.,在想設定的手掣上按確定鍵。,在想设定的手掣上按确定键。,設定したいゲームパッドで確認を押します。,게임패드에서 확인하여 설정할 수 있습니다.
+Press the pad for real instead of editing it.,Press the pad for real instead of editing it.,直接試按手把，暫停編輯。,直接试按手把，暂停编辑。,それを編集するのではなく、実際にパッドを押します。,편집 대신 실제 패드를 누릅니다.
+press…,press…,按下…,按下…,プレス,...을 눌러
+Previous seat,Previous seat,上一個座位,上一个座位,前席,이전 좌석
+Private,Private,私人,私人,非公開,비공개
+Private room,Private room,私人房間,私人房间,プライベートルーム,개인실
+Profile,Profile,設定檔,设定档,プロフィール,제품정보
+Profile: {{name}},Profile: {{name}},設定檔：{{name}},设定档：{{name}},プロフィール: {{name}},단면도: {{name}}
+Profiles,Profiles,設定檔,设定档,プロフィール,회사연혁
+Public,Public,公開,公开,公開,공개
+Purple,Purple,紫色( 紫色 ),紫色( 紫色 ),パープル,뚱 베어
+Put a CPU in this seat instead.,Put a CPU in this seat instead.,▁把一個CPU放在這個座位上。,▁把一个CPU放在这个座位上。,代わりに、このシートにCPUを入れます。,대신 이 좌석에서 CPU를 넣으십시오.
+Put a CPU in this seat.,Put a CPU in this seat.,▁把CPU放在這個座位上.,▁把CPU放在这个座位上.,このシートにCPUを入れます。,이 좌석에 CPU를 넣어.
+Put this room on a directory so anyone using it can find and join you.,Put this room on a directory so anyone using it can find and join you.,把這個房間放在目錄上▁這樣任何使用它的人都可以找到並加入你。,把这个房间放在目录上▁这样任何使用它的人都可以找到并加入你。,この部屋をディレクトリに置くと、誰もが見つけて参加することができます。,이 방을 디렉토리에 넣어 그래서 누군가를 사용하여 찾을 수 있습니다 그리고 가입.
+Quit to menu,Quit to menu,返回主選單,返回主选单,メニューへ,메뉴 바로가기
+Quit to menu?,Quit to menu?,返回主選單？,返回主选单？,メニューへスキップ,메뉴로 가기?
+Random,Random,隨機,随机,ランダム,뚱 베어
+Ready,Ready,準備好,准备好,準備完了,준비 완료
+Reconnecting…,Reconnecting…,重新連線中…,重新连线中…,再接続...,연결하기 ...
+Recovery,Recovery,恢復,恢复,リカバリー,(주)
+Red,Red,紅色,红色,レッド,담당자: Mr. Li
+Region,Region,地區,地区,地域紹介,(주)
+Remap the buttons of a connected controller.,Remap the buttons of a connected controller.,重新設定已連接手掣的按鈕。,重新设定已连接手掣的按钮。,接続されたコントローラーのボタンをリマップします。,연결된 컨트롤러의 버튼을 다시 맵합니다.
+Remap the controller you paused with.,Remap the controller you paused with.,重新設定你用來暫停的控制器。,重新设定你用来暂停的控制器。,使ったコントローラーをリマップします。,컨트롤러를 다시 맵으로 일시 중지합니다.
+"Remap the keys, and set how many players share the keyboard.","Remap the keys, and set how many players share the keyboard.",重新設定按鍵，並設定共用鍵盤的玩家人數。,重新设定按键，并设定共用键盘的玩家人数。,キーをリマップし、キーボードを共有するプレイヤーの数を設定します。,"키를 다시 맵, 그리고 몇 플레이어가 키보드를 공유하는 방법을 설정."
+Rematch,Rematch,重新比賽,重新比赛,リマッチ,계정 관리
+Remove {{who}} from the room? They cannot rejoin while it is open.,Remove {{who}} from the room? They cannot rejoin while it is open.,把 {{who}} 移出房間？房間開放期間對方無法再加入。,把 {{who}} 移出房间？房间开放期间对方无法再加入。,削除する {{who}} お部屋から? 開放中は逆に立ち向かうことができません。,기타 제품 {{who}} 방에서? 그들은 열려있는 동안 rejoin 할 수 없습니다.
+Remove from the room,Remove from the room,移出房間,移出房间,部屋から削除する,방에서 제거
+Renders at {{w}}×{{h}},Renders at {{w}}×{{h}},繪製尺寸 {{w}}×{{h}},绘制尺寸 {{w}}×{{h}},レンダー {{w}}×{{h}},관련 기사 {{w}}×{{h}}
+Required while the room is listed on a directory.,Required while the room is listed on a directory.,▁在目錄上列出房間時需要這樣做。,▁在目录上列出房间时需要这样做。,ディレクトリに客室が記載されている間は必須です。,방이 디렉토리에 나열된 동안 필수.
+Reserved,Reserved,保留,保留,スタッフ紹介,(주)에이치엘
+Reset,Reset,重設,重设,リセット,초기화
+Reset to default,Reset to default,重設為預設值,重设为预设值,デフォルトへのリセット,기본값으로 재설정
+Restart the game to apply the V-Sync change.,Restart the game to apply the V-Sync change.,重新啟動遊戲以套用垂直同步的變更。,重新启动游戏以套用垂直同步的变更。,V-Sync変更を適用するために、ゲームを再起動します。,V-Sync 변경을 적용하려면 게임을 재시작합니다.
+Restore this controller's original mapping.,Restore this controller's original mapping.,還原這個控制器的預設按鍵設定。,还原这个控制器的预设按键设定。,このコントローラーのオリジナルマッピングを復元します。,이 컨트롤러의 원래 매핑을 복원합니다.
+Restore this seat's original keys.,Restore this seat's original keys.,回復這個玩家位置的原本按鍵。,回复这个玩家位置的原本按键。,このシートのオリジナルキーを復元します。,이 좌석의 원래 키를 복원합니다.
+Resume,Resume,繼續,继续,再開,재개
+Right,Right,右,右,ふるまい,(주)
+RIGHT,RIGHT,右,右,レイト,제품 정보
+Right team wins!,Right team wins!,右隊獲勝！,右队获胜！,チームが勝ちます!,오른쪽 팀 승리!
+Room,Room,房間,房间,宿泊プラン,호텔소개
+Room directory,Room directory,房間目錄,房间目录,ルームディレクトリ,룸 디렉토리
+Room list server,Room list server,房間列表伺服器,房间列表伺服器,ルームリストサーバー,객실 목록 서버
+Room name,Room name,房間名稱,房间名称,ルーム名,방 이름
+Rooms,Rooms,房間,房间,スタンダードルーム,호텔 & 료칸
+"Rooms other players have opened, or open your own. Players connect straight to each other; nothing to install or run.","Rooms other players have opened, or open your own. Players connect straight to each other; nothing to install or run.","其它玩家已打開房間, 或打開自己的房間。 玩家可以直接連接;▁沒有安裝或運行的功能 。","其它玩家已打开房间, 或打开自己的房间。 玩家可以直接连接;▁没有安装或运行的功能 。",他のプレイヤーが開いているか、または自分で開きます。 プレイヤーは互いに直接接続します。 何もインストールまたは実行しません。,"다른 플레이어가 열리고, 또는 자신을 엽니 다. 플레이어는 서로 곧 연결; 설치하거나 실행하지 않습니다."
+rooms.example.com:9000,rooms.example.com:9000,"互聯網檔案館的存檔,存檔日期2013-09-02. rooms.example.com: 9000","互联网档案馆的存檔,存档日期2013-09-02. rooms.example.com: 9000",room.example.com:9000 の写真,룸.example.com:9000
+"Run the game on this machine and let others connect to you. One room, yours, no server to deploy.","Run the game on this machine and let others connect to you. One room, yours, no server to deploy.","▁用這台機器運行游戲,讓其他人連接到你,一個房間,你的,沒有服務器可以部署.","▁用这台机器运行游戏,让其他人连接到你,一个房间,你的,没有服务器可以部署.",このマシンでゲームを実行し、他の人があなたに接続できるようにします。 1つの部屋、あなたのサーバーがデプロイされることはありません。,"이 기계에 게임을 실행하고 다른 사람이 당신에 연결하십시오. 1개의 방, 당신의, 배치하는 서버 없음."
+Runner,Runner,運行者,运行者,ランナー,런너
+Save,Save,儲存,储存,保存,저장
+Saving…,Saving…,正在保存...,正在保存...,保存...,저장...
+Say you are set. Cancel takes it back.,Say you are set. Cancel takes it back.,表示已準備好，按取消可收回。,表示已准备好，按取消可收回。,設定したとします。取り消しはお戻りください。,당신이 설정하고 있습니다. 취소는 다시.
+Scale,Scale,縮放,缩放,スケール,(주)대영
+Scan to join,Scan to join,掃描即可加入,扫描即可加入,参加するスキャン,채팅하기
+Screen,Screen,螢幕,荧幕,画面,화면
+Seconds to wait for a lost player,Seconds to wait for a lost player,等候斷線玩家的秒數,等候断线玩家的秒数,負けたプレーヤーを待つ秒数,잃어버린 플레이어를 기다리고 두 번째
+See the match rules. The host sets them.,See the match rules. The host sets them.,查看對戰規則，由房主設定。,查看对战规则，由房主设定。,マッチルールを参照してください。 ホストはそれらを設定します。,일치 규칙을 참조하십시오. 호스트는 그(것)들을 설정합니다.
+See what rooms are listed here.,See what rooms are listed here.,▁看看這裡列出哪些房間.,▁看看这里列出哪些房间.,こちらのお部屋はどのお部屋にございますかをご覧ください。,방이 여기에 나열된 것을보십시오.
+Select a room.,Select a room.,請選擇房間。,请选择房间。,お部屋を選択します。,객실 선택
+Send it to as many friends as you like. It brings them straight into this room.,Send it to as many friends as you like. It brings them straight into this room.,可以傳給任意多位朋友。對方打開後會直接進入這個房間。,可以传给任意多位朋友。对方打开后会直接进入这个房间。,好きなだけ多くの友達に送ってください。この部屋にまっすぐに持ってきます。,당신이 좋아하는만큼 많은 친구로 보내십시오. 그것은이 방에 똑바로 가져옵니다.
+Send this reply code back to {{who}},Send this reply code back to {{who}},把回覆碼傳回給 {{who}},把回覆码传回给 {{who}},返信コードを返送する {{who}},이 대답 부호를 뒤로 보내십시오 {{who}}
+Send this to one friend,Send this to one friend,傳給一位朋友,传给一位朋友,1つの友人にこれを送る,한 친구에게 이것을 보내십시오
+Server,Server,伺服器,伺服器,サーバ,(주)
+Server name,Server name,服務器名稱,服务器名称,サーバー名,Server 이름
+Server only,Server only,僅服務器,仅服务器,サーバのみ,서버 전용
+Set the delay automatically,Set the delay automatically,自動設定延遲,自动设定延迟,遅延を自動的に設定する,지연을 자동으로 설정
+Set the prediction automatically,Set the prediction automatically,自動設定預測,自动设定预测,予測を自動的に設定する,예측을 자동으로 설정
+Set up a gamepad,Set up a gamepad,設定手把,设定手把,ゲームパッドの設定,gamepad 설정
+Settings,Settings,設定,设定,設定,설정
+Share,Share,分享,分享,シェアする,(주)대영
+"Sharing one keyboard can drop presses when several keys are held at once (key ghosting), unless it is a gaming keyboard.","Sharing one keyboard can drop presses when several keys are held at once (key ghosting), unless it is a gaming keyboard.",共用一個鍵盤時，同時按住多個鍵可能會漏鍵（按鍵衝突／ghosting），除非是電競鍵盤。,共用一个键盘时，同时按住多个键可能会漏键（按键冲突／ghosting），除非是电竞键盘。,1つのキーボードを共有すると、ゲームキーボードでなければ、複数のキーが一度(キーゴースト)で保持されると、プレスをドロップすることができます。,"키보드를 공유하면 몇 개의 키가 한 번에 열릴 수 있습니다 (키 유령), 게임 키보드가 아닌."
+Show only rooms in this region.,Show only rooms in this region.,▁這裡只有房間,▁这里只有房间,この地域の客室のみを表示,이 지역의 유일한 방을 표시합니다.
+Show only rooms playing this mode.,Show only rooms playing this mode.,▁只顯示使用此模式的房間 。,▁只显示使用此模式的房间 。,このモードを再生する客室のみを表示する。,이 모드를 재생하는 유일한 방을 표시합니다.
+Side speed,Side speed,側速,侧速,側面の速度,옆 속도
+Signed in as {{name}},Signed in as {{name}},目前身分：{{name}},目前身分：{{name}},サインイン {{name}},로그인하기 {{name}}
+Simulated Steam,Simulated Steam,模擬蒸汽,模拟蒸汽,シミュレーションされた蒸気,가장된 증기
+Singapore,Singapore,▁新加坡,▁新加坡,シンガポール,담당자: Ms.
+Size of the on-screen pad.,Size of the on-screen pad.,螢幕手掣的大小。,荧幕手掣的大小。,画面上のパッドのサイズ。,화면 패드의 크기.
+Skimmer,Skimmer,滑動,滑动,スキマー,스키머
+Slate,Slate,標 題,标 题,スレート,이름 *
+Sort by this column; press again to reverse.,Sort by this column; press again to reverse.,▁按此列排序; 重按倒轉 。,▁按此列排序; 重按倒转 。,この列で並べ替える; 再び逆に押します。,이 열에 의해 정렬; 다시 눌러 역방향.
+Sound FX,Sound FX,音效,音效,サウンドFX,사운드 FX
+Speed down (Cancel),Speed down (Cancel),減速（取消）,减速（取消）,スピードダウン(キャンセル),아래로 속도 (Cancel)
+Speed the ball gains on every paddle hit. 0 keeps it constant.,Speed the ball gains on every paddle hit. 0 keeps it constant.,每次擊中球板後球增加的速度。0 表示球速不變。,每次击中球板后球增加的速度。0 表示球速不变。,すべてのパドルヒット時にボールゲインをスピードアップ。 0 は一定に保ちます。,공이 모든 패들에서 이익을 얻습니다. 0은 일정하게 유지합니다.
+Speed up (Confirm),Speed up (Confirm),加速（確定）,加速（确定）,スピードアップ(確認),속도 (확인)
+Standard,Standard,標準,标准,スタンダード,(주)
+Start,Start,開始,开始,スタート,시작
+Start a match.,Start a match.,開始比賽。,开始比赛。,マッチを始めて下さい。,경기를 시작합니다.
+Start game,Start game,開始遊戲,开始游戏,ゲーム開始,게임 시작
+Start hosting,Start hosting,開始托管,开始托管,ホスティングを開始,관련 기사
+Start server,Start server,啓動服務器,启动服务器,サーバの起動,서버 시작
+Start the match and watch it from here.,Start the match and watch it from here.,開始對戰，並在此觀戰。,开始对战，并在此观战。,試合を開始し、ここから視聴してください。,경기를 시작하고 여기에서 시청하십시오.
+Start the match. Cancel takes your Ready back.,Start the match. Cancel takes your Ready back.,開始對戰。按取消可收回「準備」。,开始对战。按取消可收回「准备」。,マッチを始めて下さい。 取り消して下さいあなたの準備を戻して下さい。,경기를 시작하십시오. 준비를 취소하십시오.
+Start the server and leave it running for other players.,Start the server and leave it running for other players.,啓動服務器並留給其他玩家運行.,启动服务器并留给其他玩家运行.,サーバを起動し、他のプレイヤーのために実行されているままにします。,서버를 시작하고 다른 플레이어를 실행합니다.
+"Start the server, open the room, and wait for players.","Start the server, open the room, and wait for players.","啓動服務器,打開房間,等待玩家.","启动服务器,打开房间,等待玩家.",サーバを起動し、部屋を開き、プレーヤーを待ちます。,"서버를 시작하고, 방을 열고, 플레이어를 기다립니다."
+Start this build through a signed-in Steam client to use Steam lobbies.,Start this build through a signed-in Steam client to use Steam lobbies.,"▁通過一個簽約的Steam客戶端啓動此構建,以使用Steam游說.","▁通过一个签约的Steam客户端启动此构建,以使用Steam游说.",署名入りのSteamクライアントでSteam lobbiesを使用するビルドを開始します。,Steam 로비를 사용하려면 서명된 Steam 클라이언트를 통해이 빌드를 시작합니다.
+Starting the server…,Starting the server…,正在啓動服務器...,正在启动服务器...,サーバの起動...,서버 시작...
+Starting…,Starting…,正在開始…,正在开始…,はじめに...,시작 ...
+Status,Status,狀態,状态,ステータス,(주)
+Stay,Stay,留下,留下,宿泊プラン,(주)이엔
+"Stay out, and you watch the match.","Stay out, and you watch the match.",不加入便會觀戰。,不加入便会观战。,試合を観戦してみませんか。,"밖으로 유지, 당신은 일치를 볼 수 있습니다."
+Steam,Steam,蒸氣,蒸气,スチーム,제품정보
+Steam is not answering — {{why}},Steam is not answering — {{why}},Steam沒有回答... {{why}},Steam没有回答... {{why}},蒸気は反応しません。 {{why}},Steam은 응답하지 않습니다. — {{why}}
+Stop server,Stop server,停止服務器,停止服务器,サーバの停止,서버 중지
+Stop your server? Everyone on it is disconnected.,Stop your server? Everyone on it is disconnected.,停止你的服務器?,停止你的服务器?,サーバーを停止しますか? 誰が接続されていないか。,서버 중지? 모두 연결됩니다.
+Store the current mapping in the chosen profile.,Store the current mapping in the chosen profile.,把目前的按鍵設定存入所選的設定檔。,把目前的按键设定存入所选的设定档。,選択したプロファイルに現在のマッピングを保存します。,선택된 프로필에서 현재 맵핑을 저장합니다.
+Store the current mapping under a new name.,Store the current mapping under a new name.,以新名稱存儲當前映射 。,以新名称存储当前映射 。,現在のマッピングを新しい名前で保存します。,새 이름으로 현재 매핑을 저장합니다.
+Striker,Striker,擊球手,击球手,ストライカー,스트라이크
+Survival,Survival,生存,生存,サバイバル,"Survival, 인도"
+Synchronising players…,Synchronising players…,正在同步各玩家…,正在同步各玩家…,シンクロナイズプレイヤー...,동기화 플레이어 ...
+Take everyone to character select. No one needs to be ready. Rules can be changed there.,Take everyone to character select. No one needs to be ready. Rules can be changed there.,帶領所有人進入選擇角色畫面，不必等待準備。規則可在該畫面更改。,带领所有人进入选择角色画面，不必等待准备。规则可在该画面更改。,誰もがキャラクターを選ぶようにしましょう。誰も準備する必要はありません。規則はそこに変更することができます。,문자 선택에 모든 것을 가져 가라. 준비가 필요 없습니다. 규칙은 거기에 변경 될 수 있습니다.
+Take this seat and pick a character.,Take this seat and pick a character.,坐下並選擇角色。,坐下并选择角色。,座席を取り、キャラクターを選びます。,이 좌석을 가지고 문자를 선택합니다.
+taken,taken,已使用,已使用,ふりがな,뚱 베어
+Tap a button to pick it up.,Tap a button to pick it up.,點一下任何按鈕來選取它。,点一下任何按钮来选取它。,ボタンをタップすると、選択できます。,버튼을 눌러 픽업합니다.
+Target score,Target score,目標分數,目标分数,ターゲットスコア,대상 점수
+Team,Team,隊伍,队伍,チーム,팀
+Test TURN,Test TURN,測試 TURN,测试 TURN,TURNをテストして下さい,시험 TURN
+Testing the TURN server…,Testing the TURN server…,正在測試 TURN 伺服器…,正在测试 TURN 伺服器…,TURN サーバーのテスト,TURN 서버 테스트 ...
+That does not look like a server address.,That does not look like a server address.,這不像伺服器地址。,这不像伺服器地址。,サーバアドレスのように見えません。,서버 주소는 보이지 않습니다.
+That invite is from another version of the game. Both of you need the same version: reload the page.,That invite is from another version of the game. Both of you need the same version: reload the page.,邀請來自另一個遊戲版本。雙方必須使用相同版本，請重新載入頁面。,邀请来自另一个游戏版本。双方必须使用相同版本，请重新载入页面。,その招待は、ゲームの別のバージョンからあります。 両方とも同じバージョンが必要です:ページをリロードします。,그 초대는 게임의 또 다른 버전에서. 둘 다 같은 버전을 필요로: 페이지를 다시로드.
+That is not a complete code. Copy the whole of it and try again.,That is not a complete code. Copy the whole of it and try again.,代碼不完整。請複製全部內容再試。,代码不完整。请复制全部内容再试。,それは完全なコードではありません。その全体をコピーし、もう一度試してください。,그것은 완벽한 코드가 아닙니다. 전체를 복사하고 다시 시도하십시오.
+That password was not accepted.,That password was not accepted.,密碼不正確。,密码不正确。,パスワードは受け付けていません。,그 비밀번호는 허용되지 않았습니다.
+That password was not accepted. Try again:,That password was not accepted. Try again:,密碼不正確，請再試一次：,密码不正确，请再试一次：,パスワードは受け付けていません。もう一度お試しください。,그 암호는 허용되지 않았습니다. 다시 시도:
+That reply does not match any open invite. Send a new invite and use the reply to that one.,That reply does not match any open invite. Send a new invite and use the reply to that one.,回覆碼與現有邀請不符。請傳送新的邀請，再使用該邀請的回覆碼。,回覆码与现有邀请不符。请传送新的邀请，再使用该邀请的回覆码。,その返信は、オープン招待と一致しません。新しい招待状を送って、その人に返信を使用してください。,"즉, 대답은 어떤 열린 초대도 일치하지 않습니다. 새로운 초대를 보내고 그 것에 대한 대답을 사용합니다."
+That room has closed.,That room has closed.,房間已關閉。,房间已关闭。,その部屋は閉じました。,그 방은 닫혔습니다.
+That room is changing hands. Try again in a moment.,That room is changing hands. Try again in a moment.,該房間正在更換房主，請稍後再試。,该房间正在更换房主，请稍后再试。,その部屋は手が変わってきます。一瞬でもう一度お試しください。,그 방은 손을 바꾸고 있습니다. 순간에 다시 시도하십시오.
+That room is full.,That room is full.,房間已滿。,房间已满。,その部屋は満室です。,그 방이 가득합니다.
+That room is gone.,That room is gone.,▁那間房不見了,▁那间房不见了,その部屋がなくなってしまいました。,그 방이 사라집니다.
+That room’s host did not answer. They may have just left.,That room’s host did not answer. They may have just left.,房主沒有回應，可能剛剛離開。,房主没有回应，可能刚刚离开。,その部屋のホストは答えませんでした。彼らはただ残っているかもしれません。,그 방의 주인은 대답하지 않았다. 그들은 그냥 왼쪽이있을 수 있습니다.
+That room’s host is not answering — it may have closed.,That room’s host is not answering — it may have closed.,▁該會議室的東道主沒有回答——它可能已經關閉。,▁该会议室的东道主没有回答——它可能已经关闭。,その部屋のホストは答えていない - それは閉鎖している可能性があります。,그 방의 주인은 대답하지 않습니다. - 닫힐 수 있습니다.
+That server is not set up to list rooms.,That server is not set up to list rooms.,服務器不是為列表室而設的.,服务器不是为列表室而设的.,リストルームにサーバーが設定されていない。,서버는 목록 방에 설치되지 않습니다.
+"The browser does not let the game read the clipboard. Allow it, or press Ctrl+V.","The browser does not let the game read the clipboard. Allow it, or press Ctrl+V.",瀏覽器不准遊戲讀取剪貼簿。請允許讀取，或按 Ctrl+V。,浏览器不准游戏读取剪贴簿。请允许读取，或按 Ctrl+V。,ブラウザは、ゲームがクリップボードを読み込まないようにします。それを許可するか、Ctrl + Vを押します。,브라우저는 클립보드를 읽지 못합니다. 허용하거나 Ctrl+V를 누릅니다.
+"The connection to the host was lost, and you are out of the room.","The connection to the host was lost, and you are out of the room.",與房主的連線中斷，你已離開房間。,与房主的连线中断，你已离开房间。,ホストへの接続が失われ、部屋から外れていました。,해당 이용 후기에 달린 코멘트가 없습니다.
+The directory’s address. It only holds your room’s address — no game traffic goes through it.,The directory’s address. It only holds your room’s address — no game traffic goes through it.,"▁該目錄的地址。▁它只保留您房間的地址, 游戲流量不會通過它 。","▁该目录的地址。▁它只保留您房间的地址, 游戏流量不会通过它 。",ディレクトリのアドレス。部屋のアドレスのみを保持します。ゲームのトラフィックはそれを通過しません。,디렉토리의 주소. 그것은 단지 방의 주소를 보유 — 게임 트래픽이 그것을 통해 간다.
+The host closed the room.,The host closed the room.,房主已關閉房間。,房主已关闭房间。,ホストは部屋を閉じました。,해당 이용 후기에 달린 코멘트가 없습니다.
+The host decides what happens next.,The host decides what happens next.,由房主決定接下來要做什麼。,由房主决定接下来要做什么。,ホストは、次に何が起こるかを決定します。,호스트는 다음에 무슨 일이 일어나는지 결정합니다.
+The host ended the match.,The host ended the match.,房主結束了對戰。,房主结束了对战。,ホストはマッチを終わらせました。,호스트는 일치를 종료한다.
+The host has muted you.,The host has muted you.,房主已把你靜音。,房主已把你静音。,ホストはあなたをミュートしました。,호스트는 당신을 돌봐.
+The host has turned voice chat off for this room.,The host has turned voice chat off for this room.,房主已關閉此房間的語音通話。,房主已关闭此房间的语音通话。,ホストは、この部屋にボイスチャットをオフにしました。,호스트는이 방에서 음성 채팅을 설정했습니다.
+The host left — back to the waiting room.,The host left — back to the waiting room.,房主已離開，返回等候室。,房主已离开，返回等候室。,左のホスト — 待合室に戻る。,호스트 왼쪽 — 대기실로 돌아갑니다.
+The host lost connection — the match has ended.,The host lost connection — the match has ended.,房主連線中斷，對戰已結束。,房主连线中断，对战已结束。,ホストが接続を失った — マッチは終了しました。,호스트의 손실된 연결 — 일치가 종료되었습니다.
+The last player to get ready takes the empty side.,The last player to get ready takes the empty side.,最後一個準備好的玩家取空側.,最后一个准备好的玩家取空侧.,準備が整う最後のプレーヤーは空の側を取ります。,준비하는 마지막 선수는 빈 쪽을 걸립니다.
+The match goes on behind this menu.,The match goes on behind this menu.,選單開啟期間，對戰仍會繼續。,选单开启期间，对战仍会继续。,マッチは、このメニューの後ろに行きます。,이 메뉴 뒤에 경기가 간다.
+The microphone could not be opened.,The microphone could not be opened.,無法開啟麥克風。,无法开启麦克风。,マイクは開けません。,마이크가 열릴 수 없습니다.
+The name other players see. Press %confirm% to type.,The name other players see. Press %confirm% to type.,其他玩家看到的名稱。按 %confirm% 輸入。,其他玩家看到的名称。按 %confirm% 输入。,他のプレイヤーの名前が表示されます。 プレス %confirm% タイプに。,다른 플레이어가 볼 수 있습니다. Press %confirm% 유형에.
+"The other player’s network seems to block connections between players. They can try another network, or one of you can set a TURN server. Set one now?","The other player’s network seems to block connections between players. They can try another network, or one of you can set a TURN server. Set one now?",對方的網路似乎擋住了玩家之間的連線。對方可以換一個網路，或由其中一方設定 TURN 伺服器。現在設定？,对方的网路似乎挡住了玩家之间的连线。对方可以换一个网路，或由其中一方设定 TURN 伺服器。现在设定？,他のプレイヤーのネットワークは、プレイヤー同士の接続をブロックしているようです。別のネットワークを試したり、TURNサーバーを設定したりすることができます。今すぐ設定してください。,"다른 플레이어의 네트워크는 플레이어간에 연결을 차단하는 것 같다. 그들은 다른 네트워크를 시도 할 수 있습니다, 또는 당신이 TURN 서버를 설정할 수 있습니다. 이제 하나를 설정?"
+The pad is live. Turn this off to keep editing.,The pad is live. Turn this off to keep editing.,手把現在是真的可按。關掉試用模式便可繼續編輯。,手把现在是真的可按。关掉试用模式便可继续编辑。,パッドはライブです。これをオフにして編集を続けます。,패드는 라이브입니다. 편집을 계속하려면이 꺼집니다.
+The room is full.,The room is full.,房間已滿。,房间已满。,お部屋は満室です。,방이 가득합니다.
+"The room list server is not answering, so new players cannot come in. Everyone here plays on.","The room list server is not answering, so new players cannot come in. Everyone here plays on.",房間列表伺服器沒有回應，新玩家暫時無法進入。房內的人可以繼續玩。,房间列表伺服器没有回应，新玩家暂时无法进入。房内的人可以继续玩。,ルームリストサーバが応答しないので、新しいプレイヤーは来ません。ここでプレイしている人全員がいます。,"룸 목록 서버는 응답하지 않습니다, 그래서 새로운 선수는 올 수 없습니다. 모두 여기에 재생합니다."
+The server address must start with ws:// or wss://.,The server address must start with ws:// or wss://.,服務器地址必須從ws://或wss://開始.,服务器地址必须从ws://或wss://开始.,サーバアドレスは ws:// または ws:// から始まる必要があります。,서버 주소는 ws:// 또는 wss://로 시작해야 합니다.
+"The server runs on this machine, so the room ends when you leave.","The server runs on this machine, so the room ends when you leave.","服務器運行在這台機器上,所以離開後房間就結束.","服务器运行在这台机器上,所以离开后房间就结束.",サーバは、このマシン上で動作するので、退去時に部屋が終了します。,"서버는이 기계에 실행, 그래서 방은 당신이 떠날 때 끝."
+"The server that lists rooms, and a TURN server for networks that block direct connections.","The server that lists rooms, and a TURN server for networks that block direct connections.",設定房間列表伺服器，以及供受阻網路使用的 TURN 伺服器。,设定房间列表伺服器，以及供受阻网路使用的 TURN 伺服器。,直接接続をブロックするネットワーク用の TURN サーバと、部屋をリストするサーバです。,서버는 객실과 TURN 서버를 나열하여 직접 연결을 차단합니다.
+The server that lists rooms. Leave it as it is unless someone gave you another.,The server that lists rooms. Leave it as it is unless someone gave you another.,列出房間的服務器 保持原樣▁除非有人給你另一個,列出房间的服务器 保持原样▁除非有人给你另一个,部屋をリストするサーバー。誰かがあなたに別のを与えない限り、それを残す。,객실 목록 서버. 누군가가 다른 것을 준하지 않는 한 그대로 둡니다.
+The shape of the game window. Drag the window itself and it snaps to the nearest of these.,The shape of the game window. Drag the window itself and it snaps to the nearest of these.,遊戲視窗的形狀。直接拖拉視窗，也會自動貼到最接近的一個。,游戏视窗的形状。直接拖拉视窗，也会自动贴到最接近的一个。,ゲームウィンドウの形状。ウィンドウ自体をドラッグし、これらを最も近いところにスナップします。,게임 창의 모양. 창 자체를 드래그하고이의 가장 가까운 스냅.
+The tuner is setting this — turn Auto off to choose it yourself,The tuner is setting this — turn Auto off to choose it yourself,目前自動調整，關閉「自動」便可自行選擇,目前自动调整，关闭「自动」便可自行选择,チューナーはこれを設定しています — オートオフをオンにして自分で選択します,튜너는 이것을 설정한다 — 자동을 끄는 것은 스스로를 선택
+"The TURN server did not answer, or refused this username and password.","The TURN server did not answer, or refused this username and password.",TURN 伺服器沒有回應，或不接受此使用者名稱和密碼。,TURN 伺服器没有回应，或不接受此使用者名称和密码。,TURN サーバーは、このユーザ名とパスワードの応答や拒否を行わなかった。,"TURN 서버는 응답하지 않았거나, 이 사용자 이름과 암호를 거부했습니다."
+The TURN server works.,The TURN server works.,TURN 伺服器運作正常。,TURN 伺服器运作正常。,TURNサーバは動作します。,TURN 서버가 작동합니다.
+There is no one else to hand the room to.,There is no one else to hand the room to.,▁沒有人可以把房間交給別人。,▁没有人可以把房间交给别人。,お部屋を手渡すのは他にありません。,방을 손에 넣는 것은 아무도 없습니다.
+There is no one else to kick.,There is no one else to kick.,沒有其他人可以踢出。,没有其他人可以踢出。,キックはもう一つありません。,킥에는 아무도 없습니다.
+There is no server to browse.,There is no server to browse.,▁沒有服務器可以瀏覽 。,▁没有服务器可以浏览 。,閲覧するサーバはありません。,서버가 없습니다.
+There is no server to invite through.,There is no server to invite through.,▁沒有服務器可邀請通過 。,▁没有服务器可邀请通过 。,招待するサーバはありません。,을 통해 초대 할 서버가 없습니다.
+There is no such room. It may have closed.,There is no such room. It may have closed.,找不到這個房間，可能已經關閉。,找不到这个房间，可能已经关闭。,更衣室はございません。休館日もございます。,그런 방은 없습니다. 닫힐 수 있습니다.
+This connection cannot hand a room over.,This connection cannot hand a room over.,▁這種連接不能交出一個房間。,▁这种连接不能交出一个房间。,室内外での接続はできません。,이 연결은 방을 넘을 수 없습니다.
+This connection cannot run a match.,This connection cannot run a match.,▁此連接無法運行匹配 。,▁此连接无法运行匹配 。,この接続はマッチを実行できません。,이 연결은 일치를 실행할 수 없습니다.
+This copy of the game is not on your Steam account. Please buy it on Steam to play.,This copy of the game is not on your Steam account. Please buy it on Steam to play.,這份遊戲不在你的 Steam 帳戶內，請先在 Steam 購買才可以遊玩。,这份游戏不在你的 Steam 帐户内，请先在 Steam 购买才可以游玩。,こちらのゲームはSteamアカウントではございません。Steamでプレイしてください。,이 게임의 복사는 Steam 계정이 아닙니다. Steam에서 재생할 수 있습니다.
+This is a directory of rooms hosted elsewhere — use Host a game to open one.,This is a directory of rooms hosted elsewhere — use Host a game to open one.,▁這是一個其他托管房間的目錄——使用Host a game來打開一個.,▁这是一个其他托管房间的目录——使用Host a game来打开一个.,これは、他の場所でホストされている部屋のディレクトリです。1つのゲームを開くためにホストを使用します。,다른 곳에서 호스팅되는 객실의 디렉토리입니다. 호스트를 사용하여 게임을 엽니다.
+This machine runs the server and the room. Others connect to your address.,This machine runs the server and the room. Others connect to your address.,"▁這台機器運行服務器和房間,其他的連接到你的地址.","▁这台机器运行服务器和房间,其他的连接到你的地址.",このマシンは、サーバーと部屋を実行します。 他の人は、あなたのアドレスに接続します。,이 기계는 서버와 방을 실행합니다. 다른 사람은 당신의 주소에 연결합니다.
+This room has a password:,This room has a password:,這個房間設有密碼：,这个房间设有密码：,こちらのお部屋にはパスワードがあります。,이 객실은 암호가 있습니다 :
+This room is full.,This room is full.,房間已滿。,房间已满。,こちらのお部屋は満室です。,이 객실은 가득합니다.
+This room is no longer listed.,This room is no longer listed.,▁這個房間不再列出.,▁这个房间不再列出.,当館の客室は一部ございます。,이 객실은 더 이상 나열되지 않습니다.
+This room needs a password.,This room needs a password.,這個房間需要密碼。,这个房间需要密码。,パスワードが必要です。,이 객실은 비밀번호가 필요합니다.
+This room no longer exists.,This room no longer exists.,這個房間已不存在。,这个房间已不存在。,この部屋はもはや存在しません。,이 객실은 더 이상 존재하지 않습니다.
+Time limit,Time limit,時間限制,时间限制,制限時間,시간 제한
+To Character Select,To Character Select,前往選擇角色,前往选择角色,キャラクター選択へ,문자 선택
+"To hand the room to somebody, end the match first.","To hand the room to somebody, end the match first.",如要把房間交給其他人，請先結束對戰。,如要把房间交给其他人，请先结束对战。,誰かに部屋を渡すには、まず試合を終了します。,누군가에게 방을 넣기 위해 먼저 경기를 종료하십시오.
+"Too many wrong passwords. Wait ten minutes, then try again.","Too many wrong passwords. Wait ten minutes, then try again.",密碼錯誤次數過多。請等十分鐘後再試。,密码错误次数过多。请等十分钟后再试。,間違ったパスワードが多すぎます。10分待ってから、もう一度お試しください。,"너무 많은 잘못된 암호. 10 분 대기, 그때 다시 시도."
+Trickster,Trickster,騙子,骗子,トリックスター,팟캐스트
+Try it,Try it,試用模式,试用模式,試してみる,더 보기
+TURN server,TURN server,TURN 伺服器,TURN 伺服器,TURN サーバー,TURN 서버
+"Typed once, never saved. It keeps strangers out; it is not security.","Typed once, never saved. It keeps strangers out; it is not security.",只輸入一次，不會儲存。可以擋住陌生人，但不是保安措施。,只输入一次，不会储存。可以挡住陌生人，但不是保安措施。,一度、保存しないで下さい。それは見知らぬ人を維持します;それは保証ではないです。,"한 번 입력, 결코 저장되지 않습니다. 그것은 낯선 사람을 유지; 그것은 보안이 아닙니다."
+"Typed once, never saved. It keeps strangers out.","Typed once, never saved. It keeps strangers out.",只輸入一次，不會儲存。可以擋住陌生人。,只输入一次，不会储存。可以挡住陌生人。,一度、保存しないで下さい。それは見知らぬ人を維持します。,"한 번 입력, 결코 저장하지. 그것은 낯선 사람을 유지."
+typing,typing,輸入,输入,タイピング,뚱 베어
+Undo / Leave seat / Remove CPU,Undo / Leave seat / Remove CPU,復原 / 離座 / 移除電腦,复原 / 离座 / 移除电脑,Undo/シートを残して下さい/CPUを取除いて下さい,Undo / 시트 제거 / CPU 제거
+Up,Up,上,上,新着情報,뚱 베어
+Up/down speed,Up/down speed,上下調速,上下调速,アップ/ダウン速度,위/아래 속도
+used twice,used twice,重複使用,重复使用,2回使用,두 번 사용
+Username,Username,使用者名稱,使用者名称,ユーザ名,사용자 이름
+V-Sync,V-Sync,垂直同步,垂直同步,V-Syncの特長,V-Sync의
+Video,Video,畫面,画面,ビデオビデオ,(주)디지
+Virtual gamepad,Virtual gamepad,虛擬遊戲手把,虚拟游戏手把,バーチャルゲームパッド,가상 게임패드
+Visibility,Visibility,公開程度,公开程度,可視性,제품정보
+Voice chat is not available in this build.,Voice chat is not available in this build.,此版本不支援語音通話。,此版本不支援语音通话。,このビルドでは音声チャットは利用できません。,음성 채팅은이 빌드에서 사용할 수 없습니다.
+Void,Void,虛擬,虚拟,ヴォイド,Void의 특징
+"Volume of menu clicks, hits and scores.","Volume of menu clicks, hits and scores.",選單、擊球與得分等音效的音量。,选单、击球与得分等音效的音量。,メニューのボリュームは、クリック、ヒット、スコアをクリックします。,"메뉴의 볼륨 클릭, 조회 및 점수."
+Volume of the background music.,Volume of the background music.,背景音樂的音量。,背景音乐的音量。,背景音楽のボリューム。,배경 음악의 볼륨.
+Wait here. You go in as soon as they paste it.,Wait here. You go in as soon as they paste it.,在此等候。對方貼上後，你會自動進入房間。,在此等候。对方贴上后，你会自动进入房间。,お待ちください。お早めにご来店ください。,여기. 그들은 그것을 붙여 넣기 때문에 곧 이동합니다.
+Waiting,Waiting,等待中,等待中,待ち合わせ,뚱 베어
+Waiting for {{who}}…,Waiting for {{who}}…,正在等待 {{who}}…,正在等待 {{who}}…,待ち合わせ {{who}}…,대기 중 {{who}}…
+Waiting for players…,Waiting for players…,正在等待玩家…,正在等待玩家…,選手の待ち合わせ,선수를위한 대기 ...
+Waiting for the current match to end…,Waiting for the current match to end…,正在等待目前的對戰結束…,正在等待目前的对战结束…,現在のマッチが終わるのを待って...,마지막에 현재 일치를 기다리고 ...
+Waiting for the host to start…,Waiting for the host to start…,正在等待房主開始…,正在等待房主开始…,ホストが起動するのを待って...,호스트에 대한 대기 ...
+Waiting for the host…,Waiting for the host…,正在等待房主…,正在等待房主…,ホストを待っています…,호스트를 기다리는 중…
+Waiting for the next match,Waiting for the next match,等候下一場,等候下一场,次回の試合を待ってる,다음에 대한 기대
+Watching,Watching,觀戰中,观战中,ウォッチング,관련 기사
+Watching: {{who}},Watching: {{who}},觀戰：{{who}},观战：{{who}},監視: {{who}},시계: {{who}}
+What other players see in the room list. Press %confirm% to type.,What other players see in the room list. Press %confirm% to type.,其他玩家在房間列表看到的名稱。按 %confirm% 輸入。,其他玩家在房间列表看到的名称。按 %confirm% 输入。,他のプレイヤーが部屋のリストで見るもの。 プレス %confirm% タイプに。,다른 플레이어는 객실 목록에서 볼 수 있습니다. Press %confirm% 유형에.
+What other players see. Press %confirm% to type.,What other players see. Press %confirm% to type.,▁其他玩家看到的。▁按 %confirm% 鍵入。,▁其他玩家看到的。▁按 %confirm% 键入。,他のプレイヤーが見たこと。 プレス %confirm% タイプに。,다른 플레이어가 볼 수 있습니다. Press %confirm% 유형에.
+What this template is.,What this template is.,介紹這個範本。,介绍这个范本。,このテンプレートは何か。,이 템플릿은 무엇입니까?
+What you copied is not in the right format. Copy the whole text and paste again.,What you copied is not in the right format. Copy the whole text and paste again.,複製的內容格式不正確。請複製完整的文字，再貼上一次。,复制的内容格式不正确。请复制完整的文字，再贴上一次。,コピーしたのは正しいフォーマットではありません。テキスト全体をコピーし、再び貼り付けます。,복사한 것은 올바른 형식이 아닙니다. 전체 텍스트를 복사하고 다시 붙여 넣으십시오.
+"When a player drops off the network, the match stops this long for them to get back. After that it goes on without them.","When a player drops off the network, the match stops this long for them to get back. After that it goes on without them.",有玩家斷線時，對戰會暫停這段時間等對方回來。時間到了就繼續，不再等候。,有玩家断线时，对战会暂停这段时间等对方回来。时间到了就继续，不再等候。,プレイヤーがネットワークを落とすと、そのマッチは戻ってくるのに長く止まります。そのあとはそれらなしで行きます。,"플레이어가 네트워크를 떨어 뜨릴 때, 경기는 그(것)들을 위해 오래 멈춘다. 그 후에 그것은 그(것)들 없이 간다."
+Which monitor the game window opens on.,Which monitor the game window opens on.,遊戲視窗在哪一個螢幕開啟。,游戏视窗在哪一个荧幕开启。,ゲームウィンドウが開きます。,게임 창이 열리면 어느 쪽이든.
+"Which profile the buttons below act on. ""New profile…"" asks for a name.","Which profile the buttons below act on. ""New profile…"" asks for a name.","下方的按鈕是“▁新配置... ” , 需要名稱 。","下方的按钮是“▁新配置... ” , 需要名称 。",下のボタンをプロファイルする「新しいプロファイル...」は、名前を尋ねます。,"아래 버튼을 눌러주세요. ""New profile...""은 이름을 묻습니다."
+Which ruleset the match runs.,Which ruleset the match runs.,對戰使用的規則。,对战使用的规则。,マッチが実行するルールを設定します。,어떤 규칙은 경기가 실행됩니다.
+Which table the match is played on.,Which table the match is played on.,對戰使用的場地。,对战使用的场地。,マッチしたテーブルがどのテーブルで再生されます。,어떤 표는 일치합니다.
+White,White,白色,白色,ホワイト,백색 분말
+Who can find this room in the list.,Who can find this room in the list.,誰能在列表中找到這個房間。,谁能在列表中找到这个房间。,誰がこの部屋をリストに見つけることができます。,이 방을 목록에서 찾을 수 있습니다.
+"Who is here and how far away, voice chat, and leaving the room.","Who is here and how far away, voice chat, and leaving the room.",查看房間內的人、連線延遲及語音通話，或離開房間。,查看房间内的人、连线延迟及语音通话，或离开房间。,ここと遠く離れた場所、声のチャット、部屋を離れる人。,"여기와 얼마나 멀리, 목소리 채팅, 그리고 방을 떠나."
+Window {{w}}×{{h}},Window {{w}}×{{h}},視窗 {{w}}×{{h}},视窗 {{w}}×{{h}},ウィンドウ {{w}}×{{h}},(주) {{w}}×{{h}}
+Wine,Wine,葡萄酒紅,葡萄酒红,ワイン,이름 *
+"Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.","Works without the room list server. You and your friend send each other a code, by WhatsApp or any chat.",不需要房間列表伺服器。雙方以 WhatsApp 等通訊軟體互傳代碼即可連線。,不需要房间列表伺服器。双方以 WhatsApp 等通讯软体互传代码即可连线。,ルームリストサーバーなしで動作します。 あなたとあなたの友人は、WhatsAppまたは任意のチャットで、コードを送信します。,룸 목록 서버없이 작동합니다. 당신과 당신의 친구는 WhatsApp 또는 어떤 채팅에 의해 서로 코드를 보냅니다.
+Wrong password.,Wrong password.,密碼錯誤 。,密码错误 。,パスワードが間違っています。,잘못된 암호.
+Yellow,Yellow,黃色,黄色,イエロー,스트레이트
+Yes,Yes,是,是,はい,예
+you,you,你,你,お問い合わせ,이름 *
+You,You,你,你,お問い合わせ,이름 *
+You are the host now,You are the host now,你現在是房主,你现在是房主,ホストは今です,당신은 지금 호스트
+You can hear them,You can hear them,你聽得到對方,你听得到对方,聴くことができます,당신은 그들을들을 수 있습니다
+You can join this room.,You can join this room.,你可以加入這個房間。,你可以加入这个房间。,こちらのお部屋にご参加いただけます。,이 방에 가입 할 수 있습니다.
+You were out of contact for too long. The match went on without you.,You were out of contact for too long. The match went on without you.,你斷線太久，對戰已繼續進行。,你断线太久，对战已继续进行。,長すぎて連絡が切れました。試合は無かったです。,당신은 너무 길에 대한 접촉이있었습니다. 일치는 당신을하지 않고 갔다.
+You were removed from that room.,You were removed from that room.,你已被移出該房間。,你已被移出该房间。,その部屋から取り除かれました。,해당 방에서 제거되었습니다.
+You were removed from the room.,You were removed from the room.,你已被移出房間。,你已被移出房间。,お部屋から取り外されました。,방에서 제거되었습니다.
+You were removed from this room and cannot rejoin it.,You were removed from this room and cannot rejoin it.,"▁你被從這間屋子里帶走了,不能重新加入","▁你被从这间屋子里带走了,不能重新加入",こちらのお部屋から取り外され、ご退室できません。,이 방에서 제거하고 rejoin 할 수 없습니다.
+You will,You will,▁你會的,▁你会的,お問い合わせ,당신은
+Your microphone is off,Your microphone is off,你的麥克風已關閉,你的麦克风已关闭,マイクがオフ,마이크가 꺼집니다.
+Your microphone is on,Your microphone is on,你的麥克風已開啟,你的麦克风已开启,あなたのマイクは、,마이크가 켜져 있습니다.
+"Your network seems to block connections between players. Try another network, or a TURN server. Set one now?","Your network seems to block connections between players. Try another network, or a TURN server. Set one now?",你的網路似乎擋住了玩家之間的連線。請換一個網路，或使用 TURN 伺服器。現在設定？,你的网路似乎挡住了玩家之间的连线。请换一个网路，或使用 TURN 伺服器。现在设定？,あなたのネットワークは、プレイヤー間の接続をブロックするようです。 別のネットワーク、またはTURNサーバーを試してください。 今すぐ設定しますか?,네트워크는 플레이어 간의 연결을 차단합니다. 다른 네트워크 또는 TURN 서버를 시도하십시오. 이제 하나를 설정합니까?
+Your server is running for other players. Stop it — everyone on it is disconnected.,Your server is running for other players. Stop it — everyone on it is disconnected.,▁您的服務器正在運行給其他玩家。 停止它 。 —— 上面的每個人都被斷開 。,▁您的服务器正在运行给其他玩家。 停止它 。 —— 上面的每个人都被断开 。,サーバは他のプレイヤーのために実行されます。 停止します。 — 誰もが接続解除されます。,서버는 다른 플레이어를 위해 실행됩니다. 중지 - 모두는 분리됩니다.
+Your server is running.,Your server is running.,▁您的服務器正在運行 。,▁您的服务器正在运行 。,サーバが稼働しています。,서버가 실행됩니다.
+Your slot,Your slot,你的位置,你的位置,あなたのスロット,당신의 구멍
+"Your TURN server did not answer, or refused your username and password. Check its settings now?","Your TURN server did not answer, or refused your username and password. Check its settings now?",你的 TURN 伺服器沒有回應，或不接受你的帳號密碼。現在檢查設定？,你的 TURN 伺服器没有回应，或不接受你的帐号密码。现在检查设定？,TURNサーバーが応答しなかったり、ユーザー名とパスワードを拒否したりしました。設定は今チェックできますか?,"TURN 서버가 응답하지 않았거나, 사용자 이름과 암호를 거부했습니다. 설정을 지금 확인하십시오?"
+Hold to talk privately,Hold to talk privately,按住私下通話,按住私下通话,個人的に話すために保持する,자주 묻는 질문
+Send notification sound,Send notification sound,發送通知聲,发送通知声,通知音を送信する,알림 소리 보내기
+Voice channel: Everyone,Voice channel: Everyone,語音頻道：所有人,语音频道：所有人,音声チャンネル: みんな,음성 채널: 모두
+Voice channel: Team only,Voice channel: Team only,語音頻道：僅隊友,语音频道：仅队友,音声チャンネル: チームのみ,음성 채널: 팀 전용

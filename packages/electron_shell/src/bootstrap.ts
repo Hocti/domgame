@@ -140,7 +140,11 @@ export function createShellWindow(opts: ShellBootOptions, pageUrl: string | unde
 			sandbox: false,
 			// argv rather than ipc: the preload needs these before the page's first script runs,
 			// and it cannot read app.isPackaged itself.
-			additionalArguments: [`--dev-mode=${developerMode ? '1' : '0'}`, ...(opts.extraArguments ?? [])],
+			additionalArguments: [
+				`--dev-mode=${developerMode ? '1' : '0'}`,
+				`--system-language=${app.getPreferredSystemLanguages()[0] ?? ''}`,
+				...(opts.extraArguments ?? []),
+			],
 		},
 	});
 	// Before the page loads: the preload reads the first display snapshot synchronously.

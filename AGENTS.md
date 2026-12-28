@@ -248,6 +248,12 @@ These hold everywhere. Everything else is detail in the files above.
     versions ahead of published versions and skip any version already present on npm.
     A version bump prepares the next release. Follow rule 30 for npm publication.
 
+36. **Default to the primary system language on first launch in every Domgame game.**
+    Preserve a language the player chose. Hong Kong, Macau, Taiwan, and Traditional Chinese
+    use 正體中文. Mainland China, Singapore, and Simplified Chinese use 简体中文.
+    Japanese and Korean use 日本語 and 한국어. Every other language defaults to English.
+    Use the shared `i18n` resolver and obtain Electron's OS language through `platform_env`.
+
 ---
 
 ## Commands

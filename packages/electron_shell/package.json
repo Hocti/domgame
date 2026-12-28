@@ -1,6 +1,6 @@
 {
 	"name": "electron_shell",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"private": true,
 	"type": "commonjs",
 	"description": "Shared electron main-process + preload code for every electron shell",

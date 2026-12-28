@@ -70,29 +70,28 @@ describe('i18n', () => {
 	});
 
 	it('language names are never translated', () => {
-		expect(LOCALE_NAMES.tc).toBe('繁體中文');
+		expect(LOCALE_NAMES.tc).toBe('正體中文');
 		setLanguage('tc');
 		expect(LOCALE_NAMES.en).toBe('English');
 		setLanguage('en');
 	});
 
-	it('defaults to tc for any Chinese system locale, en otherwise', () => {
-		const nav = globalThis.navigator as { languages?: readonly string[] };
-		const original = nav.languages;
-		const set = (langs: string[]) => Object.defineProperty(nav, 'languages', { value: langs, configurable: true });
+	it.each([
+		['zh-TW', 'tc'], ['zh-HK', 'tc'], ['zh-MO', 'tc'], ['zh', 'tc'],
+		['zh-Hant-CN', 'tc'], ['zh-Hans-HK', 'sc'], ['zh-CN', 'sc'], ['zh-SG', 'sc'],
+		['ja-JP', 'ja'], ['ko-KR', 'ko'], ['de-DE', 'en'], ['en-US', 'en'],
+	] as const)('uses the system locale %s to choose %s', (locale, expected) => {
+		expect(detectDefaultLang(locale)).toBe(expected);
+	});
 
-		for (const tag of ['zh-TW', 'zh-HK', 'zh-CN', 'zh-Hant', 'zh-Hans', 'zh']) {
-			set([tag]);
-			expect(detectDefaultLang(), tag).toBe('tc');
+	it('uses only the primary browser preference when the shell does not supply one', () => {
+		const original = Object.getOwnPropertyDescriptor(navigator, 'languages');
+		try {
+			Object.defineProperty(navigator, 'languages', { value: ['fr-FR', 'zh-TW'], configurable: true });
+			expect(detectDefaultLang()).toBe('en');
+		} finally {
+			if (original) Object.defineProperty(navigator, 'languages', original);
+			else Reflect.deleteProperty(navigator, 'languages');
 		}
-		// A packaged Electron app carries only en-US.pak, so it puts en-US ahead of the system's own.
-		set(['en-US', 'zh-TW', 'zh']);
-		expect(detectDefaultLang()).toBe('tc');
-		for (const tag of ['en-US', 'ja-JP', 'de']) {
-			set([tag]);
-			expect(detectDefaultLang(), tag).toBe('en');
-		}
-
-		Object.defineProperty(nav, 'languages', { value: original, configurable: true });
 	});
 });

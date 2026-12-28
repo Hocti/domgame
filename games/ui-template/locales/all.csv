@@ -1,26 +1,26 @@
-key,en,tc
-Back,Back,返回
-Close,Close,關閉
-Confirm,Confirm,確認
-Controller,Controller,控制器
-Controls,Controls,操作
-Display,Display,顯示
-Display {{n}},Display {{n}},螢幕 {{n}}
-DLC,DLC,DLC
-Fullscreen,Fullscreen,全螢幕
-Language,Language,語言
-Max refresh,Max refresh,最高刷新率
-Not installed.,Not installed.,未安裝。
-Options,Options,選項
-Play,Play,遊玩
-press…,press…,按下…
-Quit,Quit,離開
-Reset to default,Reset to default,重設為預設值
-Resolution,Resolution,解析度
-Restart the game to apply the V-Sync change.,Restart the game to apply the V-Sync change.,重新啟動遊戲以套用垂直同步的變更。
-Screen,Screen,螢幕
-Settings,Settings,設定
-single player · domgameui,single player · domgameui,單人遊戲 · domgameui
-Start,Start,開始
-Start a match.,Start a match.,開始比賽。
-V-Sync,V-Sync,垂直同步
+key,en,tc,sc,ja,ko
+Back,Back,返回,返回,戻る,뒤로
+Close,Close,關閉,关闭,閉じる,닫기
+Confirm,Confirm,確認,确认,決定,확인
+Controller,Controller,控制器,控制器,コントローラー,(주)
+Controls,Controls,操作,操作,操作設定,조작 설정
+Display,Display,顯示,显示,画面,화면
+Display {{n}},Display {{n}},螢幕 {{n}},荧幕 {{n}},ディスプレイ {{n}},제품정보 {{n}}
+DLC,DLC,DLC,DLC,DLCの特長,DLC 인증서
+Fullscreen,Fullscreen,全螢幕,全荧幕,全画面,전체 화면
+Language,Language,語言,语言,言語,언어
+Max refresh,Max refresh,最高刷新率,最高刷新率,最高はリフレッシュします,최대 새로 고침
+Not installed.,Not installed.,未安裝。,未安装。,インストールされていない。,설치되지 않음.
+Options,Options,選項,选项,オプション,옵션
+Play,Play,遊玩,游玩,プレイ,플레이
+press…,press…,按下…,按下…,プレス,...을 눌러
+Quit,Quit,離開,离开,終了,종료
+Reset to default,Reset to default,重設為預設值,重设为预设值,デフォルトへのリセット,기본값으로 재설정
+Resolution,Resolution,解析度,解析度,ソリューション,(주)
+Restart the game to apply the V-Sync change.,Restart the game to apply the V-Sync change.,重新啟動遊戲以套用垂直同步的變更。,重新启动游戏以套用垂直同步的变更。,V-Sync変更を適用するために、ゲームを再起動します。,V-Sync 변경을 적용하려면 게임을 재시작합니다.
+Screen,Screen,螢幕,荧幕,画面,화면
+Settings,Settings,設定,设定,設定,설정
+single player · domgameui,single player · domgameui,單人遊戲 · domgameui,单人游戏 · domgameui,シングルプレイヤー・domgameui,싱글 플레이어 · domgameui
+Start,Start,開始,开始,スタート,시작
+Start a match.,Start a match.,開始比賽。,开始比赛。,マッチを始めて下さい。,경기를 시작합니다.
+V-Sync,V-Sync,垂直同步,垂直同步,V-Syncの特長,V-Sync의
