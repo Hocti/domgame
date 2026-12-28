@@ -10,17 +10,23 @@ package, under `<id>:settings:v1` — multiplay-template builds its keys from `G
 `settings` singleton — read `settings.get().audio.bgm`, write `settings.set({ audio: { bgm } })`
 (partial, deep-merged), react with `settings.watch(s => s.audio.bgm, cb)`.
 
-**Controller mappings live in two places, and both are needed.** A _named profile_ is a layout
-the player asked to keep: `ProfileMapping` (controlwrap) owns it, in its own localStorage key
-(`storageKey('profiles:v2')`). The _live_ mapping — what a seat is bound to right now, after any rebind —
-is `settings.controls.mappings`, written by `saveMapping()` and put back at boot by
-`applySavedMappings()` (both in `src/input.ts`, called in that order after `applyLastProfiles()`,
-because a rebind is the newer word on top of whatever profile is loaded). controlwrap itself
-persists nothing, so a rebind that is not saved here lasts only as long as the page.
+**Control profiles name local players.** In Tank, Settings › Controls shows the active profile
+above each keyboard seat's or gamepad's bindings. Save records the current mapping, Load restores
+a recorded mapping, Save as creates a profile, and Rename updates its display name. Live edits
+persist as a draft until saved or replaced by loading a profile. Load lists only available
+keyboard profiles for that seat. Gamepads can share a profile. Legacy seat names and mappings
+are migrated when the device is first available. See `games/tanks/game/src/input.ts`.
 
 **V-sync is not in the store at all** — the electron main process owns it (see Display / window
 control above).
 See [packages/settings_store/README.md](../../packages/settings_store/README.md).
+
+### Tabs and viewport screens
+
+Tabs share a baseline, show one selected tab, and give keyboard or controller selection its own
+focus cue. Set `static viewport = true` on a `DguScreen` that needs the whole host container.
+UIMaster restores the regular aspect ratio when navigating away. Room directories should opt in,
+keep an inset on every edge, and put the list inside a gamepad-scrollable container.
 
 ### Localisation
 
@@ -31,7 +37,7 @@ and a language switch re-renders live.
 **Every game owns its own catalog**: `<game>/locales/all.csv` → `<game>/src/generated/resources.ts`,
 which that game passes to `initI18n()`. One game's strings never reach another's bundle. The `i18n`
 package holds only the runtime and the toolchain; the shared part is the _language list_
-(`packages/i18n/i18n.config.json`). After changing any UI string run **`pnpm i18n:sync`**
+(`packages/i18n/i18n.config.json`). When the owner asks to sync UI strings, run **`pnpm i18n:sync`**
 (add `--game ui-template` for one game) and review its `locales/all.csv` — see
 [packages/i18n/README.md](../../packages/i18n/README.md) for the workflow and its gotchas.
 

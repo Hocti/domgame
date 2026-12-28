@@ -54,7 +54,7 @@ depends on it.
 
 ## Before touching UI
 
-Buttons are **glyphs**, never strings. Text goes through `t()`, then `pnpm i18n:sync`. Settings
+Buttons are **glyphs**, never strings. Text goes through `t()`. Run `pnpm i18n:sync` only when asked. Settings
 are read/written through the `settings` singleton, not localStorage.
 → [../docs/agent/ui-and-i18n.md](../docs/agent/ui-and-i18n.md)
 
@@ -222,7 +222,7 @@ the library what a `NetSource` is.
 - **`info` held toggles your microphone**, without opening anything. The gesture is read from the
   raw system channel in the frame loop, _not_ from `captureInput` — a UI tap fires on key-down, so
   a tap-driven reading would flash the panel open at the start of every hold.
-- **Tab opens it too**, except on a screen of tabs (`tabOpensPanel`). So Tab is a reserved key
+- **Tab taps toggle it, and holds show it until release**, except on a screen of tabs (`tabOpensPanel`). So Tab is a reserved key
   (`initInput`'s `reservedKeys`): no player's mapping may use it, and no game ships one that does.
 - **Leaving a room always asks there** (`askToLeaveRoom`): a host with company chooses a successor or
   closes the room. No screen calls `leaveRoom()` itself.

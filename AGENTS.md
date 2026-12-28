@@ -178,9 +178,9 @@ These hold everywhere. Everything else is detail in the files above.
     (`isMobileDevice()`): it has no P2+, so it offers one seat that every controller on it drives,
     on the same screen as everyone else. Its Controls settings start with the keyboard and every
     gamepad after the first folded away. **Online, a player is shown as `<machine>-<player>`**:
-    the machine's online name, a dash, then that player's seat name (rule 28) — "PCA-Keyboard1",
-    "PCA-Peter", "PCB-Gamepad1". Pong: `net/seats.ts`; tanks: `net/online.ts` + `JoinScreen` +
-    Settings › Player names.
+    the machine's online name, a dash, then that player's seat name (rule 28) — "PCA-keyboard-1",
+    "PCA-Peter", "PCB-gamepad-1". Pong: `net/seats.ts`; tanks: `net/online.ts` + `JoinScreen` +
+    Settings › Controls.
 27. **Rollback and UDP are two independent switches; the delay is automatic unless the host sets
     it.** (owner, 2026-12-14) A game's online room offers both to the host. Under any setting, every
     input row also travels the **reliable** channel (`MatchSession.sendReliable`): datagrams are
@@ -188,15 +188,12 @@ These hold everywhere. Everything else is detail in the files above.
     replaces the prediction, and rollback re-simulates from it. `MatchSession` turns the auto
     delay on by default (`autoTuning`); with prediction off, the auto delay covers the whole
     link by itself. → [libs/netkit/netplay/AGENTS.md](libs/netkit/netplay/AGENTS.md)
-28. **A local player's name belongs to their controller seat, not to a join position.** (owner,
-    2026-12-15) A machine has up to eight seats: **K1–K4**, the keyboard seats in use (as many as
-    the keyboard player count), and **G1–G4**, the pads connected, in connection order. Each seat
-    is called `Keyboard1`… / `Gamepad1`… until its player renames it. A Player names setting lists
-    only the seats that exist right now — two keyboard seats and one pad show K1, K2, G1 — and
-    stores each name under its seat. There is no fixed P1–P4 to name: P1, P2… is only *who pressed
-    confirm first in this match* (rule 26). This is the domgameui local-multiplayer convention for
-    every game; the code is controlwrap's `localSeats()` / `localSeatOf()` (`code`, `defaultName`,
-    and a fixed storage `slot`). Tanks: `screens/labels.ts` + `PlayerNamesPanel`.
+28. **A local player's name is the name of their active control profile.** A profile stores the
+    player's keyboard or gamepad bindings and is selected, saved, loaded, or renamed at the top
+    of that device's settings. Default names are `keyboard-1`, `keyboard-2`, `gamepad-1`, etc.
+    Show the gamepad model alongside its profile (e.g. `John-8BitDo`). Keyboard seats in use must
+    have distinct profiles. Gamepads can share one. P1, P2, and so on still reflect match join
+    order. Tank is the reference implementation. → [UI and i18n](docs/agent/ui-and-i18n.md)
 29. **Every doc written for the owner is Traditional Chinese HTML that an ADHD reader finishes.**
     (owner, 2026-12-16) Assume the reader leaves the moment it gets dull. Conclusion first, cut
     hard, one screen per section, and give every section its own hook: something to click, a
@@ -215,7 +212,9 @@ These hold everywhere. Everything else is detail in the files above.
     per-player setup before a match (no character, no colour, no loadout), a player who sat down is
     ready: one press joins, and Start may begin as soon as somebody has. Confirm-then-ready is only
     for a selection screen, where "ready" means "I have finished choosing". Any button that means
-    join on that device joins: the game's own (fire) and the pad's confirm alike. Tanks:
+    join on that device joins: the game's own (fire) and the pad's confirm alike. In Tank versus, a player
+    joins, chooses a colour, and confirms. Hosts may start immediately during the countdown, and
+    any seated player may cancel it by becoming unready. Tanks:
     `screens/JoinScreen.ts`, `joinRoster.ts`.
 32. **The match rules open over the join screen, never a screen before it.** (owner, 2026-12-18)
     Whoever may change them (anyone on the couch, an online room's host) opens them as an overlay at
@@ -241,6 +240,13 @@ These hold everywhere. Everything else is detail in the files above.
     play and network readiness. Shared assets survive until their last owner leaves, permanent
     assets for the session. Design for large worlds: bound concurrent work and keep a region
     change local to its requirements. See [runtime assets](docs/agent/assets.md).
+
+35. **Every session that changes a versioned package increments its patch version once.**
+    Update the affected `package.json` manifests by `0.0.1` before committing. For packages
+    already published to npm, compare the installable payload with the latest published
+    release and include every package that has changed without a version bump. Keep local
+    versions ahead of published versions and skip any version already present on npm.
+    A version bump prepares the next release. Follow rule 30 for npm publication.
 
 ---
 

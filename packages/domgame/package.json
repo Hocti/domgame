@@ -1,6 +1,6 @@
 {
 	"name": "@hocti/domgame",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"description": "The domgame framework as one install: gamepad-first DOM UI, input, rollback netcode, web/PWA and Electron+Steam shells, and the CLI that creates, runs and builds a game",
 	"license": "MIT",
