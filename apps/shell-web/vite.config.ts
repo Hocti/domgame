@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
@@ -17,6 +18,7 @@ import { gameIdentity } from '@mono/configs/gameIdentity';
 // The game may live anywhere the workspace can see it, including a private game that is its
 // own mono repo (games/<game>/<package>) and gitignored by this repo.
 const game = resolveGame();
+const { version } = JSON.parse(readFileSync(path.join(game.dir, 'package.json'), 'utf8'));
 console.log(`[shell-web] GAME=${game.name}`);
 
 // The game's own name, colours and icons — this shell names no game (@mono/configs/gameResolve
@@ -34,6 +36,7 @@ const sizeReport = !!process.env.SIZE_REPORT;
 const cdn = cdnModules(game.dir);
 
 export default defineConfig({
+	define: { __PWA_VERSION__: JSON.stringify(version ?? '') },
 	resolve: { alias: { game: game.entry } },
 	// Vite's own hashed output moves out of `assets/`, which belongs entirely to the game's
 	// runtime asset tree below. Otherwise the two share a directory and the generated files.txt
@@ -59,9 +62,21 @@ export default defineConfig({
 		// The mounted game's own assets/ tree + its generated files.txt. The game reads that
 		// manifest through platform_env's openAssetDir() — see docs/agent/assets.md.
 		assetsDir(game.assetsDir),
+		{
+			name: 'game-version',
+			apply: 'build',
+			generateBundle() {
+				this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) });
+			},
+		},
 		VitePWA({
 			registerType: 'autoUpdate',
-			workbox: { manifestTransforms: [cdn.precache] },
+			workbox: {
+				// Keep the index, level data and icons in the same revision as the code.
+				// The version probe must always reach the network.
+				globPatterns: ['**/*.{js,css,html}', 'assets/files.txt', 'assets/**/*.{csv,json,svg}'],
+				manifestTransforms: [cdn.precache],
+			},
 			manifest: {
 				name: identity.title,
 				short_name: identity.shortName,
