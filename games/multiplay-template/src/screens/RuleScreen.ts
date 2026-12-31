@@ -131,17 +131,15 @@ export class RuleScreen extends AnimScreen {
 						options=${asOptions(VENUE_NAMES)}
 						value=${t(venueByColor(last.fieldColor).name)}
 					></app-select>
-					<div class="mt-3 flex flex-col gap-3">
-						<app-btn
-							help=${t2('Keep these rules and go to character select.')}
-							@callback=${this.toCharSelect}
-							>${t('To Character Select')} ▶</app-btn
-						>
-						<app-btn help=${t2('Back to the main menu.')} @callback=${() => nav.toMenu()}
-							>${t('Cancel')}</app-btn
-						>
-					</div>
 				</app-scroll>
+				<app-hori class="mt-2 block shrink-0">
+					<app-btn help=${t2('Keep these rules and go to character select.')} @callback=${this.toCharSelect}
+						>${t('To Character Select')} ▶</app-btn
+					>
+					<app-btn help=${t2('Back to the main menu.')} @callback=${() => nav.toMenu()}
+						>${t('Cancel')}</app-btn
+					>
+				</app-hori>
 			</div>
 		</div>`;
 	}

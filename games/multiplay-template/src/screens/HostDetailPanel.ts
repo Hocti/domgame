@@ -282,11 +282,11 @@ export class HostDetailPanel extends AnimPanel {
 					serverOnly
 						? ''
 						: html`${
-					/* Checkbox and field share one row: ticking it is what makes the field appear,
+									/* Checkbox and field share one row: ticking it is what makes the field appear,
 					  right beside the tick rather than as a separate row below it. Left/right
 					  crosses between the two while the row holds the cursor; up/down leaves the
 					  row for the next one, same as any other app-hori inside a vertical list. */ ''
-				}
+								}
 								<app-hori name="pwrow" .loopCursor=${false} class="block">
 									<app-check
 										name="usePw"
@@ -295,17 +295,17 @@ export class HostDetailPanel extends AnimPanel {
 										@callback=${() => this.requestUpdate()}
 									></app-check>
 									${
-						this.usePassword
-							? html`<app-textfield
-									name="pw"
-									placeholder=${t('Password')}
-									password
-									maxlength="32"
-									?lock=${busy}
-									help=${t2('Typed once, never saved. It keeps strangers out; it is not security.')}
-								></app-textfield>`
-							: ''
-					}
+										this.usePassword
+											? html`<app-textfield
+													name="pw"
+													placeholder=${t('Password')}
+													password
+													maxlength="32"
+													?lock=${busy}
+													help=${t2('Typed once, never saved. It keeps strangers out; it is not security.')}
+												></app-textfield>`
+											: ''
+									}
 								</app-hori>
 
 								<app-select
@@ -365,25 +365,24 @@ export class HostDetailPanel extends AnimPanel {
 							: t('Nobody is told about this room. Send your address to the players you want.')
 					}
 				</div>
-
-				<div class="mt-4 flex gap-3">
-					<app-btn
-						name="start"
-						?lock=${busy}
-						help=${
+			</app-scroll>
+			<app-hori class="mt-2 block shrink-0">
+				<app-btn
+					name="start"
+					?lock=${busy}
+					help=${
 							serverOnly
 								? t2('Start the server and leave it running for other players.')
 								: t2('Start the server, open the room, and wait for players.')
 						}
-						lockhelp=${t2('Starting the server…')}
-						@callback=${this.start}
-						>${busy ? t('Starting…') : serverOnly ? t('Start server') : t('Start hosting')}</app-btn
-					>
-					<app-btn ?lock=${busy} help=${t2('Back to the connection methods.')} @callback=${this.cancel}
-						>${t('Cancel')}</app-btn
-					>
-				</div>
-			</app-scroll>`;
+					lockhelp=${t2('Starting the server…')}
+					@callback=${this.start}
+					>${busy ? t('Starting…') : serverOnly ? t('Start server') : t('Start hosting')}</app-btn
+				>
+				<app-btn ?lock=${busy} help=${t2('Back to the connection methods.')} @callback=${this.cancel}
+					>${t('Cancel')}</app-btn
+				>
+			</app-hori>`;
 	}
 }
 register(HostDetailPanel);

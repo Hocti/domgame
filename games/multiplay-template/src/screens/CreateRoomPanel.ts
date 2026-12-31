@@ -227,19 +227,18 @@ export class CreateRoomPanel extends AnimPanel {
 					options=${LEVELS.map(levelLabel).join(',')}
 					value=${levelLabel(online.lastLevel || LEVELS[0])}
 				></app-select>
-
-				<div class="mt-3 flex gap-3">
-					<app-btn
-						name="create"
-						?lock=${busy}
-						help=${t2('Open the room and wait for players.')}
-						lockhelp=${t2('Creating the room…')}
-						@callback=${this.create}
-						>${busy ? t('Creating…') : t('Create')}</app-btn
-					>
-					<app-btn help=${t2('Back to the room list.')} @callback=${this.cancel}>${t('Cancel')}</app-btn>
-				</div>
-			</app-scroll>`;
+			</app-scroll>
+			<app-hori class="mt-2 block shrink-0">
+				<app-btn
+					name="create"
+					?lock=${busy}
+					help=${t2('Open the room and wait for players.')}
+					lockhelp=${t2('Creating the room…')}
+					@callback=${this.create}
+					>${busy ? t('Creating…') : t('Create')}</app-btn
+				>
+				<app-btn help=${t2('Back to the room list.')} @callback=${this.cancel}>${t('Cancel')}</app-btn>
+			</app-hori>`;
 	}
 }
 register(CreateRoomPanel);

@@ -259,19 +259,19 @@ export class RulesModal extends AnimPanel {
 								@advisorycursor=${(e: CustomEvent<{ value: string }>) => this.reportVote('wait', e)}
 							></app-radio>`
 				}
-				<div class="mt-3 flex flex-col gap-3">
-					<app-btn
-						?lock=${busy || !host}
-						help=${t2('Apply these rules to the match everyone is setting up.')}
-						lockhelp=${busy ? t2('Saving…') : t2('Only the host sets these.')}
-						@callback=${this.confirm}
-						>${busy ? t('Saving…') : t('Confirm')}</app-btn
-					>
-					<app-btn ?lock=${busy} help=${t2('Close, changing nothing.')} @callback=${() => void this.close()}
-						>${t('Cancel')}</app-btn
-					>
-				</div>
-			</app-scroll>`;
+			</app-scroll>
+			<app-hori class="mt-2 block shrink-0">
+				<app-btn
+					?lock=${busy || !host}
+					help=${t2('Apply these rules to the match everyone is setting up.')}
+					lockhelp=${busy ? t2('Saving…') : t2('Only the host sets these.')}
+					@callback=${this.confirm}
+					>${busy ? t('Saving…') : t('Confirm')}</app-btn
+				>
+				<app-btn ?lock=${busy} help=${t2('Close, changing nothing.')} @callback=${() => void this.close()}
+					>${t('Cancel')}</app-btn
+				>
+			</app-hori>`;
 	}
 }
 register(RulesModal);

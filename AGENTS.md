@@ -254,6 +254,12 @@ These hold everywhere. Everything else is detail in the files above.
     Japanese and Korean use 日本語 and 한국어. Every other language defaults to English.
     Use the shared `i18n` resolver and obtain Electron's OS language through `platform_env`.
 
+37. **Keep modal actions outside scroll views in every DomgameUI project.** Put Back, Close,
+    Cancel, Confirm, Save and equivalent final actions in a non-scrolling footer. Give the body
+    its own bounded scroll container, keep the footer visible on phones at either scroll extreme,
+    and make it reachable by gamepad from the body.
+    → [UI and i18n](docs/agent/ui-and-i18n.md)
+
 ---
 
 ## Commands

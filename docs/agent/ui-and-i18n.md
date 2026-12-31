@@ -28,6 +28,13 @@ focus cue. Set `static viewport = true` on a `DguScreen` that needs the whole ho
 UIMaster restores the regular aspect ratio when navigating away. Room directories should opt in,
 keep an inset on every edge, and put the list inside a gamepad-scrollable container.
 
+### Scrollable modals
+
+Use a bounded flex column for the modal, a `min-h-0` scroll body, and a non-shrinking footer
+as a sibling of the body. Keep Back, Cancel, Close, Confirm, Save and other terminal actions
+in the footer. A touch user must be able to use them from the top or bottom of the list.
+Use normal DomgameUI controls and preserve directional navigation between the body and footer.
+
 ### Localisation
 
 All user-facing text goes through `t()` / `t2()` from the game's own `src/i18n.ts`. The English
