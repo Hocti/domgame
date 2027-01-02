@@ -31,7 +31,7 @@ function describe(name, gameDir) {
 }
 
 /** @param {string} gameDir the mounted game's package directory — `resolveGame().dir` */
-export function cdnModules(gameDir) {
+export function cdnModules(gameDir, preload = true) {
 	/** @type {Map<string, ReturnType<typeof describe>>} */
 	const used = new Map();
 	const use = (name) => {
@@ -75,7 +75,7 @@ export function cdnModules(gameDir) {
 						integrity: Object.fromEntries(modules.map((m) => [m.url, m.integrity])),
 					};
 					return [
-						...modules.map((m) => ({
+						...(preload ? modules : []).map((m) => ({
 							tag: 'link',
 							attrs: { rel: 'modulepreload', crossorigin: true, href: m.url, integrity: m.integrity },
 							injectTo: 'head',

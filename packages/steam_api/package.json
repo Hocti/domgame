@@ -1,6 +1,6 @@
 {
 	"name": "steam_api",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"private": true,
 	"description": "Steamworks for Electron as plain JSON: one main-process module over steamworks-ffi-node, a never-throwing renderer view",
 	"type": "commonjs",

@@ -18,7 +18,7 @@ import { gameIdentity } from '@mono/configs/gameIdentity';
 // The game may live anywhere the workspace can see it, including a private game that is its
 // own mono repo (games/<game>/<package>) and gitignored by this repo.
 const game = resolveGame();
-const { version } = JSON.parse(readFileSync(path.join(game.dir, 'package.json'), 'utf8'));
+const { version, game: metadata } = JSON.parse(readFileSync(path.join(game.dir, 'package.json'), 'utf8'));
 console.log(`[shell-web] GAME=${game.name}`);
 
 // The game's own name, colours and icons — this shell names no game (@mono/configs/gameResolve
@@ -33,7 +33,11 @@ const icons = identity.icons ?? [
 // `pnpm shell … --report`. Its build needs source maps, which must never reach the dist/ that
 // gets deployed, so it has a folder of its own.
 const sizeReport = !!process.env.SIZE_REPORT;
-const cdn = cdnModules(game.dir);
+// Games with optional renderers can defer their chunks, CDN modules and art
+// until the first match that uses them. Keep the default offline install intact.
+const lazyAssets: string[] = metadata?.lazyAssets ?? [];
+const lazy = lazyAssets.length > 0;
+const cdn = cdnModules(game.dir, !lazy);
 
 export default defineConfig({
 	define: { __PWA_VERSION__: JSON.stringify(version ?? '') },
@@ -75,7 +79,23 @@ export default defineConfig({
 				// Keep the index, level data and icons in the same revision as the code.
 				// The version probe must always reach the network.
 				globPatterns: ['**/*.{js,css,html}', 'assets/files.txt', 'assets/**/*.{csv,json,svg}'],
-				manifestTransforms: [cdn.precache],
+				globIgnores: lazyAssets,
+				manifestTransforms: lazy ? [] : [cdn.precache],
+				runtimeCaching: lazy
+					? [
+							{
+								urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/.*\.mjs$/,
+								handler: 'CacheFirst',
+								options: { cacheName: 'cdn-modules' },
+							},
+							{
+								urlPattern: ({ url, sameOrigin }) =>
+									sameOrigin && /^\/(chunks|assets)\/.*\.(js|svg|json)$/.test(url.pathname),
+								handler: 'CacheFirst',
+								options: { cacheName: 'optional-' + game.name + '-' + version },
+							},
+						]
+					: [],
 			},
 			manifest: {
 				name: identity.title,

@@ -11,6 +11,8 @@
     "test": "node scripts/check-paths.mjs && node scripts/check-public.mjs && turbo run test",
     "check:paths": "node scripts/check-paths.mjs",
     "check:public": "node scripts/check-public.mjs",
+    "npm:versions": "node scripts/npm-release.mjs versions",
+    "npm:publish": "node scripts/npm-release.mjs publish",
     "publish:libs": "node scripts/publish-libs.mjs",
     "pack:domgame": "node scripts/pack-domgame.mjs",
     "lockfile:public": "node scripts/lockfile-public.mjs",
@@ -28,6 +30,7 @@
     "eslint": "^10.8.0",
     "happy-dom": "^20.11.1",
     "prettier": "^3.9.6",
+    "semver": "latest",
     "turbo": "latest",
     "typescript": "latest",
     "vitest": "^4.1.10"

@@ -10,6 +10,10 @@ import path from 'node:path';
 import {
 	initSteam,
 	shutdownSteam,
+	initSteamGamepads,
+	readSteamGamepads,
+	rumbleSteamGamepad,
+	writeSteamInputLayout,
 	querySteam,
 	cloudRead,
 	cloudWrite,
@@ -44,7 +48,7 @@ const debugLog = (...a: unknown[]): void => {
 /** SpaceWar — Valve's public test appid, used when STEAM_APP_ID is unset. */
 const DEFAULT_APP_ID = 480;
 
-export type SteamContext = SteamInitResult;
+export type SteamContext = SteamInitResult & { gamepads: boolean };
 
 /** The appid the SDK inits with: STEAM_APP_ID (process env or .env) → 480. */
 export function steamAppId(): number {
@@ -96,6 +100,21 @@ export function initSteamShell(appId: number = steamAppId()): SteamContext {
 	// (workshop queries today, P2P connections later) only arrive while that pump runs, so it
 	// has to outlive startup — and be stopped deliberately.
 	app.on('before-quit', shutdownSteam);
+
+	const gamepads = ctx.available && startSteamGamepads(ctx.appId);
+	if (gamepads) {
+		ipcMain.handle('steam:gamepads', () => readSteamGamepads());
+		ipcMain.handle('steam:gamepad-rumble', (_event, handle: unknown, ...args: unknown[]) => {
+			if (
+				typeof handle !== 'string' ||
+				args.length !== 4 ||
+				!args.every((arg) => typeof arg === 'number' && Number.isFinite(arg))
+			)
+				return 'preempted';
+			const [duration, delay, strong, weak] = args as number[];
+			return rumbleSteamGamepad(handle, duration, delay, strong, weak);
+		});
+	}
 
 	// One round trip per game start; the renderer sends what it has (DLC ids, achievement
 	// API names, its cloud save file) because the SDK can only answer about names it is given.
@@ -157,7 +176,19 @@ export function initSteamShell(appId: number = steamAppId()): SteamContext {
 			: Promise.reject(new Error('Invalid Steam message.'))
 	);
 
-	return ctx;
+	return { ...ctx, gamepads };
+}
+
+function startSteamGamepads(appId: number): boolean {
+	try {
+		const manifest = app.isPackaged
+			? path.join(process.resourcesPath, 'steam-input', 'manifest.vdf')
+			: writeSteamInputLayout(path.join(app.getPath('userData'), 'steam-input', String(appId)));
+		return initSteamGamepads(manifest);
+	} catch (error) {
+		debugLog('Steam Input layout unavailable:', error);
+		return false;
+	}
 }
 
 function sanitisePatch(raw: unknown): Record<string, string | null> {

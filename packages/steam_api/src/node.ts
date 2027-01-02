@@ -27,6 +27,7 @@
 // electron shells compile their own `electron/` folder with plain tsc and cannot pull a
 // workspace package's TypeScript source into that program.
 import { pickAvatarUrl } from './avatar';
+import { SteamGamepads, type SteamInput, type SteamInputSnapshot } from './gamepads';
 import { emptySnapshot } from './types';
 import type {
 	SteamAchievements,
@@ -84,6 +85,7 @@ type ItemInstallInfo = { folder: string; sizeOnDisk: bigint; timestamp: number }
  * that is the surface the netplay adapter will build on.
  */
 type SteamworksApi = {
+	input?: SteamInput;
 	init(options: { appId: number }): boolean;
 	shutdown(): void;
 	getStatus(): { initialized: boolean; appId: number; steamId: string };
@@ -209,6 +211,7 @@ type SteamworksModule = {
 //session state==================================================================
 
 let api: SteamworksApi | undefined;
+let gamepads: SteamGamepads | undefined;
 let appId = 0;
 let initError: string | undefined;
 let log: (...args: unknown[]) => void = () => {};
@@ -425,6 +428,8 @@ export function runSteamCallbacks(): void {
  * `before-quit`; skipping it leaks the loaded library and any open P2P connections.
  */
 export function shutdownSteam(): void {
+	safe(() => gamepads?.close(), undefined);
+	gamepads = undefined;
 	shutdownSteamNet();
 	stopCallbackPump();
 	const steam = api;
@@ -439,6 +444,33 @@ export function shutdownSteam(): void {
 
 export function isSteamReady(): boolean {
 	return !!api;
+}
+
+export { writeSteamInputLayout } from './inputLayout';
+export type { SteamInputSnapshot } from './gamepads';
+
+export function initSteamGamepads(manifestPath: string): boolean {
+	if (gamepads) return true;
+	try {
+		const input = api?.input;
+		if (!input) return false;
+		// A Steam depot may already declare its own manifest. Try the local override too.
+		if (!input.setInputActionManifestFilePath(manifestPath)) log('Steam Input did not accept the local manifest');
+		if (!input.init(true)) return false;
+		gamepads = new SteamGamepads(input);
+		return true;
+	} catch (error) {
+		log('Steam Input initialization failed:', error);
+		return false;
+	}
+}
+
+export function readSteamGamepads(): SteamInputSnapshot[] {
+	return safe(() => gamepads?.read() ?? [], []);
+}
+
+export function rumbleSteamGamepad(handle: string, duration: number, delay: number, strong: number, weak: number) {
+	return safe(() => gamepads?.play(handle, duration, delay, strong, weak), Promise.resolve('preempted' as const));
 }
 
 export function steamAppId(): number {

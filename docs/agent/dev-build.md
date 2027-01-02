@@ -169,6 +169,32 @@ package.json `version` before each deploy — online rooms are listed per versio
 ## npm Publishing
 
 ```bash
+npm run npm:versions
+npm run npm:publish -- --dry-run
+npm run npm:publish
+```
+
+`npm:versions` compares the workspace versions of packages already on public npm, including
+`@hocti/domgame`, with their `latest` tags. `npm:publish` submits every `AHEAD` package in one batch,
+in dependency order, and patch-bumps matching versions when the packed payload changed. The comparison ignores
+README and license files, source maps, and Vite's build timestamps. Local versions behind npm or
+already published under another tag are skipped. Prereleases are published under `next`.
+
+Each interactive publish run starts with `npm login --registry=https://registry.npmjs.org/`
+before preparing the release. The dry run builds, packs and validates the release plan without
+signing in or updating manifests. For a pending release, the publish command writes automatic
+bumps to `package.json`, packs the new versions and prompts for an npm authenticator code before
+uploading. Press Enter to use npm's interactive authentication. npm may ask again for later
+uploads. A failed upload skips its dependents and the batch continues with independent packages.
+After submission, the command checks public npm for up to five minutes and lists versions still
+awaiting availability. An incomplete batch exits with an error. Allow accepted uploads to finish
+processing and use `npm:versions` to check them before retrying. If publishing returns 404 for an
+existing package, check that the account has write access to that package. Automatic bumps remain
+in the working tree for retries.
+
+For a targeted library release with manually bumped versions:
+
+```bash
 pnpm publish:libs controlwrap netkit --check   # build, pack and check the tarballs; uploads nothing
 pnpm publish:libs controlwrap netkit           # the same, then upload (needs `npm login`)
 ```

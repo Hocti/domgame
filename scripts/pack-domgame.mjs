@@ -8,13 +8,16 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { listWorkspacePackages, repoRoot } from '../packages/configs/gameResolve.mjs';
+import { repoRoot } from '../packages/configs/gameResolve.mjs';
 import { TEMPLATE_ENTRIES, templateDir } from '../packages/domgame/src/create.mjs';
+import { isPublished, releaseWorkspace } from './publish-libs.mjs';
 
-const REGISTRY = 'https://registry.npmjs.org/';
+const previewDir = process.argv[2] === '--preview' && process.argv[3];
+if (process.argv.length > 2 && !previewDir) throw new Error('Usage: pnpm pack:domgame');
+if (previewDir) fs.mkdirSync(previewDir);
 const source = path.join(repoRoot, 'packages', 'domgame');
-const out = path.join(source, 'dist', 'package');
-const workspace = new Map(listWorkspacePackages().map((p) => [p.name, p]));
+const out = path.join(previewDir || path.join(source, 'dist'), 'package');
+const workspace = new Map(releaseWorkspace().map((p) => [p.name, p]));
 const readJSON = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJSON = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, '\t') + '\n');
 const run = (cmd, argv, opts) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
@@ -64,23 +67,17 @@ function publicExports(value, dir) {
 /** The file TypeScript reads for one export: its `types`, or the source file itself. */
 const typesOf = (value) => (typeof value === 'string' ? value : (value.types ?? (value.import && typesOf(value.import)) ?? value.default));
 
-async function isPublished(name, version) {
-	const res = await fetch(`${REGISTRY}${name.replace('/', '%2f')}/${version}`);
-	if (res.status !== 404 && !res.ok) throw new Error(`npm registry answered ${res.status} for ${name}@${version}`);
-	return res.ok;
-}
+const built = Object.keys(CARRIED).filter((name) => workspace.get(name).json.scripts?.build);
+run('pnpm', ['exec', 'turbo', 'run', 'build', ...built.map((n) => `--filter=${n}`), '--output-logs=errors-only', ...(previewDir ? ['--force'] : [])], { cwd: repoRoot });
 
-const built = Object.keys(CARRIED).filter((name) => workspace.get(name).pkg.scripts?.build);
-run('pnpm', ['exec', 'turbo', 'run', 'build', ...built.map((n) => `--filter=${n}`), '--output-logs=errors-only'], { cwd: repoRoot });
-
-fs.rmSync(path.dirname(out), { recursive: true, force: true });
+if (!previewDir) fs.rmSync(path.dirname(out), { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 for (const entry of manifest.files) copy(path.join(source, entry), path.join(out, entry));
 
 for (const [shell, files] of Object.entries(SHELLS)) {
 	const from = workspace.get(shell);
 	for (const file of files) copy(path.join(from.dir, file), path.join(out, shell, file));
-	const { name, version, description, author, type, main } = from.pkg;
+	const { name, version, description, author, type, main } = from.json;
 	writeJSON(path.join(out, shell, 'package.json'), { name, version, private: true, description, author, type, main });
 }
 // The electron main process, compiled here so a game needs no compiler step to start it.
@@ -89,14 +86,14 @@ run('pnpm', ['--filter', 'shell-steam', 'exec', 'tsc', '-p', 'tsconfig.electron.
 const dependencies = {};
 const paths = {};
 const problems = [];
-if (await isPublished(manifest.name, manifest.version)) problems.push(`${manifest.name}@${manifest.version} is already on npm: bump version in packages/domgame/package.json`);
+if (!previewDir && (await isPublished(manifest.name, manifest.version))) problems.push(`${manifest.name}@${manifest.version} is already on npm: bump version in packages/domgame/package.json`);
 const unpublished = [];
 for (const [name, spec] of Object.entries(CARRIED)) {
 	const from = workspace.get(name);
 	const to = path.join(out, 'node_modules', name);
 	const files = Array.isArray(spec.files) ? spec.files : fs.readdirSync(from.dir).filter((f) => spec.files.test(f));
 	for (const file of files) if (fs.existsSync(path.join(from.dir, file))) copy(path.join(from.dir, file), path.join(to, file));
-	const { name: _n, version, type, description, license, module, types: typings, dependencies: deps = {}, exports } = from.pkg;
+	const { name: _n, version, type, description, license, module, types: typings, dependencies: deps = {}, exports } = from.json;
 	const kept = publicExports(exports, to);
 	if (!kept) problems.push(`${name}: none of its exports is among the files it ships`);
 	writeJSON(path.join(to, 'package.json'), { name, version, description, license, type, module, types: typings, exports: kept });
@@ -131,9 +128,9 @@ for (const [name, range] of Object.entries(manifest.dependencies)) {
 		dependencies[name] = range === 'latest' ? `^${installed()}` : range;
 		continue;
 	}
-	if (local.pkg.private) problems.push(`${name} is private: carry it (bundleDependencies) or publish it`);
-	else if (!(await isPublished(name, local.pkg.version))) unpublished.push(`${name}@${local.pkg.version}`);
-	dependencies[name] = `^${local.pkg.version}`;
+	if (local.json.private) problems.push(`${name} is private: carry it (bundleDependencies) or publish it`);
+	else if (!previewDir && !(await isPublished(name, local.json.version))) unpublished.push(`${name}@${local.json.version}`);
+	dependencies[name] = `^${local.json.version}`;
 }
 
 for (const entry of [...TEMPLATE_ENTRIES, 'package.json']) copy(path.join(templateDir(), entry), path.join(out, 'template', entry));
@@ -158,4 +155,4 @@ if (unpublished.length) {
 	// The tarball is still good for a local install with those libraries overridden.
 	console.error(`WAIT  not publishable yet: ${unpublished.join(', ')} must be on npm first (pnpm publish:libs)`);
 	process.exitCode = 1;
-} else console.log(`      publish: npm publish ${path.relative(repoRoot, file)} --access public`);
+} else if (!previewDir) console.log(`      publish: npm publish ${path.relative(repoRoot, file)} --access public`);

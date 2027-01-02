@@ -19,8 +19,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveGame } from '@mono/configs/gameResolve';
 import { loadGameBuildConfig } from '@mono/configs/gameEnv';
+import { writeSteamInputLayout } from 'steam_api/node';
 
 const shellDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+writeSteamInputLayout(path.join(shellDir, 'dist-electron', 'steam-input'));
 const game = resolveGame();
 // productName defaults to the game's own title (package.json `"game".title`, else its package
 // name), so a game with no electron-builder.json still ships under its own name rather than the

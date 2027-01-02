@@ -1,6 +1,6 @@
 {
 	"name": "shell-steam",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"private": true,
 	"description": "Electron + Steam shell — mounts whichever game GAME names",
 	"author": "Example Studio <dev@example.com>",

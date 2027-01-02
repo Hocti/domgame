@@ -193,6 +193,18 @@ Writing to Steam (unlocking achievements, storing stats, saving to the cloud) is
 
 ---
 
+## Steam Input
+
+The shell publishes Steam Input snapshots after the game mounts. A controller with an active
+Domgame layout is visible in the Gamepad API while idle. While Steam supplies controllers, its
+snapshot takes over the Gamepad API. An empty snapshot returns to Chromium's gamepads. Selecting
+one source at a time keeps a Steam-emulated device from being counted twice.
+
+The installer places the generated action manifest and default layouts in the real
+`steam-input/` resources directory. In Steamworks, select the bundled custom configuration and
+use the path to `steam-input/manifest.vdf` relative to the game install directory. Unpackaged
+runs set an absolute manifest override from Electron's user data directory.
+
 ## Building
 
 ```bash

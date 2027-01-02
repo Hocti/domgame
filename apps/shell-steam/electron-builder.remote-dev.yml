@@ -10,6 +10,8 @@ productName: Game Remote Dev
 # Arrays in an inherited electron-builder config are replaced, so repeat the Steam resources
 # from the base config as well as adding the Remote Dev marker.
 extraResources:
+    - from: dist-electron/steam-input
+      to: steam-input
     - from: .env.generated
       to: .env
     - steamworks_sdk/**/*

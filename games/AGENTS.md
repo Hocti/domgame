@@ -52,6 +52,15 @@ depends on it.
 - **A game may also ship a `public/` folder** for files it wants served verbatim with no index
   (streamed bgm, atlases); `@mono/configs/gamePublic` serves and copies it.
 
+## Default for new games
+
+Create new games in `games/<name>/` alongside the existing games, with their own Git
+repository. Mount them through the Domgame shells. Use DomgameUI and ControlWrap for all
+menu navigation, including gamepad-only access to settings and pause. Follow the templates'
+settings mechanism for volume, fullscreen, language and controls. Web builds use the
+shared shell's PWA installation and offline support. A mobile-first game may fill a
+portrait viewport without inheriting the templates' fixed aspect ratios.
+
 ## Before touching UI
 
 Buttons are **glyphs**, never strings. Text goes through `t()`. Run `pnpm i18n:sync` only when asked. Settings

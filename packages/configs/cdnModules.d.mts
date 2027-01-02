@@ -6,7 +6,7 @@ type PrecacheEntry = { url: string; revision: string | null; size: number; integ
  *
  * `plugin` is typed structurally rather than as vite's `Plugin`: @mono/configs must not depend on vite.
  */
-export declare function cdnModules(gameDir: string): {
+export declare function cdnModules(gameDir: string, preload?: boolean): {
 	plugin: { name: string; [hook: string]: unknown };
 	precache: (entries: PrecacheEntry[]) => { manifest: PrecacheEntry[]; warnings: string[] };
 };

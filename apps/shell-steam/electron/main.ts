@@ -48,6 +48,7 @@ bootShell({
 	gameAssetsDir: gameAssetsDir(),
 	extraArguments: [
 		`--steam-available=${steam.available ? '1' : '0'}`,
+		`--steam-gamepads=${steam.gamepads ? '1' : '0'}`,
 		`--steam-appid=${steam.appId}`,
 		`--steam-name=${steam.playerName ?? ''}`,
 		`--steam-id=${steam.steamId ?? ''}`,

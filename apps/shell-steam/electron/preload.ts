@@ -22,6 +22,14 @@ contextBridge.exposeInMainWorld('__STEAM__', {
 	steamId: argValue('--steam-id=') || undefined,
 });
 
+if (argValue('--steam-gamepads=') === '1') {
+	contextBridge.exposeInMainWorld('__STEAM_GAMEPADS__', {
+		read: () => ipcRenderer.invoke('steam:gamepads'),
+		rumble: (handle: string, duration: number, delay: number, strong: number, weak: number) =>
+			ipcRenderer.invoke('steam:gamepad-rumble', handle, duration, delay, strong, weak),
+	});
+}
+
 // The full Steam surface, as `steam_api`'s SteamBridge. Every call is a round trip to the
 // main process, where steam_api/node owns the SDK — the renderer never sees the Steam SDK.
 // Shape must match steam_api's SteamBridge type; the game reaches it through `steam_api`,
