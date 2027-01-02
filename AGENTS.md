@@ -260,6 +260,9 @@ These hold everywhere. Everything else is detail in the files above.
     and make it reachable by gamepad from the body.
     → [UI and i18n](docs/agent/ui-and-i18n.md)
 
+38. **Use the npm package `ani-lib` for UI animation by default** unless the owner specifies otherwise.
+    Prefer DomgameUI’s `makeAnimScreen` and `makeAnimPanel` for screen and panel transitions.
+
 ---
 
 ## Commands
